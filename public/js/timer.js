@@ -214,7 +214,8 @@ function renderList(){
   let html = '';
   for(let i = solves.length-1; i >= Math.max(0, solves.length-MAX); i--){
     const s = solves[i];
-    html += `<li><button type="button" class="ti-row${vals[i]===bestV&&bestV!==Infinity?' best':''}" data-i="${i}"><span class="n">${i+1}.</span><span class="t">${fmtSolve(s)}</span><span class="a">${ao5[i]!==undefined?'ao5 '+fmt(ao5[i]):''}</span></button>`;
+    html += `<li><div class="ti-rw"><button type="button" class="ti-row${vals[i]===bestV&&bestV!==Infinity?' best':''}" data-i="${i}"><span class="n">${i+1}.</span><span class="t">${fmtSolve(s)}</span><span class="a">${ao5[i]!==undefined?'ao5 '+fmt(ao5[i]):''}</span></button>` +
+      `<button type="button" class="ti-x" data-x="${i}" aria-label="Zeit ${i+1} löschen" title="Löschen">×</button></div>`;
     if(i === openIdx){
       const d = new Date(s.d);
       html += `<div class="ti-det"><div>${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} · Zeit ${fmt(s.t)}</div>` +
@@ -227,7 +228,22 @@ function renderList(){
   if(solves.length > MAX) html += `<li class="ti-empty">… ${solves.length-MAX} ältere Zeiten (im Export enthalten)</li>`;
   list.innerHTML = html;
 }
+/* Direkt löschen über ×, mit „Rückgängig“ */
+let undo = null, undoTimer = 0;
+function deleteSolve(i){
+  const ss = sess().solves, s = ss[i]; if(!s) return;
+  ss.splice(i, 1); if(openIdx === i) openIdx = -1; else if(openIdx > i) openIdx--;
+  undo = {sid:D.cur, i, s}; save(); renderAll();
+  const u = $('tiUndo'); u.innerHTML = `Zeit ${fmtSolve(s)} gelöscht · <button type="button">Rückgängig</button>`; u.hidden = false;
+  clearTimeout(undoTimer); undoTimer = setTimeout(() => { u.hidden = true; undo = null; }, 8000);
+}
+$('tiUndo').addEventListener('click', e => {
+  if(!e.target.closest('button') || !undo) return;
+  const se = D.sessions.find(x => x.id === undo.sid); if(se){ se.solves.splice(Math.min(undo.i, se.solves.length), 0, undo.s); save(); }
+  undo = null; $('tiUndo').hidden = true; renderAll();
+});
 $('tiList').addEventListener('click', e => {
+  const x = e.target.closest('.ti-x'); if(x){ deleteSolve(+x.dataset.x); return; }
   const row = e.target.closest('.ti-row');
   if(row){ const i = +row.dataset.i; openIdx = openIdx === i ? -1 : i; renderList(); return; }
   const b = e.target.closest('.ti-det button'); if(!b || openIdx < 0) return;
@@ -244,7 +260,59 @@ function renderSessions(){
   sel.value = D.cur;
   $('tiEvent').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === sess().event));
 }
-function renderAll(){ renderSessions(); renderStats(); renderList(); renderLast(); renderBld(); if(state === 'idle') setState('idle'); }
+/* ---------- Diagramme (Verlauf, Verteilung, pro Tag) – ein Zeitraum-Filter für alle ---------- */
+const secF = (ms, exact) => exact ? fmt(ms) : (ms / 1000 >= 60 ? fmt(ms).replace(/,\d+$/, '') : Math.round(ms / 1000) + ' s');
+const fmtDate = d => new Date(d).toLocaleDateString('de-DE', {day:'numeric', month:'short'});
+function renderCharts(){
+  const all = sess().solves, R = +(D.opts.range ?? 100), start = R ? Math.max(0, all.length - R) : 0;
+  const solves = all.slice(start), vals = all.map(val), n = solves.length, bld = isBld();
+  $('tiRange').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === R));
+  $('tiRangeInfo').textContent = n ? `Solves ${start + 1}–${all.length}` : '';
+  const win = vals.slice(start), fin = win.filter(Number.isFinite);
+  const sorted = fin.slice().sort((a, b) => a - b), med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+  const mean = fin.length ? fin.reduce((a, b) => a + b, 0) / fin.length : NaN;
+  // Sichtbarer Bereich: bis knapp über die meisten Zeiten; Ausreißer erscheinen als ▲ am oberen Rand (Wert im Tooltip)
+  const cap = sorted.length ? Math.max(sorted[Math.floor(sorted.length * 0.92)] * 1.1, med * 1.35) : 0;
+  const avgA = (bld ? rolling(vals, 3, meanOf) : rolling(vals, 5, avgOf)).slice(start);
+  const avgB = bld ? [] : rolling(vals, 12, avgOf).slice(start);
+  const series = [{name:'Zeit', color:'--series-1', kind:'dot', values:win},
+                  {name:bld ? 'mo3' : 'ao5', color:'--series-2', kind:'line', values:avgA}];
+  if(!bld) series.push({name:'ao12', color:'--series-3', kind:'line', values:avgB});
+  const col = v => getComputedStyle($('tiCharts')).getPropertyValue(v).trim();
+  Charts.line($('tiChLine'), {n, series, height:260, cap, label:'Verlauf der Zeiten',
+    empty:'Ab 2 Zeiten siehst du hier deinen Verlauf.',
+    refs: fin.length >= 3 ? [{value:mean, label:'Ø'}] : [], yFmt:secF, xLabel:i => String(start + i + 1),
+    title:i => `Solve ${start + i + 1} · ${solves[i].d ? new Date(solves[i].d).toLocaleString('de-DE', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : ''}`,
+    tip:i => [[fmtSolve(solves[i]), 'Zeit', col('--series-1')], [avgA[i] !== undefined ? fmt(avgA[i]) : '–', bld ? 'mo3' : 'ao5', col('--series-2')]]
+      .concat(bld ? [] : [[avgB[i] !== undefined ? fmt(avgB[i]) : '–', 'ao12', col('--series-3')]])});
+  // Verteilung: Klassenbreite so, dass es höchstens ~16 Säulen werden
+  if(fin.length >= 3){
+    const capV = Math.min(sorted[sorted.length - 1], cap);
+    const span = (capV - sorted[0]) / 1000, w = [0.5, 1, 2, 5, 10, 15, 30, 60].find(x => span / x <= 16) || 60;
+    const lo = Math.floor(sorted[0] / 1000 / w) * w, k = Math.max(1, Math.ceil((capV / 1000 - lo) / w + 1e-9));
+    const cnt = Array(k).fill(0); let over = 0;
+    fin.forEach(v => { const b = Math.floor((v / 1000 - lo) / w); if(b >= k) over++; else cnt[Math.max(0, b)]++; });
+    const lab = i => String(+(lo + i * w).toFixed(1)).replace('.', ',');
+    $('tiChDistSub').textContent = `Säulen à ${String(w).replace('.', ',')} s` + (over ? ` · ${over} langsamere ausgelassen` : '') + (win.length - fin.length ? ` · ${win.length - fin.length} DNF` : '');
+    Charts.bars($('tiChDist'), {labels:cnt.map((_, i) => lab(i)), values:cnt, color:'--series-1', height:210, label:'Verteilung der Zeiten',
+      yFmt:v => String(Math.round(v)), title:i => `${lab(i)}–${lab(i + 1)} s`, tip:i => [[String(cnt[i]), cnt[i] === 1 ? 'Solve' : 'Solves']],
+      refs:[{at:(mean / 1000 - lo) / w - 0.5, label:'Ø ' + fmt(mean)}]});
+  } else Charts.bars($('tiChDist'), {labels:[], values:[], empty:'Ab 3 Zeiten siehst du hier, wie sich deine Zeiten verteilen.'});
+  // Pro Tag (letzte 21 Trainingstage im Zeitraum)
+  const days = new Map();
+  solves.forEach(sv => { if(!sv.d) return; const k = App.day(sv.d); if(!days.has(k)) days.set(k, []); days.get(k).push(sv); });
+  const keys = [...days.keys()].sort().slice(-21);
+  const dMean = keys.map(k => { const f = days.get(k).map(val).filter(Number.isFinite); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : NaN; });
+  const dBest = keys.map(k => { const f = days.get(k).map(val).filter(Number.isFinite); return f.length ? Math.min(...f) : NaN; });
+  Charts.line($('tiChDay'), {n:keys.length, height:210, label:'Zeiten pro Tag', empty:'Ab 2 Trainingstagen siehst du hier deinen Fortschritt.',
+    series:[{name:'Mittel', color:'--series-1', kind:'line', values:dMean}, {name:'Beste', color:'--series-2', kind:'dot', values:dBest}],
+    yFmt:secF, xLabel:i => fmtDate(keys[i] + 'T12:00'), title:i => new Date(keys[i] + 'T12:00').toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long'}),
+    tip:i => [[Number.isFinite(dMean[i]) ? fmt(dMean[i]) : 'DNF', 'Mittel', col('--series-1')], [Number.isFinite(dBest[i]) ? fmt(dBest[i]) : '–', 'Beste', col('--series-2')], [String(days.get(keys[i]).length), 'Solves']]});
+}
+// Hell/Dunkel gewechselt: Diagramme mit den passenden Farben neu zeichnen
+try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderCharts()); }catch(_){}
+$('tiRange').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; D.opts.range = +b.dataset.v; save(); renderCharts(); });
+function renderAll(){ renderSessions(); renderStats(); renderList(); renderLast(); renderBld(); renderCharts(); if(state === 'idle') setState('idle'); }
 
 $('tiSession').addEventListener('change', e => { D.cur = e.target.value; openIdx = -1; lastBld = null; save(); renderAll(); });
 $('tiEvent').addEventListener('click', e => {

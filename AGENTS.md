@@ -52,6 +52,13 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   (`netSVG`, `llSVG`, `isoSVG`).
 - `js/app.js` → `window.App`: Tabs (`App.show`, `App.isTab`), Tastatur-Verteilung (`App.onKeys(tab, {down, up})`,
   `App.setModal` für Dialoge), Service-Worker-Registrierung. Beim Tab-Wechsel feuert ein `tabchange`-Event.
+- `js/charts.js` → `Charts.line` / `Charts.bars`: SVG-Diagramme ohne Bibliothek, mit Hover-Tooltip und Neuzeichnen bei
+  Größenänderung. Regeln aus dem dataviz-Skill: eine y-Achse, Linien 2px, Punkte >= 8px mit Ring, Balken <= 24px mit runder
+  Oberkante, Referenzlinien gestrichelt mit Name + Wert, Texte nie in Reihenfarbe. Farben `--series-1..3` in `app.css`
+  (hell/dunkel, mit `validate_palette.js` geprüft; Orange/Aqua hell < 3:1 → Linienenden beschriftet, Zeitenliste = Tabelle).
+- Timer-Dashboard (`renderCharts` in `timer.js`): Zeitraum-Filter `D.opts.range` (25/100/alle) gilt für alle drei Diagramme:
+  Verlauf (Zeiten als Punkte, ao5/ao12 bzw. mo3, Ø-Linie; Ausreißer über `cap` als ▲ am Rand, DNF als ×), Verteilung
+  (Klassenbreite automatisch), Pro Tag (Mittel und Beste). Zeiten-Liste: × löscht direkt, „Rückgängig“ 8 s lang (`#tiUndo`).
 - `js/scrdlg.js`: `App.showScramble(scr, {title})` zeigt ein Scramble als 3D-Animation im Fenster `#scrDlg` (eigener Player),
   ohne den Tab zu wechseln. Benutzt von Tracing (Knopf neben „Neues Scramble“), Timer, Buchstaben (gemischt, `mixScr`),
   Gespeichert und Anleitung. „Im Tab öffnen“ springt per `App.openScramble` in den Animations-Tab.

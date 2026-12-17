@@ -67,11 +67,20 @@
           <div class="bld-head"><b>Memo (Old Pochmann)</b><button type="button" id="tiBldShow">Memo anzeigen</button></div>
           <div class="bld-body" id="tiBldBody" hidden></div>
         </div>
-        <div class="ti-preview ti-hide" id="tiPreview"></div>
+        <div class="ti-stats ti-hide" id="tiStats"></div>
+        <div class="ti-charts ti-hide" id="tiCharts">
+          <div class="ti-ch-filter"><span class="small">Zeitraum</span>
+            <div class="seg" id="tiRange"><button type="button" data-v="25">Letzte 25</button><button type="button" data-v="100">Letzte 100</button><button type="button" data-v="0">Alle</button></div>
+            <span class="small" id="tiRangeInfo"></span></div>
+          <div class="card ti-chart ti-ch-wide"><div class="ti-ch-head"><h2>Verlauf</h2><span class="small">jede Zeit als Punkt, dazu deine Averages · Maus drüber für Details</span></div><div id="tiChLine"></div></div>
+          <div class="card ti-chart"><div class="ti-ch-head"><h2>Verteilung</h2><span class="small" id="tiChDistSub">wie oft welche Zeit</span></div><div id="tiChDist"></div></div>
+          <div class="card ti-chart"><div class="ti-ch-head"><h2>Pro Tag</h2><span class="small">Mittel und Bestzeit je Trainingstag</span></div><div id="tiChDay"></div></div>
+        </div>
       </div>
       <div class="ti-side ti-hide">
-        <div class="ti-stats" id="tiStats"></div>
+        <div class="card ti-prevcard"><div class="ti-ch-head"><h2>Scramble-Vorschau</h2><span class="small">so sollte dein Würfel aussehen</span></div><div class="ti-preview" id="tiPreview"></div></div>
         <div class="ti-listhead"><b>Zeiten</b><span id="tiCount"></span></div>
+        <div class="ti-undo" id="tiUndo" hidden></div>
         <ol class="ti-list" id="tiList" reversed></ol>
       </div>
     </div>
@@ -429,6 +438,7 @@
 <script src="js/player3d.js"></script>
 <script src="js/trainer.js"></script>
 <script src="js/memo.js"></script>
+<script src="js/charts.js"></script>
 <script src="js/timer.js"></script>
 <script src="js/alg-data.js"></script>
 <script src="js/algs.js"></script>

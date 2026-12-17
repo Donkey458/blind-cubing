@@ -9,7 +9,9 @@ daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
 
 - **Timer**: Leertaste halten und loslassen (oder antippen). Dazu gibt es eine optionale 15-s-Inspection
   nach WCA, Strafen mit +2 und DNF sowie die Werte Single, ao5, ao12, ao50, ao100 und das Mittel.
-  Du kannst mehrere Sessions anlegen und alle Zeiten exportieren. Im **3BLD-Modus** zeigt der Timer
+  Du kannst mehrere Sessions anlegen und alle Zeiten exportieren. Darunter siehst du Diagramme: deinen **Verlauf** (jede Zeit plus ao5/ao12),
+  die **Verteilung** deiner Zeiten und dein Mittel **pro Tag** – für die letzten 25, 100 oder alle Solves.
+  Einzelne Zeiten löschst du direkt mit dem **×** in der Liste (mit „Rückgängig“). Im **3BLD-Modus** zeigt der Timer
   zum Scramble direkt die Buchstabenfolge nach Old Pochmann, mit Parität. Dazu kommen mo3 und die Erfolgsquote.
 - **Tracing** (früher „Zyklus-Quiz“): ein gemischter Würfel in 3D zum Drehen. Du verfolgst die Buchstaben Schritt für Schritt,
   meldest „Buffer erreicht“, wählst Zyklus-Brüche und sagst „Fertig“. Die App prüft jeden Schritt und erklärt Fehler,
