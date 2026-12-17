@@ -84,6 +84,17 @@ page.querySelector('.g-toc').addEventListener('click', e => {
   const a = e.target.closest('a'); if(!a) return;
   e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({behavior:'smooth', block:'start'});
 });
+// Am PC steht das Inhaltsverzeichnis als Seitenleiste daneben: aktuellen Abschnitt hervorheben
+if('IntersectionObserver' in window){
+  const links = [...page.querySelectorAll('.g-toc a')];
+  const seen = new Map();
+  const io = new IntersectionObserver(es => {
+    es.forEach(en => seen.set(en.target.id, en.isIntersecting));
+    const cur = links.find(a => seen.get(a.getAttribute('href').slice(1)));
+    if(cur) links.forEach(a => a.classList.toggle('on', a === cur));
+  }, {rootMargin:'-80px 0px -55% 0px'});
+  page.querySelectorAll('.g-sec').forEach(s => io.observe(s));
+}
 $('gExNew').addEventListener('click', example);
 $('gExPlay').addEventListener('click', () => App.openSequence(exSeq, exScr));
 $('gExScrAnim').addEventListener('click', () => App.openScramble(exScr));

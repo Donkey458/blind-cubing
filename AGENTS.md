@@ -77,7 +77,14 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
 
 - Orientierung: **Weiß oben (U), Grün vorne (F)**, Rot rechts, Orange links, Blau hinten, Gelb unten.
   Ausnahme Algorithmen-Tab: Gelb oben, Grün vorne (CFOP mit weißem Kreuz unten), der Player startet mit `z2`.
-- Mobile first, ausgelegt auf ca. 380 px Breite; ab 760 px Desktop-Layout, Timer und Algorithmen nutzen die Breite.
+- Mobile first, ausgelegt auf ca. 380 px Breite; ab 760 px Navigation oben, Timer und Algorithmen nutzen die Breite.
+  **PC-Layout ab 1000 px**: Sections mit Klasse `split` nutzen die volle Breite (`.app` bis 1280 px, ab 1500 px 1400 px).
+  Quiz, Buchstaben und Memo haben `<div class="cols"><div class="col-a">…</div><div class="col-b">…</div></div>`:
+  links Würfel/Netz (bleibt ab 760 px Höhe beim Scrollen stehen), rechts Bedienung. Unter 1000 px sind die Wrapper
+  normale Blöcke, auf dem Handy ändert sich nichts. Gespeichert: Karten zweispaltig. Anleitung: Inhaltsverzeichnis als
+  Seitenleiste (aktiver Abschnitt per IntersectionObserver in `guide.js`). Animation: Player per Grid (Canvas links).
+  Zwischen 760 und 1179 px zeigt die obere Leiste die Tabs ohne Symbole (sonst passen 8 Tabs nicht).
+  Neue Inhalte in diesen Tabs in die passende Spalte setzen; nach Änderungen bei 390, 1024, 1440 und 1920 px prüfen.
   Light- und Dark-Mode über CSS-Variablen (`--bg`, `--card`, `--ink`, …).
 - Gespeichert wird nur in `localStorage`, immer in `try/catch`.
   - `bld-letter-trainer-v1`: Einstellungen und Statistik des Buchstaben-Trainers
@@ -149,4 +156,5 @@ Die Skripte finden `public/` selbst (optional Pfad als Argument, Projekt- oder W
      wieder auf ihrer Startposition sein und eine Einheits-Rotation haben.
 - Timer-Rechnung über `window.__timer` (`avgOf`, `fmt`).
 
-Nach Änderungen an der Oberfläche Screenshots bei 390 × 844 px und bei 1280 × 800 px ansehen.
+Nach Änderungen an der Oberfläche Screenshots bei 390 × 844, 1024 × 700, 1440 × 900 und 1920 × 1080 px ansehen
+(auch auf waagerechten Überlauf prüfen: `document.scrollingElement.scrollWidth > innerWidth` in allen Tabs).

@@ -78,9 +78,10 @@
   </section>
 
   <!-- ===================== Memo-Trainer ===================== -->
-  <section class="page" id="pM" role="tabpanel" hidden>
+  <section class="page split" id="pM" role="tabpanel" hidden>
     <h1>Memo-Trainer</h1>
     <p class="sub">Zufalls-Scramble mit Weiß oben und Grün vorne. Merke dir die Buchstaben wie beim Blindlösen und prüfe sie.</p>
+    <div class="cols"><div class="col-a">
     <div class="scr-box">
       <div class="scr-text" id="mScr"></div>
       <div class="scr-btns">
@@ -96,6 +97,7 @@
         <span class="memo-clock" id="mClock">0,0 s</span>
       </div>
     </div>
+    </div><div class="col-b">
     <div class="card form">
       <label class="frow"><span>Buffer</span><select id="mBuffer"></select></label>
       <label class="frow"><span>Kanten</span><input type="text" id="mInE" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. AB CD EF"></label>
@@ -124,12 +126,14 @@
         <p>Die Buchstaben kommen aus deinem Schema im Tab „Buchstaben“.</p>
       </div>
     </details>
+    </div></div>
   </section>
 
   <!-- ===================== Zyklus-Quiz ===================== -->
-  <section class="page" id="pC" role="tabpanel" hidden>
+  <section class="page split" id="pC" role="tabpanel" hidden>
     <h1>Zyklus-Quiz</h1>
     <p class="sub">Verfolge die Buchstaben Schritt für Schritt – mit Zyklus-Brüchen. Ziehe den Würfel zum Drehen.</p>
+    <div class="cols"><div class="col-a">
     <div class="cq-bar">
       <div class="seg" id="cqType"><button type="button" data-v="e">Kanten</button><button type="button" data-v="c">Ecken</button></div>
       <select id="cqSrc" aria-label="Scramble-Quelle"></select>
@@ -146,6 +150,7 @@
       <div class="views" id="cqViews"></div>
     </div>
     <div class="cq-easy" id="cqEasyLeg" hidden></div>
+    </div><div class="col-b">
     <div class="cq-prompt" id="cqPrompt"></div>
     <div class="cq-feedback" id="cqFb" aria-live="polite"></div>
     <div class="cq-why" id="cqWhy" hidden></div>
@@ -178,13 +183,15 @@
         <p><b>Fertig:</b> wenn kein Stein mehr übrig ist. Richtig liegende Steine lässt du aus.</p>
       </div>
     </details>
+    </div></div>
   </section>
 
   <!-- ===================== Buchstaben-Trainer ===================== -->
-  <section class="page" id="pT" role="tabpanel" hidden>
+  <section class="page split" id="pT" role="tabpanel" hidden>
     <h1>Buchstabenschema</h1>
     <p class="sub">Welcher Buchstabe gehört zur markierten Stelle?</p>
 
+    <div class="cols"><div class="col-a">
     <div class="stage" id="stage">
       <div class="hint" id="hint">Weiß oben · Grün vorne</div>
       <button class="pill" id="peek" type="button">Spicken</button>
@@ -193,6 +200,7 @@
       <div class="views" id="views"></div>
     </div>
 
+    </div><div class="col-b">
     <div class="prompt" id="prompt"></div>
     <div class="keys" id="keys"></div>
 
@@ -244,6 +252,7 @@
       <input type="file" id="bkFile" accept="application/json,.json" hidden>
       <div class="msg" id="bkMsg" aria-live="polite"></div>
     </details>
+    </div></div>
   </section>
 
   <!-- ===================== Algorithmen ===================== -->
@@ -259,7 +268,7 @@
   </section>
 
   <!-- ===================== Gespeicherte Scrambles ===================== -->
-  <section class="page" id="pSv" role="tabpanel" hidden>
+  <section class="page split" id="pSv" role="tabpanel" hidden>
     <h1>Gespeicherte Scrambles</h1>
     <p class="sub">Übungs-Scrambles mit Lösung. Halte den Würfel nach dem Scramble mit Weiß oben und Grün vorne.</p>
     <div class="sv-bar">
@@ -281,7 +290,7 @@
   </section>
 
   <!-- ===================== Anleitung Blindlösen ===================== -->
-  <section class="page guide" id="pG" role="tabpanel" hidden>
+  <section class="page guide split" id="pG" role="tabpanel" hidden>
     <h1>Blind lösen mit Old Pochmann</h1>
     <p class="sub">Die einfachste Methode zum Blindlösen. Du brauchst nur drei Algorithmen und ein paar kurze Setup-Züge.</p>
 
@@ -394,7 +403,7 @@
   </section>
 
   <!-- ===================== Scramble-Animation ===================== -->
-  <section class="page" id="pS" role="tabpanel" hidden>
+  <section class="page split" id="pS" role="tabpanel" hidden>
     <h1>Scramble-Animation</h1>
     <p class="sub">Halte den Würfel mit Weiß oben und Grün vorne, dann mach jeden Zug mit.</p>
     <div id="animPlayer"></div>

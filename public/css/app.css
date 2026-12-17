@@ -371,3 +371,38 @@ dialog#algDlg::backdrop{background:rgba(0,0,0,.45)}
 .dlg-algs li button .c{font:12px system-ui;color:var(--muted);margin-left:auto;flex:none}
 .dlg-algs li button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 #algPlayer .stage canvas{height:min(80vw,360px)}
+
+/* ---------- PC-Layout (ab 1000 px): Würfel/Bild links (bleibt beim Scrollen stehen), Bedienung rechts ---------- */
+.cols,.col-a,.col-b{min-width:0}
+@media (min-width:1000px){
+  .top,.app{max-width:1280px}
+  .page.split{max-width:none}
+  .cols{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:28px;align-items:start}
+  .col-b>:first-child{margin-top:12px}
+  .col-b .cq-prompt,.col-b .prompt{font-size:19px}
+  /* größerer 3D-Würfel und größeres Netz */
+  #pC .scene,#pT .scene{height:min(60vh,520px);--S:clamp(56px,6.4vh,74px)}
+  #pT .net{height:min(60vh,520px);--n:clamp(30px,3.6vh,42px)}
+  #pM .netwrap{max-width:none}
+  /* Gespeichert: Karten in zwei Spalten */
+  #svList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+  #pSv .sv-form{max-width:760px}
+  /* Anleitung: Inhaltsverzeichnis als Seitenleiste */
+  #pG{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:32px;align-content:start;max-width:1160px}
+  #pG>*{grid-column:2}
+  #pG>.g-toc{grid-column:1;grid-row:1 / span 40;align-self:start;position:sticky;top:76px;flex-direction:column;flex-wrap:nowrap;gap:4px;margin-top:6px}
+  #pG>.g-toc a{border-radius:9px;padding:7px 11px}
+  #pG>.g-toc a.on{border-color:var(--accent);color:var(--accent)}
+  /* Animation: Würfel links, Zug/Steuerung/Zugliste rechts */
+  #pS .player{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:28px;align-items:start}
+  #pS .player>.stage{grid-column:1;grid-row:1 / span 6}
+  #pS .player>:not(.stage){grid-column:2}
+  #pS .player .stage canvas{height:min(66vh,580px)}
+  #pS .player>.now{margin-top:12px}
+}
+/* Linke Spalte bleibt nur stehen, wenn der Bildschirm hoch genug ist (sonst wäre ihr unteres Ende nicht erreichbar) */
+@media (min-width:1000px) and (min-height:760px){ .col-a{position:sticky;top:70px} }
+@media (min-width:1500px){ .top,.app{max-width:1400px} }
+/* Obere Leiste bei mittlerer Breite: 8 Tabs passen nur ohne Symbole */
+@media (min-width:760px) and (max-width:1179px){ .tabs{gap:2px} .tabs button{padding:8px 9px} .tabs svg{display:none} }
+@media (min-width:760px) and (max-width:939px){ .brand span{display:none} .tabs button{padding:8px 6px;font-size:13px} }
