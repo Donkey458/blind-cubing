@@ -95,6 +95,9 @@ Wird `public/` verschoben oder umbenannt, die Desktop-Verknüpfung anpassen.
 **Haupt-Adresse (mit Konto und Sync): https://blind-cubing.duckdns.org/** – eigener Server (Docker, Container `cube-api`
 aus `server/`, davor ein Caddy für https). Zugang, IP und Betriebsdetails stehen **nur lokal** in `SERVER-LOCAL.md`
 (in .gitignore; das Repo ist öffentlich, darum keine IPs, Schlüsselpfade oder Infos zu anderen Projekten committen).
+Updates auf dem Server laufen automatisch: `server/update.sh` (cron, alle 5 Minuten) holt `main` von GitHub;
+Website-Änderungen sind sofort live, bei Änderungen an `server.js`/`Dockerfile`/`compose.yaml` wird der Container neu gebaut.
+Also: committen und pushen genügt, nach spätestens 5 Minuten ist es auch auf dem Server.
 Zusätzlich ohne Konto: https://donkey458.github.io/blind-cubing/ (GitHub Pages, jeder Push auf `main`). Repo `Donkey458/blind-cubing`.
 Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, Vercel liest `vercel.json` (Header dort doppelt zu `_headers` pflegen), GitHub Pages nutzt den Workflow
 (Settings → Pages → Source „GitHub Actions“). Beide prüfen vorher mit `tools/check-site.js`.
