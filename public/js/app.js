@@ -2,7 +2,8 @@
 (function(G){
 'use strict';
 const TAB_STORE = 'bld-tools-tab-v1';
-const TABS = {timer:'pTi', memo:'pM', cycle:'pC', trainer:'pT', algs:'pA', saved:'pSv', guide:'pG', scramble:'pS'};
+const TABS = {timer:'pTi', memo:'pM', cycle:'pC', trainer:'pT', algs:'pA', saved:'pSv', guide:'pG', scramble:'pS', profile:'pP'};
+const ACT_STORE = 'bld-activity-v1';   // {days:{'JJJJ-MM-TT':{tracing:n, letters:n, memo:n}}}
 const keyHandlers = {};   // tab -> {down, up}
 let modal = null;         // {down} solange ein Dialog offen ist
 
@@ -31,6 +32,18 @@ const App = {
   /* Scramble in der Animation öffnen (wird vom Animations-Tab gesetzt) */
   openScramble: () => {},
   fmtSec: ms => (ms/1000).toFixed(1).replace('.', ','),
+  /* Tag als 'JJJJ-MM-TT' in Ortszeit */
+  day(t){ const d = new Date(t === undefined ? Date.now() : t); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); },
+  /* Aktivität zählen (für das Profil). kind: 'tracing' | 'letters' | 'memo'. Timer-Solves zählt das Profil selbst. */
+  track(kind, n){
+    try{
+      const A = JSON.parse(localStorage.getItem(ACT_STORE) || 'null') || {days:{}};
+      const d = A.days[App.day()] = A.days[App.day()] || {};
+      d[kind] = (d[kind] || 0) + (n || 1);
+      localStorage.setItem(ACT_STORE, JSON.stringify(A));
+    }catch(_){}
+  },
+  activity(){ try{ return (JSON.parse(localStorage.getItem(ACT_STORE) || 'null') || {days:{}}).days; }catch(_){ return {}; } },
 };
 G.App = App;
 

@@ -96,7 +96,8 @@ function check(){
   if(!checked){
     checked = true; O.tries++;
     if(allOK){ O.ok++; O.streak++; } else O.streak = 0;
-    save(); renderScore();
+    O.best = Math.max(O.best || 0, O.streak);
+    save(); renderScore(); App.track('memo');
   }
   if(!allOK) showSolution();
 }

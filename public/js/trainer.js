@@ -207,7 +207,7 @@ function record(ok){
     stats.err[k] = (stats.err[k] || 0) + 1;
     stats.need[k] = (stats.need[k] || 0) + 3;
   }
-  save(); renderStats();
+  save(); renderStats(); App.track('letters');
 }
 
 function answerLetter(ch){

@@ -11,13 +11,14 @@ daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
   zum Scramble direkt die Buchstabenfolge nach Old Pochmann, mit Parität. Dazu kommen mo3 und die Erfolgsquote.
 - **Memo**: ein Zufalls-Scramble als Würfelnetz. Du merkst dir die Buchstaben selbst und lässt sie prüfen,
   oder du lässt dir die Lösung zeigen. Als Buffer gehen Old Pochmann, M2 oder 3-Style.
-- **Quiz** (Zyklus-Quiz): ein gemischter Würfel in 3D zum Drehen. Du verfolgst die Buchstaben Schritt für Schritt,
+- **Tracing** (früher „Zyklus-Quiz“): ein gemischter Würfel in 3D zum Drehen. Du verfolgst die Buchstaben Schritt für Schritt,
   meldest „Buffer erreicht“, wählst Zyklus-Brüche und sagst „Fertig“. Die App prüft jeden Schritt und erklärt Fehler,
   z. B. „Beim Zyklus-Bruch schreibst du den letzten Buchstaben immer“. Der **Tipp**-Knopf hilft in drei Stufen
   (wohin schauen → Farben und Ziel → nächster Buchstabe), und unter **„Warum?“** steht nach jedem Schritt die Begründung.
   Mit **Easy** am Würfel siehst du, welche Steine schon in einem Zyklus sind (abgedunkelt mit ✓) oder schon gelöst
   (grüner Rahmen). Hell bleibt nur, was noch offen ist, mit Zählern darunter. Zufalls-Scrambles (auf Wunsch nur solche mit
-  Zyklus-Bruch) oder deine gespeicherten Übungen.
+  Zyklus-Bruch) oder deine gespeicherten Übungen. Pro Kanten/Ecken zählt die App Runden, perfekte Runden (ohne Fehler,
+  Tipp und Easy), deine **Bestzeit** und den Schnitt der letzten 5.
 - **Buchstaben**: Eine Stelle wird markiert und du nennst den Buchstaben, oder umgekehrt.
   Hier legst du auch dein Schema fest (Standard: Speffz). Es gilt für die ganze App.
   Mit **Würfel: Gemischt** wird der Würfel vor jeder Frage verdreht. Dann nennst du den Buchstaben
@@ -36,6 +37,8 @@ daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
   Parität, Ecken mit Y-Perm. Dazu Setup-Tabellen in deinem Schema (jede Zeile in 3D ansehbar) und ein
   Beispiel-Solve, den du komplett in 3D abspielen kannst.
 - **Animation**: Ein Scramble wird Zug für Zug in 3D vorgeführt, mit Erklärung auf Deutsch.
+- **Profil**: dein Dashboard. Gestoppte Solves, aktive Tage, Tage in Folge, ein Aktivitäts-Kalender der letzten
+  18 Wochen und je Bereich die wichtigsten Werte (Bestzeit, bester ao5/ao12, Blind-Quote, Tracing-Bestzeiten, Trefferquoten).
 
 ## Starten
 

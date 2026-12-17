@@ -1,11 +1,11 @@
 ﻿/* Offline-Cache für die gehostete Version (https). Bei Änderungen an Dateien VERSION hochzählen.
    tools/check-site.js prüft, dass jede Datei hier existiert und jede Seite/JS-Datei hier steht. */
-const VERSION = 'bc-v17';
+const VERSION = 'bc-v18';
 const FILES = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/cube.js', 'js/app.js', 'js/player3d.js', 'js/trainer.js', 'js/memo.js', 'js/timer.js',
   'js/alg-data.js', 'js/algs.js', 'js/scramble.js', 'js/op-data.js', 'js/guide.js', 'js/saved.js', 'js/ocr.js', 'js/quiz.js',
-  'js/backup.js',
+  'js/backup.js', 'js/profile.js',
   'vendor/three.min.js',
   'icons/icon-192.png', 'icons/icon-512.png',
   // vendor/ocr (ca. 8 MB) wird nicht vorab geladen, sondern beim ersten Foto über den fetch-Handler zwischengespeichert

@@ -19,12 +19,13 @@
   <nav class="tabs" role="tablist" aria-label="Bereiche">
     <button type="button" role="tab" data-tab="timer" aria-controls="pTi"><svg viewBox="0 0 24 24"><path d="M9 2h6v2H9zM12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm-1 2v4.4l3.3 2 1-1.7-2.3-1.4V10z"/></svg><span>Timer</span></button>
     <button type="button" role="tab" data-tab="memo" aria-controls="pM"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/><path d="M3 21 21 3" stroke="currentColor" stroke-width="2"/></svg><span>Memo</span></button>
-    <button type="button" role="tab" data-tab="cycle" aria-controls="pC"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 7.7 5.8l1.9-.6A10 10 0 0 0 4 6.3V3H2v7h7V8H5.5A8 8 0 0 1 12 4zm7 10h-7v2h3.5A8 8 0 0 1 4.3 14.2l-1.9.6A10 10 0 0 0 20 17.7V21h2v-7z"/></svg><span>Quiz</span></button>
+    <button type="button" role="tab" data-tab="cycle" aria-controls="pC"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 7.7 5.8l1.9-.6A10 10 0 0 0 4 6.3V3H2v7h7V8H5.5A8 8 0 0 1 12 4zm7 10h-7v2h3.5A8 8 0 0 1 4.3 14.2l-1.9.6A10 10 0 0 0 20 17.7V21h2v-7z"/></svg><span>Tracing</span></button>
     <button type="button" role="tab" data-tab="trainer" aria-controls="pT"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm11.6 0h2l2.9 7h-2l-.6-1.6h-2.6l-.6 1.6h-2zm1 2.4-.8 2h1.6z"/></svg><span>Buchstaben</span></button>
     <button type="button" role="tab" data-tab="algs" aria-controls="pA"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 6h10v2H4zm0 6h16v2H4zm13-7 4 2-4 2z"/></svg><span>Algs</span></button>
     <button type="button" role="tab" data-tab="saved" aria-controls="pSv"><svg viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1zm1 2v14.3l5-3.2 5 3.2V4z"/></svg><span>Gespeichert</span></button>
     <button type="button" role="tab" data-tab="guide" aria-controls="pG"><svg viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v16h12V4zm2 2h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"/></svg><span>Anleitung</span></button>
     <button type="button" role="tab" data-tab="scramble" aria-controls="pS"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8zM5 9.7l6 3.4v6.6l-6-3.4zm8 10v-6.6l6-3.4v6.6z"/></svg><span>Animation</span></button>
+    <button type="button" role="tab" data-tab="profile" aria-controls="pP"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 10c4.4 0 8 2.2 8 5v3H4v-3c0-2.8 3.6-5 8-5zm0 2c-3.4 0-6 1.6-6 3v1h12v-1c0-1.4-2.6-3-6-3z"/></svg><span>Profil</span></button>
   </nav>
 </div>
 
@@ -129,10 +130,10 @@
     </div></div>
   </section>
 
-  <!-- ===================== Zyklus-Quiz ===================== -->
+  <!-- ===================== Tracing (früher Zyklus-Quiz) ===================== -->
   <section class="page split" id="pC" role="tabpanel" hidden>
-    <h1>Zyklus-Quiz</h1>
-    <p class="sub">Verfolge die Buchstaben Schritt für Schritt – mit Zyklus-Brüchen. Ziehe den Würfel zum Drehen.</p>
+    <h1>Tracing-Training</h1>
+    <p class="sub">Buchstaben verfolgen wie beim Blind-Memo – Schritt für Schritt, mit Zyklus-Brüchen. Ziehe den Würfel zum Drehen.</p>
     <div class="cols"><div class="col-a">
     <div class="cq-bar">
       <div class="seg" id="cqType"><button type="button" data-v="e">Kanten</button><button type="button" data-v="c">Ecken</button></div>
@@ -161,6 +162,12 @@
       <button type="button" id="cqDone">Fertig<small>alle Steine erledigt · Umschalt+Enter</small></button>
       <button type="button" id="cqTip" class="tip">💡 Tipp<small id="cqTipLvl">Stufe 1 von 3 · Taste ?</small></button>
     </div>
+    <div class="stats cq-stats" aria-label="Statistik">
+      <div class="stat"><div class="v" id="cqStN">0</div><div class="k" id="cqStType">Runden</div></div>
+      <div class="stat"><div class="v" id="cqStClean">0</div><div class="k">Perfekt</div></div>
+      <div class="stat"><div class="v" id="cqStBest">–</div><div class="k">Bestzeit</div></div>
+      <div class="stat"><div class="v" id="cqStAvg">–</div><div class="k">Ø letzte 5</div></div>
+    </div>
     <div class="cq-score" id="cqScore"></div>
     <details>
       <summary>Einstellungen</summary>
@@ -175,7 +182,7 @@
       <summary>Die Regeln</summary>
       <div class="legend">
         <p><b>Verfolgen:</b> Schau auf den Sticker im Buffer. Wohin gehört er? Dessen Buchstabe kommt als Nächstes. Dann schaust du auf diesen Platz – und so weiter.</p>
-        <p><b>Buffer erreicht:</b> Triffst du auf einen Sticker des Buffer-Steins, ist der erste Zyklus zu. Dafür schreibst du <b>keinen</b> Buchstaben. Im Quiz kannst du das mit „Buffer erreicht“ bestätigen oder – wie im Video – gleich den Buchstaben für den Zyklus-Bruch tippen.</p>
+        <p><b>Buffer erreicht:</b> Triffst du auf einen Sticker des Buffer-Steins, ist der erste Zyklus zu. Dafür schreibst du <b>keinen</b> Buchstaben. Hier kannst du das mit „Buffer erreicht“ bestätigen oder – wie im Video – gleich den Buchstaben für den Zyklus-Bruch tippen.</p>
         <p><b>Zyklus-Bruch:</b> Sind noch Steine falsch, wähle einen beliebigen davon und schreib einen seiner Buchstaben. Verfolge weiter, bis du wieder bei diesem Stein ankommst – <b>diesen letzten Buchstaben schreibst du immer</b> (kommt der Stein gedreht zurück, ist es der andere Sticker).</p>
         <p><b>Buffer liegt schon richtig:</b> Dann ist der erste Zyklus leer – sofort „Buffer erreicht“, und schon der erste geschriebene Zyklus ist ein Bruch (mit End-Buchstabe).</p>
         <p><b>Easy-Modus</b> (Knopf am Würfel): Steine, die schon in einem Zyklus sind, werden abgedunkelt (✓) – der Stein, auf den du gerade schaust, erst beim nächsten Schritt –, schon gelöste bekommen einen grünen Rahmen, der Bruch-Stein einen orangen. Hell bleibt nur, was noch offen ist. Runden mit Easy zählen nicht als „perfekt“.</p>
@@ -433,6 +440,13 @@
       </div>
     </details>
   </section>
+  <!-- ===================== Profil / Dashboard ===================== -->
+  <section class="page split" id="pP" role="tabpanel" hidden>
+    <h1>Dein Profil</h1>
+    <p class="sub" id="pfSub">Alles, was du in der App gemacht hast, auf einen Blick.</p>
+    <div id="pfBody"></div>
+  </section>
+
 </main>
 
 <dialog id="algDlg" aria-labelledby="algDlgTitle">
@@ -464,6 +478,7 @@
 <script src="js/ocr.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/backup.js"></script>
+<script src="js/profile.js"></script>
 <script>App.start();</script>
 </body>
 </html>

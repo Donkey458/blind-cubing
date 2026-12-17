@@ -1,4 +1,4 @@
-/* Blind-Cubing: Zyklus-Quiz (#pC)
+/* Blind-Cubing: Tracing-Training (#pC, früher „Zyklus-Quiz“; Datei heißt weiter quiz.js)
    Gemischter Würfel in CSS-3D (drehbar). Die Buchstaben werden Schritt für Schritt verfolgt:
    - Sticker auf dem aktuellen Platz gehört an Platz h -> Buchstabe h, weiter bei h.
    - Sticker gehört zum Buffer-Stein -> "Buffer erreicht", kein Buchstabe.
@@ -17,6 +17,10 @@ const TN = {e:'Kante', c:'Ecke'};
 
 let O = {type:'e', buffer:'op', help:true, needBreak:true, src:'rnd', peek:false, easy:false, explain:true, rounds:0, perfect:0, streak:0};
 try{ const j = JSON.parse(localStorage.getItem(STORE) || 'null'); if(j) O = Object.assign(O, j); }catch(_){}
+/* Statistik je Steinart: n = Runden, clean = perfekt (ohne Fehler, Tipp, Easy), best = schnellste perfekte Runde (ms),
+   times = letzte perfekte Zeiten, last = Zeitpunkt der letzten Runde. Alte Gesamtzähler (rounds/perfect) zählen als Kanten. */
+const freshSt = () => ({n:0, clean:0, best:null, times:[], last:null});
+if(!O.st) O.st = {e:Object.assign(freshSt(), {n:O.rounds || 0, clean:O.perfect || 0}), c:freshSt()};
 const save = () => { try{ localStorage.setItem(STORE, JSON.stringify(O)); }catch(_){} };
 
 /* ---------- 3D-Würfel (CSS) ---------- */
@@ -273,12 +277,19 @@ function onDone(){
 function finish(){
   const secs = (performance.now() - Q.t0) / 1000;
   const hints = Q.hints || 0, clean = !Q.errors && !hints && !Q.easyUsed;
-  O.rounds++; if(clean){ O.perfect++; O.streak++; } else O.streak = 0; save();
+  O.rounds++; if(clean){ O.perfect++; O.streak++; } else O.streak = 0;
+  const st = O.st[Q.t], ms = Math.round(secs * 1000);
+  const record = clean && (st.best === null || ms < st.best), prevBest = st.best;
+  st.n++; st.last = Date.now();
+  if(clean){ st.clean++; st.times.push(ms); if(st.times.length > 50) st.times.shift(); if(record) st.best = ms; }
+  save(); App.track('tracing');
   const calc = Cube.memo(Q.scr, sc(), O.buffer), part = Q.t === 'e' ? calc.edges : calc.corners;
   const mine = Q.written.map(w => letter(Q.t, w.i)).join('');
   const head = clean ? 'Perfekt, ohne Fehler und ohne Tipp!'
     : 'Geschafft' + (Q.errors ? ` – ${Q.errors} Fehler` : ' – ohne Fehler') + (hints ? `, ${hints} Tipp${hints > 1 ? 's' : ''}` : '') + (Q.easyUsed ? ', mit Easy-Modus' : '');
-  feedback(`<b>${head}</b> ` +
+  const rec = record ? ` <span class="cq-rec">🏆 Neue Bestzeit${prevBest !== null ? ` (vorher ${App.fmtSec(prevBest)} s)` : ''}!</span>`
+    : !clean && Q.errors === 0 ? '<br><span class="small">Für die Bestzeit zählen nur perfekte Runden (ohne Tipp und ohne Easy).</span>' : '';
+  feedback(`<b>${head}</b>${rec} ` +
     `${App.fmtSec(secs*1000)} s · ${Q.written.length} Buchstaben · Parität: ${Q.written.length % 2 ? 'ja' : 'nein'}` +
     (mine !== part.letters.join('') ? `<br><span class="small">Die App hätte die Brüche anders gewählt (${Cube.pairs(part.letters).join(' ')}) – deine Folge ist genauso gültig.</span>` : ''), 'ok');
   render();
@@ -333,7 +344,13 @@ function render(){
     keys.dataset.set = letters.join('');
   }
   $('cqBuf').disabled = $('cqDone').disabled = Q.done;
-  $('cqScore').textContent = O.rounds ? `${O.perfect} von ${O.rounds} Runden ohne Fehler und ohne Tipp · Serie ${O.streak}` : '';
+  const st = O.st[Q.t], last5 = st.times.slice(-5);
+  $('cqStType').textContent = 'Runden ' + (Q.t === 'e' ? 'Kanten' : 'Ecken');
+  $('cqStN').textContent = st.n;
+  $('cqStClean').textContent = st.clean;
+  $('cqStBest').textContent = st.best === null ? '–' : App.fmtSec(st.best) + ' s';
+  $('cqStAvg').textContent = last5.length < 5 ? '–' : App.fmtSec(last5.reduce((a,b) => a+b, 0) / 5) + ' s';
+  $('cqScore').textContent = O.rounds ? `Serie perfekter Runden: ${O.streak} · Kanten und Ecken zusammen: ${O.rounds} Runden` : 'Perfekt = ohne Fehler, ohne Tipp und ohne Easy-Modus. Nur perfekte Runden zählen für die Bestzeit.';
   $('cqType').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === O.type));
   if(O.help && !Q.tip && !Q.done && Q.mode !== 'choose') viewFace(Math.floor(Q.pos/4));   // Tipps drehen selbst
 }

@@ -3,7 +3,7 @@
    Die Sicherung ist eine JSON-Datei {app, version, date, data:{key: rohwert}}; eingelesen werden nur bekannte Keys. */
 (()=>{
 const KEYS = ['bld-letter-trainer-v1', 'scramble-anim-v1', 'bld-tools-tab-v1', 'bld-memo-v1', 'bld-timer-v1',
-              'bld-algs-v1', 'bld-saved-v1', 'bld-cycquiz-v1'];
+              'bld-algs-v1', 'bld-saved-v1', 'bld-cycquiz-v1', 'bld-activity-v1'];
 const RAW = ['bld-tools-tab-v1', 'scramble-anim-v1'];   // als reiner Text gespeichert, alle anderen als JSON
 const $ = id => document.getElementById(id);
 const msg = (t, bad) => { const m = $('bkMsg'); m.textContent = t; m.style.color = bad ? 'var(--bad)' : 'var(--ok)'; };

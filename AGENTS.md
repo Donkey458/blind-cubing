@@ -15,8 +15,8 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
 
 - `index.html`: Markup aller Tabs. Navigation unten (Handy) bzw. oben (ab 760 px).
   Tabs/Sections: `#timer`→`#pTi`, `#memo`→`#pM`, `#cycle`→`#pC`, `#trainer`→`#pT`, `#algs`→`#pA`,
-  `#saved`→`#pSv`, `#guide`→`#pG`, `#scramble`→`#pS`. Auf dem Handy ist die untere Leiste waagerecht scrollbar.
-- `js/quiz.js`: Zyklus-Quiz. Eigener CSS-3D-Würfel (nutzt die globalen Klassen `.cube/.face/.st`), Schritt-für-Schritt-
+  `#saved`→`#pSv`, `#guide`→`#pG`, `#scramble`→`#pS`, `#profile`→`#pP`. Auf dem Handy ist die untere Leiste waagerecht scrollbar.
+- `js/quiz.js`: **Tracing-Training** (Tab „Tracing“, hieß früher „Zyklus-Quiz“; Tab-ID `cycle` und Key bleiben). Eigener CSS-3D-Würfel (nutzt die globalen Klassen `.cube/.face/.st`), Schritt-für-Schritt-
   Verfolgung wie `Cube.trace`, aber mit freier Wahl beim Zyklus-Bruch. Zustände: `trace` → `bufclosed` (Buffer erreicht,
   kein Buchstabe) → `choose` (Bruch oder Fertig) → `break` (endet mit dem Buchstaben, der wieder den Bruch-Stein trifft).
   In `bufclosed` darf direkt ein Bruch-Buchstabe getippt werden (wie im YouTube-Tutorial „Beginner Rubik's Cube Blindfolded Tutorial Part 2“, aus dem die Übungs-Scrambles stammen);
@@ -24,7 +24,8 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   Hilfen: `onTip()` in 3 Stufen je Schritt (hinschauen → Farben + Ziel markiert → Buchstabe; bei Brüchen offene Steine
   und Vorschlag), `reason(i)` erklärt jeden Schritt aus den Farben („Warum?“, abschaltbar über `O.explain`).
   Aktionen laufen über `guarded(...)`, das Tipps beim Wechsel zum nächsten Schritt zurücksetzt.
-  „Perfekte“ Runde = ohne Fehler, ohne Tipp und ohne Easy-Modus.
+  „Perfekte“ Runde = ohne Fehler, ohne Tipp und ohne Easy-Modus. Statistik je Steinart in `O.st[t]`
+  (`n`, `clean`, `best` = schnellste perfekte Runde in ms, `times` = letzte 50 perfekte Zeiten, `last`); Anzeige in `.cq-stats`.
   Memo-Einträge `Q.written[k]`: `{i, brk, end, err}` – `brk` = Anfang eines Zyklus-Bruchs, `end` = Buchstabe, der ihn schließt
   (kann ein anderer Sticker desselben Steins sein). `cyclesHTML()` zeigt darunter die Zyklen zeilenweise mit Hinweis
   zum Ende („→ Buffer“, „zurück bei D“, „G und X = derselbe Stein, am Platz gekippt“).
@@ -55,6 +56,9 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   über http(s) registriert. Bei Änderungen an Dateien `VERSION` in `sw.js` hochzählen und neue Dateien in `FILES` eintragen.
   Er speichert nur erfolgreiche Antworten (`r.ok`).
 - `_headers` (Cache-Regeln für Netlify/Cloudflare Pages), `.nojekyll` (GitHub Pages), `robots.txt`.
+- `js/profile.js`: Profil-Dashboard (`#pP`). Liest beim Öffnen des Tabs alle Keys (nur lesen) und rechnet Kacheln,
+  Aktivitäts-Kalender (18 Wochen) und Karten je Bereich aus. Timer-Werte über `window.__timer` (`rolling`, `avgOf`, `fmt`).
+  Aktivität: `App.track(kind)` zählt je Tag (`tracing`, `letters`, `memo`); Timer-Solves kommen aus ihrem Datum `d`.
 - `js/backup.js`: „Daten sichern und übertragen“ im Buchstaben-Tab (`#backup`). Export aller bekannten Keys
   als JSON `{app:'blind-cubing', version:1, date, data:{key: rohwert}}`, Import nur bekannter Keys nach Rückfrage,
   dann Neuladen. Neue localStorage-Keys dort in `KEYS` eintragen (reine Text-Werte zusätzlich in `RAW`).
@@ -93,11 +97,13 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   - `bld-letter-trainer-v1`: Einstellungen und Statistik des Buchstaben-Trainers
   - `scramble-anim-v1`: zuletzt eingegebenes Scramble der Animation
   - `bld-tools-tab-v1`: zuletzt geöffneter Tab
-  - `bld-memo-v1`: Memo-Trainer (Buffer, Buchstaben anzeigen, Trefferquote)
+  - `bld-memo-v1`: Memo-Trainer (Buffer, Buchstaben anzeigen, Trefferquote, `best` = beste Serie)
   - `bld-timer-v1`: Timer-Sessions `{sessions:[{id,name,event,solves:[{t,p,s,d}]}], cur, opts}`;
     `p` ist 0, 2000 (+2) oder -1 (DNF), `event` ist `333` oder `333bf`
   - `bld-algs-v1`: zuletzt gewähltes Set
-  - `bld-cycquiz-v1`: Zyklus-Quiz (Steinart, Buffer, Hilfe, Quelle, Spicken, Easy, Runden/fehlerfrei/Serie)
+  - `bld-cycquiz-v1`: Tracing (Steinart, Buffer, Hilfe, Quelle, Spicken, Easy, Serie, `st` = Statistik je Steinart;
+    alte Gesamtzähler `rounds`/`perfect` werden beim ersten Laden als Kanten übernommen)
+  - `bld-activity-v1`: Aktivität je Tag `{days:{'JJJJ-MM-TT':{tracing, letters, memo}}}` (über `App.track`)
   - `bld-saved-v1`: gespeicherte Scrambles `{items:[{id,name,type:'e'|'c'|'both',scr,solE,solC}], removed, filter}`;
     fehlt der Key, gelten die Beispiele aus `DEFAULTS`. Neue Einträge in `DEFAULTS` (neue `id`) erscheinen
     automatisch, außer ihre id steht in `removed` (vom Nutzer gelöscht). Altes Feld `sol` wird beim Laden umgezogen.
