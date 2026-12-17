@@ -636,3 +636,14 @@ dialog#solDlg::backdrop{background:rgba(0,0,0,.45)}
 @media (min-width:1000px){ .su-letter{font-size:130px} .su-time{font-size:56px} }
 .su-net rect[data-loc]:not(.hl){opacity:.28}
 .su-net rect.hl{stroke:var(--ink);stroke-width:1.8}
+
+/* ---------- Widgets: freies Raster ab 1000 px (widgets.js setzt left/top/width/height) ---------- */
+.wgrid.free{display:block;position:relative}
+.wgrid.free>[data-w]{position:absolute;margin:0;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease}
+.wgrid.free.editing>[data-w]{cursor:grab}
+.wgrid.free>[data-w].w-drag{transition:none;z-index:20;cursor:grabbing;box-shadow:0 14px 34px rgba(0,0,0,.25);opacity:.92}
+.wgrid.free>[data-w].w-sizing{transition:none;z-index:20}
+.w-ph{position:absolute;border:2px dashed var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,transparent);transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease;pointer-events:none}
+.w-bar .w-grip{cursor:grab;font-size:15px;padding:2px 6px}
+@media (prefers-reduced-motion:reduce){ .wgrid.free>[data-w],.w-ph{transition:none} }
+.wgrid.editing .w-bar{touch-action:none}

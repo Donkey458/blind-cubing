@@ -232,7 +232,6 @@ async function api(req, res, route){
 const TYPES = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8',
   '.json':'application/json', '.webmanifest':'application/manifest+json', '.png':'image/png', '.ico':'image/x-icon',
   '.svg':'image/svg+xml', '.txt':'text/plain; charset=utf-8'};
-const NO_CACHE = new Set(['/sw.js', '/index.html', '/']);
 function serveStatic(req, res, pathname){
   let rel = decodeURIComponent(pathname);
   if(rel.endsWith('/')) rel += 'index.html';
@@ -240,12 +239,18 @@ function serveStatic(req, res, pathname){
   if(!file.startsWith(PUBLIC_DIR + path.sep) || path.basename(file).startsWith('_')) return send(res, 404, {error:'nicht gefunden'});
   fs.stat(file, (err, st) => {
     if(err || !st.isFile()) return send(res, 404, {error:'nicht gefunden'});
-    res.writeHead(200, {
+    // Alles außer vendor/ immer neu prüfen (ETag -> 304): sonst mischt der Browser nach einem Update
+    // eine neue index.html mit alten Skripten aus dem Cache (fehlende Übersetzungen, kaputte Funktionen).
+    const etag = 'W/"' + st.size.toString(36) + '-' + Math.round(st.mtimeMs).toString(36) + '"';
+    const head = {
+      'Cache-Control': pathname.startsWith('/vendor/') ? 'public, max-age=604800' : 'no-cache',
+      'ETag': etag, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+    };
+    if(req.headers['if-none-match'] === etag){ res.writeHead(304, head); return res.end(); }
+    res.writeHead(200, Object.assign({
       'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream',
       'Content-Length': st.size,
-      'Cache-Control': NO_CACHE.has(pathname) ? 'no-cache' : pathname.startsWith('/vendor/') ? 'public, max-age=604800' : 'public, max-age=300',
-      'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
-    });
+    }, head));
     if(req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   });

@@ -670,6 +670,7 @@ Object.assign(window.I18N_EN, {
 [`Keine Züge erkannt. Tipp: Bild enger zuschneiden, nur das Scramble.`]: `No moves recognized. Tip: crop the image tighter, only the scramble.`,
 [`{0} Züge erkannt – bitte mit dem Foto vergleichen und bei Bedarf korrigieren.`]: `{0} moves recognized – please compare with the photo and correct if needed.`,
 [`Fehler: `]: `Error: `,
+[`Foto`]: `Photo`,
 /* ===== Setup-Training (setups.js und index.html) ===== */
 [`Setups`]: `Setups`,
 [`Bring den angezeigten Sticker am echten Würfel mit Setup-Zügen auf den Tauschplatz und dreh zurück. Dann Leertaste: Die Zeit wird gespeichert, der nächste Buchstabe kommt.`]: `On your real cube, bring the shown sticker to the swap spot with setup moves and turn back. Then press space: the time is saved and the next letter comes.`,

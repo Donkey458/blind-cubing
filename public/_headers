@@ -6,6 +6,10 @@
   Cache-Control: no-cache
 /
   Cache-Control: no-cache
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
 /vendor/*
   Cache-Control: public, max-age=604800
 /*

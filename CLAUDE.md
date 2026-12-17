@@ -69,11 +69,13 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   Verlauf (Zeiten als Punkte, ao5/ao12 bzw. mo3, Ø-Linie; Ausreißer über `cap` als ▲ am Rand, DNF als ×), Verteilung
   (Klassenbreite automatisch), Pro Tag (Mittel und Beste). Zeiten-Liste: × löscht direkt, „Rückgängig“ 8 s lang (`#tiUndo`).
 - `js/widgets.js` → `Widgets.init(box, key, defaults, controls, names)`: persönliches Layout. Kinder von `box` mit `data-w`
-  sind Widgets; Knopf „Anpassen“ zeigt je Widget eine Leiste (ziehen ⠿, ← →, Größe S/M/L/Voll = 4/6/8/12 von 12 Spalten,
-  Höhe auto, aus-/einblenden) und Griffe rechts, unten und in der Ecke: Breite frei 2–12 Spalten (ab 1000 px), Höhe frei in px
-  (ab 760 px, Doppelklick = auto). widgets.js setzt `grid-column` und `height` direkt; feste Höhe = Klasse `.w-fixh`.
-  Diagramm-Hosts mit `data-fill` füllen dann die Höhe (`fillH` in charts.js, Neuzeichnen über `host._chDraw`).
-  „Zurücksetzen“ löscht das eigene Layout. Gespeichert in `bld-layout-v1` (wird synchronisiert).
+  sind Widgets. **Ab 1000 px freies Raster** (Klasse `.free`, Karten absolut): 12 Spalten, Zeilen à 10 px, je Karte
+  `{x, y, w, h}` (h = px oder null = Inhaltshöhe). `pack()` schiebt alles nach oben und lässt Karten einander ausweichen
+  (die gezogene bleibt fest). Unter „Anpassen“: Karte überall greifen und ziehen (Finger: an der Leiste), Griffe rechts/unten/Ecke
+  für Breite und Höhe (Doppelklick = Höhe auto), Leiste mit ← →, S/M/L/Voll, Höhe auto, Ausblenden. Darunter normale Spalten
+  in der Reihenfolge der Positionen. Neue Karten (`fresh`) werden erst platziert, wenn alle Karten aus `defaults` im DOM sind.
+  Feste Höhe = Klasse `.w-fixh`; Diagramm-Hosts mit `data-fill` füllen dann die Karte (`fillH` in charts.js, `host._chDraw`).
+  Gespeichert in `bld-layout-v1` (wird synchronisiert); die alte Form `{order, size, h}` wird beim Lesen umgerechnet.
   Nach jedem Neuaufbau der Widgets `apply()` aufrufen. Benutzt in Profil (`#pfGrid`, alle Karten inkl. Konto) und Timer
   (`#tiCharts`: Kennzahlen, Verlauf, Verteilung, Pro Tag). Neue Karte = neues Element mit `data-w` + Eintrag in `defaults`.
 - Profil (`profile.js`): baut bei jedem Öffnen alle Widgets neu (`#pfAccount` bleibt, `sync.js` füllt es), dann Diagramme:
@@ -94,7 +96,8 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   Die Animation wird über `App.openSequence(zuege, setup)` im Animations-Tab gezeigt.
 - `manifest.webmanifest`, `sw.js`, `icons/`: PWA für die gehostete Version. Der Service Worker wird nur
   über http(s) registriert. Bei Änderungen an Dateien `VERSION` in `sw.js` hochzählen und neue Dateien in `FILES` eintragen.
-  Er speichert nur erfolgreiche Antworten (`r.ok`).
+  Er speichert nur erfolgreiche Antworten (`r.ok`) und fragt immer beim Server nach (`cache:'no-cache'`). Der eigene Server
+  liefert alles außer `vendor/` mit `no-cache` + ETag (304): sonst mischt der Browser nach einem Update neue `index.html` mit alten Skripten.
 - `_headers` (Cache-Regeln für Netlify/Cloudflare Pages), `.nojekyll` (GitHub Pages), `robots.txt`.
 - `js/profile.js`: Profil-Dashboard (`#pP`). Liest beim Öffnen des Tabs alle Keys (nur lesen) und rechnet Kacheln,
   Aktivitäts-Kalender (18 Wochen) und Karten je Bereich aus. Timer-Werte über `window.__timer` (`rolling`, `avgOf`, `fmt`).
@@ -167,7 +170,7 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   - `bld-algs-v1`: zuletzt gewähltes Set
   - `bld-cycquiz-v1`: Tracing (Steinart, Buffer, Hilfe, Quelle, Spicken, Easy, Serie, `st` = Statistik je Steinart;
     alte Gesamtzähler `rounds`/`perfect` werden beim ersten Laden als Kanten übernommen)
-  - `bld-layout-v1`: eigenes Layout je Seite `{profile|timer: {order, size:{id:Spalten oder s/m/l/xl}, h:{id:px}, hidden}}` (widgets.js)
+  - `bld-layout-v1`: eigenes Layout je Seite `{profile|timer: {pos:{id:{x, y, w, h}}, hidden}}` (widgets.js; alt: `{order, size, h}`)
   - `bld-setup-v1`: Setup-Training `{type, showSetup, times:{e:{idx:[ms]}, c:{…}}, hist:[{t, i, ms, d}]}`
   - `bld-lang-v1`: Sprache `de` | `en` (nur dieses Gerät, wird nicht synchronisiert)
   - `bld-sync-v1`: Konto-Zustand dieses Geräts `{user, rev, dirty:{key:mtime}, last}` (wird nicht synchronisiert)

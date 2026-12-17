@@ -204,7 +204,7 @@ function setup(box){
   box.innerHTML = `<button type="button" class="ocr-btn"><svg viewBox="0 0 24 24"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5zm3 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg>${T('Aus Foto erkennen')}</button>
     <input type="file" accept="image/*" hidden>
     <span class="ocr-status"></span>
-    <img class="ocr-prev" alt="Foto" hidden>`;
+    <img class="ocr-prev" alt="${T('Foto')}" hidden>`;
   const btn = box.querySelector('.ocr-btn'), inp = box.querySelector('input'), st = box.querySelector('.ocr-status'), prev = box.querySelector('.ocr-prev');
   const status = t => { st.textContent = t; };
   async function run(file){

@@ -1,6 +1,6 @@
 ﻿/* Offline-Cache für die gehostete Version (https). Bei Änderungen an Dateien VERSION hochzählen.
    tools/check-site.js prüft, dass jede Datei hier existiert und jede Seite/JS-Datei hier steht. */
-const VERSION = 'bc-v29';
+const VERSION = 'bc-v30';
 const FILES = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/lang-en.js', 'js/i18n.js', 'js/cube.js', 'js/app.js', 'js/sync.js', 'js/player3d.js', 'js/trainer.js', 'js/memo.js', 'js/charts.js', 'js/widgets.js', 'js/timer.js',
@@ -21,7 +21,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if(e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/api/')) return;   // Konto-API nie cachen
   e.respondWith(
-    fetch(e.request).then(r => { if(r.ok){ const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); } return r; })
+    // cache:'no-cache': immer beim Server nachfragen (304 ist billig), sonst liefert der HTTP-Cache alte Skripte zu neuer index.html
+    fetch(e.request.mode === 'navigate' ? e.request : new Request(e.request, {cache:'no-cache'})).then(r => { if(r.ok){ const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); } return r; })
       .catch(() => caches.match(e.request, {ignoreSearch:true}).then(r => r || caches.match('index.html')))
   );
 });
