@@ -90,7 +90,7 @@ function render(){
   const Mm = read('bld-memo-v1') || {tries:0, ok:0};
   const saved = App.savedScrambles ? App.savedScrambles().length : 0;
   const active = Object.keys(days).filter(d => total(d) > 0).sort();
-  const trainings = (st.e.n || 0) + (st.c.n || 0) + (Lt.ok || 0) + (Lt.bad || 0) + (Mm.tries || 0);
+  const trainings = (st.e.n || 0) + (st.c.n || 0) + ((st.b || {}).n || 0) + (Lt.ok || 0) + (Lt.bad || 0) + (Mm.tries || 0);
   const last = active.length ? new Date(active[active.length - 1] + 'T12:00').toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long'}) : null;
   const lt = Lt.times || [], ltAvg = lt.length ? lt.reduce((a, b) => a + b, 0) / lt.length : null;
 
@@ -113,7 +113,8 @@ function render(){
       card('Tracing', 'cycle', [
         ['Runden Kanten', `${num(st.e.n || 0)} · ${num(st.e.clean || 0)} perfekt`], ['Bestzeit Kanten', sec(st.e.best)],
         ['Runden Ecken', `${num(st.c.n || 0)} · ${num(st.c.clean || 0)} perfekt`], ['Bestzeit Ecken', sec(st.c.best)],
-        ['Beste Serie (aktuell)', num(Qz.streak || 0)]], (st.e.n || st.c.n) ? '' : 'Noch keine Runde. Im Tab „Tracing“ verfolgst du die Buchstaben Schritt für Schritt.') +
+        ['Runden Kanten + Ecken', `${num((st.b || {}).n || 0)} · ${num((st.b || {}).clean || 0)} perfekt`], ['Bestzeit Kanten + Ecken', sec((st.b || {}).best)],
+        ['Beste Serie (aktuell)', num(Qz.streak || 0)]], (st.e.n || st.c.n || (st.b || {}).n) ? '' : 'Noch keine Runde. Im Tab „Tracing“ verfolgst du die Buchstaben Schritt für Schritt.') +
       card('Buchstabenschema', 'trainer', [
         ['Antworten', num((Lt.ok || 0) + (Lt.bad || 0))], ['Trefferquote', pct(Lt.ok || 0, (Lt.ok || 0) + (Lt.bad || 0))],
         ['Beste Serie', num(Lt.best || 0)], ['Ø Antwortzeit', ltAvg === null ? '–' : sec(ltAvg)]],

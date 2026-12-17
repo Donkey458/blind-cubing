@@ -460,3 +460,7 @@ dialog#algDlg::backdrop{background:rgba(0,0,0,.45)}
 .ac-msg.bad{color:var(--bad)}
 .ac a{color:var(--accent)}
 .ac-more{margin-top:10px;background:none;border:0;padding:0}
+/* Tracing „Beide“: Teil-Anzeige und fertiges Kanten-Memo */
+.cq-phase{display:inline-block;font:700 12px system-ui;color:#fff;background:var(--accent);border-radius:999px;padding:2px 9px;vertical-align:2px;margin-right:4px}
+.cq-prev{margin-bottom:4px;opacity:.85}
+.cq-prev .lt.brk,.cq-prev .lt.end{box-shadow:inset 0 0 0 2px var(--warn)}

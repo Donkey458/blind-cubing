@@ -21,6 +21,7 @@ try{ const j = JSON.parse(localStorage.getItem(STORE) || 'null'); if(j) O = Obje
    times = letzte perfekte Zeiten, last = Zeitpunkt der letzten Runde. Alte Gesamtzähler (rounds/perfect) zählen als Kanten. */
 const freshSt = () => ({n:0, clean:0, best:null, times:[], last:null});
 if(!O.st) O.st = {e:Object.assign(freshSt(), {n:O.rounds || 0, clean:O.perfect || 0}), c:freshSt()};
+if(!O.st.b) O.st.b = freshSt();   // b = Kanten und Ecken in einem Durchgang
 const save = () => { try{ localStorage.setItem(STORE, JSON.stringify(O)); }catch(_){} };
 
 /* ---------- 3D-Würfel (CSS) ---------- */
@@ -72,19 +73,23 @@ stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercan
 let Q = null;   // {scr, s, t, buf, bp, pos, mode, visited, breakPid, written:[{i,brk,err}], errors, t0, hist}
 const sc = () => App.scheme();
 const letter = (t, i) => sc()[t][i];
-function setup(scr){
-  const t = O.type, buf = Cube.MEMO_BUFFERS[O.buffer][t];
+/* scr = Scramble. Bei O.type 'both' läuft eine Runde in zwei Teilen: erst Kanten, dann Ecken (partT = 'c', carry =
+   Zeit, Fehler, Tipps und das fertige Kanten-Memo aus Teil 1). */
+function setup(scr, partT, carry){
+  const both = O.type === 'both';
+  const t = partT || (both ? 'e' : O.type), buf = Cube.MEMO_BUFFERS[O.buffer][t];
   const s = Cube.normalize(Cube.apply(Cube.solved(), scr));
   const content = i => Cube.L2S[s[Cube.SPL[t][i]]].i;
   const pid = i => Cube.PID[t][i];
   const bp = pid(buf);
   const visited = new Set([bp]), solved = new Set();
   Cube.PIECES[t].forEach((st, p) => { if(p !== bp && st.every(i => content(i) === i)){ visited.add(p); solved.add(p); } });
-  Q = {scr, s, t, buf, bp, content, pid, visited, solved, easyUsed:!!O.easy, pos:buf, mode:'trace', breakPid:null, written:[], errors:0, t0:performance.now(), done:false,
-       tip:0, hints:0, marks:[], tipHtml:'', why:''};
+  Q = {scr, s, t, buf, bp, content, pid, visited, solved, easyUsed:!!O.easy || !!(carry && carry.easyUsed), pos:buf, mode:'trace', breakPid:null,
+       written:[], errors:carry ? carry.errors : 0, t0:carry ? carry.t0 : performance.now(), done:false,
+       tip:0, hints:carry ? carry.hints : 0, marks:[], tipHtml:'', why:'', both, prev:carry ? carry.prev : []};
   Q.mode = pid(content(buf)) === bp ? 'bufclosed' : 'trace';
   $('cqScr').textContent = scr;
-  paint(); render(); feedback('');
+  paint(); render(); if(!carry) feedback('');
   if(O.help) viewPiece(Q.pos);
 }
 const remaining = () => Cube.PIECES[Q.t].map((st, p) => p).filter(p => !Q.visited.has(p));
@@ -97,8 +102,9 @@ function newScramble(){
   if(!scr){
     for(let k=0;k<200;k++){
       scr = Cube.randomScramble();
-      const m = Cube.memo(scr, null, O.buffer), part = O.type === 'e' ? m.edges : m.corners;
-      if(!O.needBreak || part.breaks.length) break;
+      const m = Cube.memo(scr, null, O.buffer);
+      const brk = O.type === 'both' ? m.edges.breaks.length + m.corners.breaks.length : (O.type === 'e' ? m.edges : m.corners).breaks.length;
+      if(!O.needBreak || brk) break;
     }
   }
   $('cqScr').textContent = scr;
@@ -278,6 +284,12 @@ function onBuffer(){
 function onDone(){
   if(!Q || Q.done) return;
   if((Q.mode === 'choose' || Q.mode === 'bufclosed') && !remaining().length){
+    if(Q.both && Q.t === 'e'){
+      const n = Q.written.length;
+      setup(Q.scr, 'c', {prev:[{t:'e', written:Q.written}], t0:Q.t0, errors:Q.errors, hints:Q.hints, easyUsed:Q.easyUsed});
+      feedback(`✓ Kanten fertig: ${n} Buchstaben, Parität ${n % 2 ? '<b>ja</b>' : 'nein'}. Jetzt die <b>Ecken</b> am selben Würfel – Buffer ${stoneName(Q.buf)}.`, 'ok');
+      return;
+    }
     Q.done = true; finish();
   } else {
     Q.errors++;
@@ -290,20 +302,26 @@ function finish(){
   const secs = (performance.now() - Q.t0) / 1000;
   const hints = Q.hints || 0, clean = !Q.errors && !hints && !Q.easyUsed;
   O.rounds++; if(clean){ O.perfect++; O.streak++; } else O.streak = 0;
-  const st = O.st[Q.t], ms = Math.round(secs * 1000);
+  const st = O.st[Q.both ? 'b' : Q.t], ms = Math.round(secs * 1000);
   const record = clean && (st.best === null || ms < st.best), prevBest = st.best;
   st.n++; st.last = Date.now();
   if(clean){ st.clean++; st.times.push(ms); if(st.times.length > 50) st.times.shift(); if(record) st.best = ms; }
   save(); App.track('tracing');
-  const calc = Cube.memo(Q.scr, sc(), O.buffer), part = Q.t === 'e' ? calc.edges : calc.corners;
-  const mine = Q.written.map(w => letter(Q.t, w.i)).join('');
+  const calc = Cube.memo(Q.scr, sc(), O.buffer);
+  const parts = [...Q.prev, {t:Q.t, written:Q.written}];
+  const nE = parts.filter(p => p.t === 'e').reduce((a, p) => a + p.written.length, 0);
+  const other = parts.filter(p => { const want = (p.t === 'e' ? calc.edges : calc.corners).letters.join('');
+    return p.written.map(w => letter(p.t, w.i)).join('') !== want; })
+    .map(p => `${p.t === 'e' ? 'Kanten' : 'Ecken'} ${Cube.pairs((p.t === 'e' ? calc.edges : calc.corners).letters).join(' ')}`);
+  const count = Q.both ? `Kanten ${nE} · Ecken ${Q.written.length} Buchstaben` : `${Q.written.length} Buchstaben`;
+  const parity = Q.both || Q.t === 'e' ? ` · Parität: ${nE % 2 ? 'ja' : 'nein'}` : '';
   const head = clean ? 'Perfekt, ohne Fehler und ohne Tipp!'
     : 'Geschafft' + (Q.errors ? ` – ${Q.errors} Fehler` : ' – ohne Fehler') + (hints ? `, ${hints} Tipp${hints > 1 ? 's' : ''}` : '') + (Q.easyUsed ? ', mit Easy-Modus' : '');
   const rec = record ? ` <span class="cq-rec">🏆 Neue Bestzeit${prevBest !== null ? ` (vorher ${App.fmtSec(prevBest)} s)` : ''}!</span>`
     : !clean && Q.errors === 0 ? '<br><span class="small">Für die Bestzeit zählen nur perfekte Runden (ohne Tipp und ohne Easy).</span>' : '';
   feedback(`<b>${head}</b>${rec} ` +
-    `${App.fmtSec(secs*1000)} s · ${Q.written.length} Buchstaben · Parität: ${Q.written.length % 2 ? 'ja' : 'nein'}` +
-    (mine !== part.letters.join('') ? `<br><span class="small">Die App hätte die Brüche anders gewählt (${Cube.pairs(part.letters).join(' ')}) – deine Folge ist genauso gültig.</span>` : ''), 'ok');
+    `${App.fmtSec(secs*1000)} s · ${count}${parity}` +
+    (other.length ? `<br><span class="small">Die App hätte die Brüche anders gewählt (${other.join(' · ')}) – deine Folge ist genauso gültig.</span>` : ''), 'ok');
   render();
 }
 
@@ -341,13 +359,17 @@ function render(){
   if(Q.done) p = 'Fertig! Neues Scramble mit dem Pfeil oben.';
   else if(Q.mode === 'choose') p = 'Zyklus zu. <b>Zyklus-Bruch</b> (Buchstabe eines ungelösten Steins) oder <b>Fertig</b>?';
   else p = `${TN[Q.t]}: Welcher Buchstabe kommt als Nächstes?` + (O.help ? ' Schau auf den markierten Sticker.' : '');
+  if(Q.both && !Q.done) p = `<span class="cq-phase">Teil ${Q.t === 'e' ? '1/2 · Kanten' : '2/2 · Ecken'}</span> ` + p;
   $('cqPrompt').innerHTML = p;
   // bisheriges Memo
   const parts = [];
   Q.written.forEach((w, k) => {
     parts.push(ltHTML(w) + (k % 2 ? ' ' : ''));
   });
-  $('cqMemo').innerHTML = (parts.length ? '<span class="small">Memo:</span> ' + parts.join('') : '<span class="small">Memo: noch leer</span>') + cyclesHTML();
+  const lbl = Q.both ? (Q.t === 'e' ? 'Kanten' : 'Ecken') : 'Memo';
+  const prevHTML = Q.prev.map(p => `<div class="cq-prev"><span class="small">${p.t === 'e' ? 'Kanten' : 'Ecken'} ✓</span> ` +
+    p.written.map((w, k) => `<span class="lt${w.err ? ' bad' : ' ok'}${w.brk ? ' brk' : ''}${w.end ? ' end' : ''}">${letter(p.t, w.i)}</span>` + (k % 2 ? ' ' : '')).join('') + '</div>').join('');
+  $('cqMemo').innerHTML = prevHTML + (parts.length ? `<span class="small">${lbl}:</span> ` + parts.join('') : `<span class="small">${lbl}: noch leer</span>`) + cyclesHTML();
   // Tasten
   const letters = [...new Set(sc()[Q.t].split(''))].sort((a,b) => a.localeCompare(b, 'de'));
   const keys = $('cqKeys');
@@ -356,8 +378,8 @@ function render(){
     keys.dataset.set = letters.join('');
   }
   $('cqBuf').disabled = $('cqDone').disabled = Q.done;
-  const st = O.st[Q.t], last5 = st.times.slice(-5);
-  $('cqStType').textContent = 'Runden ' + (Q.t === 'e' ? 'Kanten' : 'Ecken');
+  const st = O.st[Q.both ? 'b' : Q.t], last5 = st.times.slice(-5);
+  $('cqStType').textContent = 'Runden ' + (Q.both ? 'Kanten + Ecken' : Q.t === 'e' ? 'Kanten' : 'Ecken');
   $('cqStN').textContent = st.n;
   $('cqStClean').textContent = st.clean;
   $('cqStBest').textContent = st.best === null ? '–' : App.fmtSec(st.best) + ' s';
@@ -453,7 +475,7 @@ $('cqHelp').addEventListener('change', () => { O.help = $('cqHelp').checked; sav
 $('cqNeedBreak').checked = O.needBreak;
 $('cqNeedBreak').addEventListener('change', () => { O.needBreak = $('cqNeedBreak').checked; save(); });
 function fillSrc(){
-  const list = (App.savedScrambles ? App.savedScrambles() : []).filter(x => x.type === O.type || x.type === 'both');
+  const list = (App.savedScrambles ? App.savedScrambles() : []).filter(x => O.type === 'both' || x.type === O.type || x.type === 'both');
   const sel = $('cqSrc');
   sel.innerHTML = '<option value="rnd">Zufalls-Scramble</option>' + list.map(x => `<option value="${x.id}">${x.name.replace(/</g,'&lt;')}</option>`).join('');
   if(![...sel.options].some(o => o.value === O.src)) O.src = 'rnd';
@@ -464,9 +486,9 @@ document.addEventListener('savedchange', fillSrc);
 document.addEventListener('schemechange', () => { if(Q){ paint(); render(); } });
 
 // Für Tests im Browser
-/* Aus „Gespeichert“: Scramble direkt im Tracing üben (type 'e' | 'c' | 'both' – bei both bleibt die Steinart) */
+/* Aus „Gespeichert“: Scramble direkt im Tracing üben (type 'e' | 'c' | 'both' = Kanten und Ecken in einem Durchgang) */
 App.openTracing = (scr, type) => {
-  if(type === 'e' || type === 'c'){ O.type = type; save(); fillSrc(); }
+  if(type === 'e' || type === 'c' || type === 'both'){ O.type = type; save(); fillSrc(); }
   App.show('cycle', true); window.scrollTo(0, 0);
   setup(Cube.join(Cube.parse(scr).out));
 };

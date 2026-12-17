@@ -17,7 +17,8 @@ daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
   (wohin schauen → Farben und Ziel → nächster Buchstabe), und unter **„Warum?“** steht nach jedem Schritt die Begründung.
   Mit **Easy** am Würfel siehst du, welche Steine schon in einem Zyklus sind (abgedunkelt mit ✓) oder schon gelöst
   (grüner Rahmen). Hell bleibt nur, was noch offen ist, mit Zählern darunter. Zufalls-Scrambles (auf Wunsch nur solche mit
-  Zyklus-Bruch) oder deine gespeicherten Übungen. Pro Kanten/Ecken zählt die App Runden, perfekte Runden (ohne Fehler,
+  Zyklus-Bruch) oder deine gespeicherten Übungen. Mit **Beide** machst du Kanten und danach Ecken am selben Würfel in einem Durchgang,
+  wie beim echten Blind-Memo. Pro Kanten/Ecken/Beide zählt die App Runden, perfekte Runden (ohne Fehler,
   Tipp und Easy), deine **Bestzeit** und den Schnitt der letzten 5.
 - **Buchstaben**: Eine Stelle wird markiert und du nennst den Buchstaben, oder umgekehrt.
   Hier legst du auch dein Schema fest (Standard: Speffz). Es gilt für die ganze App.

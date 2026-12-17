@@ -24,6 +24,8 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   Hilfen: `onTip()` in 3 Stufen je Schritt (hinschauen → Farben + Ziel markiert → Buchstabe; bei Brüchen offene Steine
   und Vorschlag), `reason(i)` erklärt jeden Schritt aus den Farben („Warum?“, abschaltbar über `O.explain`).
   Aktionen laufen über `guarded(...)`, das Tipps beim Wechsel zum nächsten Schritt zurücksetzt.
+  Steinart `O.type`: `e`, `c` oder `both`. Bei `both` läuft eine Runde in zwei Teilen: erst Kanten, nach „Fertig“ ruft `onDone`
+  `setup(scr, 'c', carry)` auf (Zeit, Fehler, Tipps und das Kanten-Memo in `Q.prev` werden übernommen); Statistik in `O.st.b`.
   Kamera: `viewPiece(i)` schaut schräg auf den ganzen Stein (Richtung = Würfelchen-Position `LOC.p` + 0,4 × Normale
   des markierten Stickers), damit alle 2 bzw. 3 Farben sichtbar sind. `viewFace` nur für die Seiten-Knöpfe.
   „Perfekte“ Runde = ohne Fehler, ohne Tipp und ohne Easy-Modus. Statistik je Steinart in `O.st[t]`
