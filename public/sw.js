@@ -1,9 +1,9 @@
 ﻿/* Offline-Cache für die gehostete Version (https). Bei Änderungen an Dateien VERSION hochzählen.
    tools/check-site.js prüft, dass jede Datei hier existiert und jede Seite/JS-Datei hier steht. */
-const VERSION = 'bc-v18';
+const VERSION = 'bc-v19';
 const FILES = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
-  'js/cube.js', 'js/app.js', 'js/player3d.js', 'js/trainer.js', 'js/memo.js', 'js/timer.js',
+  'js/cube.js', 'js/app.js', 'js/sync.js', 'js/player3d.js', 'js/trainer.js', 'js/memo.js', 'js/timer.js',
   'js/alg-data.js', 'js/algs.js', 'js/scramble.js', 'js/op-data.js', 'js/guide.js', 'js/saved.js', 'js/ocr.js', 'js/quiz.js',
   'js/backup.js', 'js/profile.js',
   'vendor/three.min.js',
@@ -18,7 +18,8 @@ self.addEventListener('activate', e => {
 });
 // Netz zuerst (damit Änderungen sofort ankommen), sonst aus dem Cache. Nur erfolgreiche Antworten speichern.
 self.addEventListener('fetch', e => {
-  if(e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const u = new URL(e.request.url);
+  if(e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/api/')) return;   // Konto-API nie cachen
   e.respondWith(
     fetch(e.request).then(r => { if(r.ok){ const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); } return r; })
       .catch(() => caches.match(e.request, {ignoreSearch:true}).then(r => r || caches.match('index.html')))

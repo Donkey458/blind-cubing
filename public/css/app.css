@@ -448,3 +448,16 @@ dialog#algDlg::backdrop{background:rgba(0,0,0,.45)}
 .pf-legend i{width:11px}
 @media (min-width:760px){ .pf-tiles{grid-template-columns:repeat(4,minmax(0,1fr))} .pf-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (min-width:1000px){ #pP{max-width:1100px} .pf-cards{grid-template-columns:repeat(3,minmax(0,1fr))} .pf-grid i{border-radius:4px} }
+/* Konto & Sync (Profil) */
+.ac{margin-top:12px}
+.ac-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ac-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ac-row input{flex:1 1 160px;min-width:0;font:500 15px system-ui;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ac-row button{font:650 14px system-ui;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ac-row button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.ac-row button.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.ac-row button:disabled{opacity:.5}
+.ac-msg{font-size:14px;color:var(--ok);margin:8px 0 0}
+.ac-msg.bad{color:var(--bad)}
+.ac a{color:var(--accent)}
+.ac-more{margin-top:10px;background:none;border:0;padding:0}

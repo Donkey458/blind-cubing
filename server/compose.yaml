@@ -1,0 +1,20 @@
+# Auf dem Server: cd ~/blind-cubing/server && sudo docker compose up -d --build
+# Der Container hängt im Netz von friend republic, damit dessen Caddy ihn als cube-api:3000 erreicht (https).
+services:
+  cube-api:
+    build: .
+    container_name: cube-api
+    restart: unless-stopped
+    volumes:
+      - cube-data:/data
+      - ../public:/public:ro
+    expose:
+      - "3000"
+    networks:
+      - web
+volumes:
+  cube-data:
+networks:
+  web:
+    name: friend-republic_default
+    external: true

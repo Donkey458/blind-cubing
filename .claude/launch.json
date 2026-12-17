@@ -4,8 +4,23 @@
     {
       "name": "blind-cubing",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["--yes", "serve", "-l", "5178", "public"],
+      "runtimeArgs": [
+        "--yes",
+        "serve",
+        "-l",
+        "5178",
+        "public"
+      ],
       "port": 5178
+    },
+    {
+      "name": "blind-cubing-server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/server.js",
+        "--dev"
+      ],
+      "port": 5180
     }
   ]
 }
