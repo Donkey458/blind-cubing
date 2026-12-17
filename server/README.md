@@ -15,5 +15,6 @@ Auf dem Server (ein Caddy davor leitet `blind-cubing.duckdns.org` an `cube-api:3
 cd ~/blind-cubing && git pull && cd server && sudo docker compose up -d --build
 ```
 
-Website-Änderungen brauchen nur `git pull` (der Ordner ist eingebunden). Änderungen an `server.js` brauchen `up -d --build`.
+Updates kommen automatisch: `update.sh` läuft per cron alle 5 Minuten, holt neue Versionen von GitHub und baut den
+Container nur neu, wenn sich das Server-Programm geändert hat. Protokoll: `~/blind-cubing-update.log`.
 Sicherung der Daten: `sudo docker run --rm -v server_cube-data:/d -v ~/backup:/b alpine cp /d/blind-cubing.sqlite /b/`
