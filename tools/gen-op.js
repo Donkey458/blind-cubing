@@ -68,9 +68,10 @@ function searchSetups(t, alg, gens){
   return res;
 }
 // Reihenfolge = Vorliebe bei gleicher Länge
-// Nur Züge, bei denen Weiß oben bleibt (kein l, M, x …): Dw dreht nur die Seiten, die obere Mitte bleibt
-const edgeSetups = searchSetups('e', EDGE_ALG, ['L','D','Dw','F','B']);
-const cornerSetups = searchSetups('c', CORNER_ALG, ['R','D','F']);
+// Kürzeste Setups (Suche nach Länge), nur mit Zügen, bei denen Weiß oben bleibt (kein l, M, x …).
+// Dw und E drehen nur die Seiten. Jedes Setup wird exakt geprüft (Kanten-Tausch, Ecken wie beim T-Perm), dann ganze Solves.
+const edgeSetups = searchSetups('e', EDGE_ALG, ['L','D','F','B','Dw','E','R','U']);
+const cornerSetups = searchSetups('c', CORNER_ALG, ['R','D','F','B','L','U','Dw','E']);
 
 /* Ganzer Solve: Memo, Kanten, ggf. Parität, Ecken */
 const PARITY_CANDIDATES = ["R U' R' U' R U R D R' U' R D' R' U2 R'", "R U R' F' R U2 R' U2 R' F R U R U2 R'", "R2 F R U R U' R' F' R U2 R' U2 R",

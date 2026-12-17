@@ -92,7 +92,7 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   Der Trainer setzt `App.scheme()` (Buchstabenschema für Memo und Timer) und feuert `schemechange`.
 - `js/alg-data.js`: **erzeugt** von `tools/gen-algs.js`, nicht von Hand bearbeiten.
 - `js/guide.js` + `js/op-data.js`: Anleitung Old Pochmann. `op-data.js` wird **erzeugt** von `tools/gen-op.js`
-  (Setup-Züge per Suche nur aus Zügen, bei denen Weiß oben bleibt – Kanten L, D, d, F, B, Ecken R, D, F –,
+  (kürzeste Setup-Züge per Suche, nur aus Zügen, bei denen Weiß oben bleibt – L, D, F, B, R, U, d, E –,
   Paritäts-Algorithmus und Position werden an 500 ganzen Solves geprüft).
   Die Animation wird über `App.openSequence(zuege, setup)` im Animations-Tab gezeigt.
 - `manifest.webmanifest`, `sw.js`, `icons/`: PWA für die gehostete Version. Der Service Worker wird nur
