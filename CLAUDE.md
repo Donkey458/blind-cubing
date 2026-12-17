@@ -24,6 +24,8 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   Hilfen: `onTip()` in 3 Stufen je Schritt (hinschauen → Farben + Ziel markiert → Buchstabe; bei Brüchen offene Steine
   und Vorschlag), `reason(i)` erklärt jeden Schritt aus den Farben („Warum?“, abschaltbar über `O.explain`).
   Aktionen laufen über `guarded(...)`, das Tipps beim Wechsel zum nächsten Schritt zurücksetzt.
+  Kamera: `viewPiece(i)` schaut schräg auf den ganzen Stein (Richtung = Würfelchen-Position `LOC.p` + 0,4 × Normale
+  des markierten Stickers), damit alle 2 bzw. 3 Farben sichtbar sind. `viewFace` nur für die Seiten-Knöpfe.
   „Perfekte“ Runde = ohne Fehler, ohne Tipp und ohne Easy-Modus. Statistik je Steinart in `O.st[t]`
   (`n`, `clean`, `best` = schnellste perfekte Runde in ms, `times` = letzte 50 perfekte Zeiten, `last`); Anzeige in `.cq-stats`.
   Memo-Einträge `Q.written[k]`: `{i, brk, end, err}` – `brk` = Anfang eines Zyklus-Bruchs, `end` = Buchstabe, der ihn schließt

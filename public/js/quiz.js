@@ -46,6 +46,18 @@ function viewFace(fi){
   const [ax, ay] = VIEWS[fi]; let ty = ay; ty += 360 * Math.round((ry - ty) / 360);
   rx = ax; ry = ty; applyView(true);
 }
+/* Kamera auf einen ganzen Stein: schräg auf seine Ecke/Kante, damit alle Farben des Steins (2 bzw. 3) zu sehen sind,
+   leicht zur markierten Seite geneigt. i = Sticker-Index der Steinart Q.t.
+   Mathe: Blickrichtung d (Modell: y oben, z vorne) -> CSS (y unten). Der Würfel hat transform rotateX(rx) rotateY(ry),
+   also erst rotateY (d.x auf 0), dann rotateX (d.y auf 0); danach zeigt d genau zum Betrachter. */
+function viewPiece(i){
+  const L = Cube.LOC[Cube.SPL[Q.t][i]], BIAS = [0.3, 0.35, 0.3];   // fehlende Achse: leicht von rechts/oben/vorne
+  const d = L.p.map((v, k) => v + 0.4 * L.n[k] + (v === 0 ? BIAS[k] : 0));
+  const x = d[0], y = -d[1], z = d[2], r = Math.hypot(x, z);
+  const ty0 = Math.atan2(-x, z) * 180 / Math.PI, tx = Math.atan2(y, r) * 180 / Math.PI;
+  let ty = ty0 + 360 * Math.round((ry - ty0) / 360);
+  rx = Math.max(-80, Math.min(80, tx)); ry = ty; applyView(true);
+}
 let drag = null;
 stage.addEventListener('pointerdown', e => { if(e.target.closest('button')) return; drag = {x:e.clientX, y:e.clientY, rx, ry}; try{ stage.setPointerCapture(e.pointerId); }catch(_){} });
 stage.addEventListener('pointermove', e => {
@@ -73,7 +85,7 @@ function setup(scr){
   Q.mode = pid(content(buf)) === bp ? 'bufclosed' : 'trace';
   $('cqScr').textContent = scr;
   paint(); render(); feedback('');
-  if(O.help) viewFace(Math.floor(Q.pos/4));
+  if(O.help) viewPiece(Q.pos);
 }
 const remaining = () => Cube.PIECES[Q.t].map((st, p) => p).filter(p => !Q.visited.has(p));
 function newScramble(){
@@ -143,7 +155,7 @@ function onTip(){
       marks.push({loc: locOf(h), cls:'dest', text: lv >= 3 ? letter(Q.t, h) : '!'});
     }
     if(lv >= 3) html += `<p>Der nächste Buchstabe ist <b>${letter(Q.t, h)}</b>.</p>`;
-    viewFace(Math.floor((lv >= 2 ? h : Q.pos) / 4));
+    viewPiece(lv >= 2 ? h : Q.pos);
   } else if(Q.mode === 'bufclosed'){
     const {own, others} = colorsAt(Q.pos);
     if(lv >= 1) html += `<p>Schau auf die ${place(Q.pos)} (markiert mit ?). Zu welchem Stein gehören diese Farben?</p>`;
@@ -151,8 +163,8 @@ function onTip(){
     const sg = suggestion();
     if(lv >= 3) html += sg === null ? '<p>Es ist kein Stein mehr übrig: Drück „Fertig“.</p>'
       : `<p>Jetzt ein Zyklus-Bruch zu einem ungelösten Stein, zum Beispiel <b>${letter(Q.t, sg)}</b> (${place(sg)}).</p>`;
-    if(lv >= 3 && sg !== null){ marks.push({loc: locOf(sg), cls:'hint', text: letter(Q.t, sg)}); viewFace(Math.floor(sg / 4)); }
-    else viewFace(Math.floor(Q.pos / 4));
+    if(lv >= 3 && sg !== null){ marks.push({loc: locOf(sg), cls:'hint', text: letter(Q.t, sg)}); viewPiece(sg); }
+    else viewPiece(Q.pos);
   } else if(Q.mode === 'choose'){
     const rem = remaining();
     if(!rem.length) html = '<p>Alle Steine sind erledigt – drück „Fertig“.</p>';
@@ -163,7 +175,7 @@ function onTip(){
         rem.forEach(p => { const i = Cube.PIECES[Q.t][p][0]; marks.push({loc: locOf(i), cls:'hint', text: lv >= 3 && i === suggestion() ? letter(Q.t, i) : '•'}); });
       }
       if(lv >= 3) html += `<p>Zum Beispiel: Bruch zu <b>${letter(Q.t, suggestion())}</b> (${place(suggestion())}).</p>`;
-      viewFace(Math.floor(Cube.PIECES[Q.t][rem[0]][0] / 4));
+      viewPiece(Cube.PIECES[Q.t][rem[0]][0]);
     }
   }
   Q.tipHtml = '<div class="h">Tipp ' + lv + ' von 3</div>' + html;
@@ -352,7 +364,7 @@ function render(){
   $('cqStAvg').textContent = last5.length < 5 ? '–' : App.fmtSec(last5.reduce((a,b) => a+b, 0) / 5) + ' s';
   $('cqScore').textContent = O.rounds ? `Serie perfekter Runden: ${O.streak} · Kanten und Ecken zusammen: ${O.rounds} Runden` : 'Perfekt = ohne Fehler, ohne Tipp und ohne Easy-Modus. Nur perfekte Runden zählen für die Bestzeit.';
   $('cqType').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === O.type));
-  if(O.help && !Q.tip && !Q.done && Q.mode !== 'choose') viewFace(Math.floor(Q.pos/4));   // Tipps drehen selbst
+  if(O.help && !Q.tip && !Q.done && Q.mode !== 'choose') viewPiece(Q.pos);   // Tipps drehen selbst
 }
 
 /* Memo-Buchstabe; Anfang (brk) und Ende (end) eines Zyklus-Bruchs bekommen einen orangen Rahmen */
