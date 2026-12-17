@@ -43,8 +43,17 @@ function tooltip(host){
     hide(){ tip.hidden = true; },
   };
 }
+/* Höhe: Steht der Host mit data-fill in einem Widget mit fester Höhe (.w-fixh, siehe widgets.js), füllt das
+   Diagramm den Platz bis zum unteren Rand des Widgets; sonst gilt o.height. */
+function fillH(host, def, extra){
+  if(host.dataset.fill === undefined) return def;
+  const w = host.closest('.w-fixh'); if(!w) return def;
+  const avail = w.getBoundingClientRect().bottom - host.getBoundingClientRect().top - 16 - (extra || 0);
+  return Math.max(100, Math.round(avail));
+}
 function observe(host, draw){
   if(host._chRO) host._chRO.disconnect();
+  host._chDraw = draw;
   let w = 0;
   host._chRO = new ResizeObserver(() => { if(host.clientWidth && Math.abs(host.clientWidth - w) > 2){ w = host.clientWidth; draw(); } });
   host._chRO.observe(host);
@@ -57,17 +66,17 @@ function line(host, o){
 }
 function drawLine(host, o){
   host.replaceChildren(); host.classList.add('ch');
-  const W = host.clientWidth || 600, H = o.height || 240, M = {l:46, r:64, t:14, b:26};
+  const W = host.clientWidth || 600, H = fillH(host, o.height || 240, o.series.length >= 2 ? 26 : 0), M = {l:46, r:64, t:14, b:26};
   const pw = W - M.l - M.r, ph = H - M.t - M.b, n = o.n;
-  if(n < 2){ const p = document.createElement('p'); p.className = 'ch-empty'; p.textContent = o.empty || 'Noch zu wenige Daten.'; host.appendChild(p); return; }
+  if(n < 2){ const p = document.createElement('p'); p.className = 'ch-empty'; p.textContent = o.empty || T('Noch zu wenige Daten.'); host.appendChild(p); return; }
   const all = o.series.flatMap(s => s.values).filter(v => Number.isFinite(v));
-  if(!all.length){ const p = document.createElement('p'); p.className = 'ch-empty'; p.textContent = o.empty || 'Noch zu wenige Daten.'; host.appendChild(p); return; }
+  if(!all.length){ const p = document.createElement('p'); p.className = 'ch-empty'; p.textContent = o.empty || T('Noch zu wenige Daten.'); host.appendChild(p); return; }
   let lo = Math.min(...all), hi = Math.max(...all);
   if(o.cap && hi > o.cap) hi = o.cap;                 // Ausreißer oben abschneiden (werden als ▲ am Rand gezeigt)
   const pad = (hi - lo) * 0.06 || 1000; lo = Math.max(0, lo - pad); hi += pad;
   const ticks = niceTicks(lo, hi, 5); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
   const X = i => M.l + i * pw / (n - 1), Y = v => M.t + ph - (Math.min(v, hi) - lo) / (hi - lo) * ph;
-  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, width:W, height:H, class:'ch-svg', role:'img', 'aria-label':o.label || 'Diagramm'}, host);
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, width:W, height:H, class:'ch-svg', role:'img', 'aria-label':o.label || T('Diagramm')}, host);
   // Gitter und y-Achse
   ticks.forEach(t => { const y = Y(t); el('line', {x1:M.l, x2:M.l + pw, y1:y, y2:y, class:'ch-grid'}, svg); txt(o.yFmt(t), {x:M.l - 8, y:y + 4, class:'ch-ax', 'text-anchor':'end'}, svg); });
   // x-Achse: wenige Beschriftungen
@@ -86,7 +95,7 @@ function drawLine(host, o){
     const col = cssVar(host, s.color);
     if(s.kind === 'dot'){
       s.values.forEach((v, i) => {
-        if(v === undefined) return;
+        if(v === undefined || Number.isNaN(v)) return;
         if(v === Infinity){ txt('×', {x:X(i), y:M.t + 9, class:'ch-dnf', 'text-anchor':'middle'}, svg); return; }
         if(o.cap && v > hi) { el('path', {d:`M${X(i) - 4},${M.t + 7} L${X(i) + 4},${M.t + 7} L${X(i)},${M.t} Z`, fill:col, class:'ch-ring'}, svg); return; }
         el('circle', {cx:X(i), cy:Y(v), r:s.r || 4, fill:col, class:'ch-ring'}, svg);
@@ -130,15 +139,15 @@ function bars(host, o){ observe(host, () => drawBars(host, o)); }
 function drawBars(host, o){
   host.replaceChildren(); host.classList.add('ch');
   const n = o.values.length;
-  if(!n || !o.values.some(v => v > 0)){ const p = document.createElement('p'); p.className = 'ch-empty'; p.textContent = o.empty || 'Noch zu wenige Daten.'; host.appendChild(p); return; }
-  const W = host.clientWidth || 400, H = o.height || 200, M = {l:40, r:12, t:16, b:26};
+  if(!n || !o.values.some(v => v > 0)){ const p = document.createElement('p'); p.className = 'ch-empty'; p.textContent = o.empty || T('Noch zu wenige Daten.'); host.appendChild(p); return; }
+  const W = host.clientWidth || 400, H = fillH(host, o.height || 200), M = {l:40, r:12, t:16, b:26};
   const pw = W - M.l - M.r, ph = H - M.t - M.b;
   const vals = o.values.filter(Number.isFinite);
   const lo = o.zero === false ? Math.min(...vals) * 0.9 : 0;
   const ticks = niceTicks(lo, Math.max(...vals), 3), hi = ticks[ticks.length - 1], base = ticks[0];
   const Y = v => M.t + ph - (v - base) / (hi - base) * ph;
   const band = pw / n, bw = Math.max(2, Math.min(24, band - 2)), col = cssVar(host, o.color || '--series-1');
-  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, width:W, height:H, class:'ch-svg', role:'img', 'aria-label':o.label || 'Diagramm'}, host);
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, width:W, height:H, class:'ch-svg', role:'img', 'aria-label':o.label || T('Diagramm')}, host);
   ticks.forEach(t => { const y = Y(t); el('line', {x1:M.l, x2:M.l + pw, y1:y, y2:y, class:'ch-grid'}, svg); txt(o.yFmt(t), {x:M.l - 8, y:y + 4, class:'ch-ax', 'text-anchor':'end'}, svg); });
   const every = o.xEvery || Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 46))));
   for(let i = 0; i < n; i += every) txt(o.labels[i], {x:M.l + band * (i + 0.5), y:H - 6, class:'ch-ax', 'text-anchor':'middle'}, svg);

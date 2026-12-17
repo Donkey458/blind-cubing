@@ -5,7 +5,8 @@ Eine Web-App zum Zauberwürfel-Training: **https://blind-cubing.duckdns.org/** (
 Ohne Konto auch auf https://donkey458.github.io/blind-cubing/
 
 Sie läuft auf dem Handy und am PC: Auf großen Bildschirmen steht der Würfel links und die Bedienung rechts
-daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
+daneben, sodass du nicht scrollen musst. Die App gibt es auf **Deutsch und Englisch**: Sie richtet sich nach der Sprache
+des Browsers, oben rechts schaltest du mit **DE/EN** um. Sie hat diese Bereiche:
 
 - **Timer**: Leertaste halten und loslassen (oder antippen). Dazu gibt es eine optionale 15-s-Inspection
   nach WCA, Strafen mit +2 und DNF sowie die Werte Single, ao5, ao12, ao50, ao100 und das Mittel.
@@ -21,7 +22,12 @@ daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
   (grüner Rahmen). Hell bleibt nur, was noch offen ist, mit Zählern darunter. Zufalls-Scrambles (auf Wunsch nur solche mit
   Zyklus-Bruch) oder deine gespeicherten Übungen. Mit **Beide** machst du Kanten und danach Ecken am selben Würfel in einem Durchgang,
   wie beim echten Blind-Memo. Pro Kanten/Ecken/Beide zählt die App Runden, perfekte Runden (ohne Fehler,
-  Tipp und Easy), deine **Bestzeit** und den Schnitt der letzten 5.
+  Tipp und Easy), deine **Bestzeit** und den Schnitt der letzten 5. **Spicken** zeigt dein Schema am gelösten Würfel.
+  Nach jeder Runde führt dich der **Lösungs-Assistent** Buchstabe für Buchstabe durch den Solve nach Old Pochmann,
+  in deiner Reihenfolge, mit 3D-Animation für jeden Schritt.
+- **Setups**: ein Spiel gegen die Uhr. Ein Buchstabe (Kante oder Ecke) erscheint, du bringst den Sticker am echten Würfel
+  mit Setup-Zügen auf den Tauschplatz und zurück und drückst die Leertaste. Die App misst die Zeit pro Buchstabe und zeigt
+  den Schnitt je Buchstabe und deinen Verlauf als Diagramm. Langsame Buchstaben kommen öfter dran.
 - **Buchstaben**: Eine Stelle wird markiert und du nennst den Buchstaben, oder umgekehrt. Oben wählst du **Kanten, Ecken oder Beide**.
   Hier legst du auch dein Schema fest (Standard: Speffz). Es gilt für die ganze App.
   Mit **Würfel: Gemischt** wird der Würfel vor jeder Frage verdreht. Dann nennst du den Buchstaben
@@ -43,8 +49,8 @@ daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
   „Neues Scramble“ (Tracing, Timer) bzw. „Scramble“ (Buchstaben, gemischt) geht das auch als Fenster, ohne den Tab zu verlassen.
 - **Profil**: oben **Konto & Sync** (Benutzername und Passwort, keine E-Mail). Darunter dein Dashboard.
   Mit Diagrammen zu Aktivität, 3x3-Fortschritt, Tracing-Fortschritt und deinen Fehler-Buchstaben.
-  Über **⚙ Anpassen** (Profil und Timer) verschiebst, vergrößerst und blendest du jede Karte aus – das Layout
-  wird mit deinem Konto auf alle Geräte übernommen. Gestoppte Solves, aktive Tage, Tage in Folge, ein Aktivitäts-Kalender der letzten
+  Über **⚙ Anpassen** (Profil und Timer) verschiebst du jede Karte, ziehst sie mit der Maus an Rand oder Ecke beliebig
+  breit und hoch oder blendest sie aus – das Layout wird mit deinem Konto auf alle Geräte übernommen. Gestoppte Solves, aktive Tage, Tage in Folge, ein Aktivitäts-Kalender der letzten
   18 Wochen und je Bereich die wichtigsten Werte (Bestzeit, bester ao5/ao12, Blind-Quote, Tracing-Bestzeiten, Trefferquoten).
 
 ## Starten

@@ -2,24 +2,24 @@
 (()=>{
 const SPEFFZ = 'ABCDEFGHIJKLMNOPQRSTUVWX';
 const FACES = [
-  {id:'U', name:'Oben',   col:'W'},
-  {id:'L', name:'Links',  col:'O'},
-  {id:'F', name:'Vorne',  col:'G'},
-  {id:'R', name:'Rechts', col:'R'},
-  {id:'B', name:'Hinten', col:'B'},
-  {id:'D', name:'Unten',  col:'Y'},
+  {id:'U', name:T('Oben'),   col:'W'},
+  {id:'L', name:T('Links'),  col:'O'},
+  {id:'F', name:T('Vorne'),  col:'G'},
+  {id:'R', name:T('Rechts'), col:'R'},
+  {id:'B', name:T('Hinten'), col:'B'},
+  {id:'D', name:T('Unten'),  col:'Y'},
 ];
 const CK = {'0,0':0,'0,2':1,'2,2':2,'2,0':3};
 const EK = {'0,1':0,'1,2':1,'2,1':2,'1,0':3};
 const NETPOS = {U:[1,2], L:[2,1], F:[2,2], R:[2,3], B:[2,4], D:[3,2]};
 const VIEWS = [[-55,-35],[-22,62],[-22,-28],[-22,-62],[-22,155],[52,-30]];
 const HOME = [-24,-34];
-const TN = {c:'Ecke', e:'Kante'};
+const TN = {c:T('Ecke'), e:T('Kante')};
 const BUFFERS = {
-  none:{label:'Keinen', c:[], e:[]},
-  op:  {label:'Old Pochmann (Ecke UBL, Kante UR)', c:[0,4,17], e:[1,12]},
-  m2:  {label:'M2 + OP (Ecke UBL, Kante DF)', c:[0,4,17], e:[20,10]},
-  tri: {label:'3-Style (Ecke UFR, Kante UF)', c:[2,9,12], e:[2,8]},
+  none:{label:T('Keinen'), c:[], e:[]},
+  op:  {label:T('Old Pochmann (Ecke UBL, Kante UR)'), c:[0,4,17], e:[1,12]},
+  m2:  {label:T('M2 + OP (Ecke UBL, Kante DF)'), c:[0,4,17], e:[20,10]},
+  tri: {label:T('3-Style (Ecke UFR, Kante UF)'), c:[2,9,12], e:[2,8]},
 };
 const DEF = {cube:'solved', pieces:'both', mode:'name', view:'3d', buffer:'none', corners:SPEFFZ, edges:SPEFFZ, peek:false, faces:[true,true,true,true,true,true]};
 const STORE = 'bld-letter-trainer-v1';
@@ -188,10 +188,10 @@ function next(){
   const L = letter(q.t, q.tgt);
   if(S.mode === 'name'){
     setMark(q.t, q.loc, 'q', '?');
-    $('prompt').innerHTML = mix ? `Welcher Buchstabe ist dieser Sticker? <b>${TN[q.t]}</b>` : `Welcher Buchstabe? <b>${TN[q.t]}</b>`;
+    $('prompt').innerHTML = mix ? T('Welcher Buchstabe ist dieser Sticker? <b>{0}</b>', TN[q.t]) : T('Welcher Buchstabe? <b>{0}</b>', TN[q.t]);
     if(S.view === '3d') viewFace(Math.floor(q.loc/4), true);
   } else {
-    $('prompt').innerHTML = mix ? `Wo liegt der Sticker <b>${TN[q.t]} ${L}</b>?` : `Tippe auf: <b>${TN[q.t]} ${L}</b>`;
+    $('prompt').innerHTML = mix ? T('Wo liegt der Sticker <b>{0} {1}</b>?', TN[q.t], L) : T('Tippe auf: <b>{0} {1}</b>', TN[q.t], L);
   }
 }
 
@@ -222,7 +222,7 @@ function answerLetter(ch){
     if(b.dataset.l === ch) b.classList.add(ok ? 'ok' : 'bad');
     if(!ok && b.dataset.l === right) b.classList.add('ok');
   });
-  if(!ok) $('prompt').innerHTML = `Das ist <b>${right}</b> – nicht ${ch}`;
+  if(!ok) $('prompt').innerHTML = T('Das ist <b>{0}</b> – nicht {1}', right, ch);
   timer = setTimeout(next, ok ? 500 : 1700);
 }
 
@@ -239,7 +239,7 @@ function onTap(el){
   } else {
     if(t) setMark(t, i, 'bad', letter(t, content(t, i))); else el.classList.add('ctrbad');
     setMark(cur.t, cur.loc, 'ok', target);
-    $('prompt').innerHTML = `Grün markiert ist <b>${TN[cur.t]} ${target}</b>`;
+    $('prompt').innerHTML = T('Grün markiert ist <b>{0} {1}</b>', TN[cur.t], target);
     if(S.view === '3d') viewFace(Math.floor(cur.loc/4), false);
     timer = setTimeout(()=>{ next(); if(S.view==='3d') viewHome(); }, 2200);
   }
@@ -280,10 +280,10 @@ function renderStats(){
   $('sStreak').textContent = stats.streak;
   $('sBest').textContent = stats.best;
   const t = stats.times;
-  $('sTime').textContent = t.length ? (t.reduce((a,b)=>a+b,0)/t.length/1000).toFixed(1).replace('.',',') + ' s' : '–';
+  $('sTime').textContent = t.length ? I18N.dec((t.reduce((a,b)=>a+b,0)/t.length/1000).toFixed(1)) + ' s' : '–';
   const weak = Object.entries(stats.err).sort((a,b)=>b[1]-a[1]).slice(0,8);
   if(!weak.length){ $('weak').innerHTML = ''; return; }
-  $('weak').innerHTML = 'Häufigste Fehler (kommen öfter dran):<div class="chips">' +
+  $('weak').innerHTML = T('Häufigste Fehler (kommen öfter dran):') + '<div class="chips">' +
     weak.map(([k,n])=>{ const [t,i] = k.split(':'); return `<span class="chip">${TN[t]} ${letter(t,+i)} · ${n}×</span>`; }).join('') + '</div>';
 }
 function applySettings(){
@@ -298,17 +298,17 @@ function applySettings(){
   stage.classList.toggle('sa-e', S.peek && types().includes('e'));
   $('peek').classList.toggle('on', S.peek);
   $('mixAnim').hidden = S.cube !== 'mixed';
-  $('hint').textContent = 'Weiß oben · Grün vorne' + (S.cube === 'mixed' ? ' · gemischt' : '') + (S.view === '3d' ? ' · ziehen zum Drehen' : '');
+  $('hint').textContent = T('Weiß oben · Grün vorne') + (S.cube === 'mixed' ? T(' · gemischt') : '') + (S.view === '3d' ? T(' · ziehen zum Drehen') : '');
   page.querySelector('.mixnote').hidden = S.cube !== 'mixed';
   page.querySelector('.sub').textContent = S.cube === 'mixed'
-    ? 'Gemischter Würfel: Welcher Buchstabe gehört zum markierten Sticker?'
-    : 'Welcher Buchstabe gehört zur markierten Stelle?';
+    ? T('Gemischter Würfel: Welcher Buchstabe gehört zum markierten Sticker?')
+    : T('Welcher Buchstabe gehört zur markierten Stelle?');
   $('buffer').value = S.buffer;
   [...colWrap.children].forEach((b,fi)=>{ b.classList.toggle('on', !!S.faces[fi]); b.setAttribute('aria-pressed', !!S.faces[fi]); });
   $('schC').value = S.corners; $('schE').value = S.edges;
   renderLabels(); renderKeys(); renderStats();
 }
-$('mixAnim').addEventListener('click', () => { if(mixScr) App.showScramble(mixScr, {title:'Scramble dieser Frage'}); });
+$('mixAnim').addEventListener('click', () => { if(mixScr) App.showScramble(mixScr, {title:T('Scramble dieser Frage')}); });
 const schemeChanged = () => document.dispatchEvent(new CustomEvent('schemechange'));
 
 /* ---------- settings ---------- */
@@ -343,7 +343,7 @@ function schemaInput(inp, msg, prop){
       S[prop] = v; msg.textContent = ''; save();
       renderLabels(); renderKeys(); renderStats(); next(); schemeChanged();
     } else {
-      msg.textContent = `${v.length}/24 Zeichen`;
+      msg.textContent = T('{0}/24 Zeichen', v.length);
     }
   });
 }

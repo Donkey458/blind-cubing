@@ -20,7 +20,10 @@ const FD = {
 };
 const COLOR = {U:'#f7f7f4', D:'#ffd500', F:'#12a150', B:'#1e5bd6', R:'#d9262c', L:'#ff7a00'};
 const COLOR3 = {U:0xf7f7f2, D:0xffd500, F:0x12a150, B:0x1e5bd6, R:0xd9262c, L:0xff7a00};
+/* Sprache: im Browser über js/i18n.js (window.I18N), in Node immer Deutsch */
+const EN = () => !!(G.I18N && G.I18N.en);
 const FACE_NAME = {U:'Oben', L:'Links', F:'Vorne', R:'Rechts', B:'Hinten', D:'Unten'};
+if(EN()) Object.assign(FACE_NAME, {U:'Up', L:'Left', F:'Front', R:'Right', B:'Back', D:'Down'});
 
 /* 54 Sticker-Plätze: Index = faceIndex*9 + row*3 + col */
 const LOC = [], LKEY = {};
@@ -83,7 +86,16 @@ function parse(str){
   });
   return {out, bad};
 }
+const NAME_EN = {R:'the right face',L:'the left face',U:'the top face',D:'the bottom face',F:'the front face',B:'the back face',
+  M:'the middle slice (direction like L)',E:'the middle slice (direction like D)',S:'the middle slice (direction like F)',
+  x:'the whole cube (like R)',y:'the whole cube (like U)',z:'the whole cube (like F)'};
+const VIEWHINT_EN = {D:' – seen from below',B:' – seen from behind',L:' – seen from the left'};
 function explain(mv){
+  if(EN()){
+    const n = mv.wide ? NAME_EN[mv.f] + ' plus the middle slice' : NAME_EN[mv.f];
+    if(Math.abs(mv.amt)===2) return 'Turn ' + n + ' half way (180°)';
+    return 'Turn ' + n + (mv.amt===1 ? ' clockwise' : ' counterclockwise') + ('xyzMES'.includes(mv.f) ? '' : (VIEWHINT_EN[mv.f]||''));
+  }
   let s = (mv.wide ? NAME[mv.f] + ' plus die mittlere Scheibe' : NAME[mv.f]);
   s = s.charAt(0).toUpperCase() + s.slice(1);
   if(Math.abs(mv.amt)===2) return s + ' halb herum drehen (180°)';
@@ -264,7 +276,7 @@ function netSVG(s, o){
   const cs = 10, g = 2, fw = cs*3;
   const POS = {U:[0,1], L:[1,0], F:[1,1], R:[1,2], B:[1,3], D:[2,1]};
   const W = 4*fw + 3*g, H = 3*fw + 2*g;
-  let out = `<svg class="netsvg" viewBox="-1 -1 ${W+2} ${H+2}" role="img" aria-label="Würfelnetz">`;
+  let out = `<svg class="netsvg" viewBox="-1 -1 ${W+2} ${H+2}" role="img" aria-label="${EN() ? 'Cube net' : 'Würfelnetz'}">`;
   FACES.forEach(f=>{ const [r,c] = POS[f]; out += `<rect x="${c*(fw+g)}" y="${r*(fw+g)}" width="${fw}" height="${fw}" rx="2.4" fill="${PLATE}"/>`; });
   LOC.forEach(L=>{
     const [fr,fc] = POS[L.face];

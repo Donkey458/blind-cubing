@@ -30,7 +30,7 @@ const COOKIE_SECURE = !DEV && process.env.COOKIE_SECURE !== '0';
 const SESSION_DAYS = 180;
 const MAX_BODY = 6 * 1024 * 1024, MAX_VALUE = 4 * 1024 * 1024;
 const SYNC_KEYS = ['bld-letter-trainer-v1', 'scramble-anim-v1', 'bld-memo-v1', 'bld-timer-v1', 'bld-algs-v1',
-                   'bld-saved-v1', 'bld-cycquiz-v1', 'bld-activity-v1', 'bld-layout-v1'];
+                   'bld-saved-v1', 'bld-cycquiz-v1', 'bld-activity-v1', 'bld-layout-v1', 'bld-setup-v1'];
 const RAW_KEYS = ['scramble-anim-v1'];   // reiner Text, alle anderen JSON
 
 fs.mkdirSync(DATA_DIR, {recursive:true});

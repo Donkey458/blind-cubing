@@ -9,11 +9,11 @@
 const STORE = 'bld-cycquiz-v1';
 const $ = id => document.getElementById(id);
 const FACE_IDS = ['U','L','F','R','B','D'];
-const FACE_NAME = {U:'Oben', L:'Links', F:'Vorne', R:'Rechts', B:'Hinten', D:'Unten'};
+const FACE_NAME = {U:T('Oben'), L:T('Links'), F:T('Vorne'), R:T('Rechts'), B:T('Hinten'), D:T('Unten')};
 const COLCLS = {U:'W', L:'O', F:'G', R:'R', B:'B', D:'Y'};
 const VIEWS = [[-55,-35],[-22,62],[-22,-28],[-22,-62],[-22,155],[52,-30]];
 const HOME = [-24,-34];
-const TN = {e:'Kante', c:'Ecke'};
+const TN = {e:T('Kante'), c:T('Ecke')};
 
 let O = {type:'e', buffer:'op', help:true, needBreak:true, src:'rnd', peek:false, easy:false, explain:true, rounds:0, perfect:0, streak:0};
 try{ const j = JSON.parse(localStorage.getItem(STORE) || 'null'); if(j) O = Object.assign(O, j); }catch(_){}
@@ -121,14 +121,15 @@ const nameOf = i => { // Platzname wie "UB" für eine Position
   return own + others.join('');
 };
 /* ---------- Erklärungen und Tipps ---------- */
-const COLN = {U:'Weiß', D:'Gelb', F:'Grün', B:'Blau', R:'Rot', L:'Orange'};
-const SIDE = {U:'oben', D:'unten', F:'vorne', B:'hinten', R:'rechts', L:'links'};
+const COLN = {U:T('Weiß'), D:T('Gelb'), F:T('Grün'), B:T('Blau'), R:T('Rot'), L:T('Orange')};
+const SIDE = {U:T('oben'), D:T('unten'), F:T('vorne'), B:T('hinten'), R:T('rechts'), L:T('links')};
 const ORD = 'UDFBRL', byOrd = (a,b) => ORD.indexOf(a) - ORD.indexOf(b);
 const chip = f => `<span class="col" style="background:${Cube.COLOR[f]}"></span>${COLN[f]}`;
 const locOf = i => Cube.SPL[Q.t][i];
 const pieceIdx = i => Cube.PIECES[Q.t][Q.pid(i)];
 const stoneName = i => pieceIdx(i).map(j => Cube.LOC[locOf(j)].face).sort(byOrd).map(f => SIDE[f]).join('-');
-const place = i => `Seite <b>${SIDE[Cube.LOC[locOf(i)].face]}</b> am Stein ${stoneName(i)}`;
+const place = i => T('Seite <b>{0}</b> am Stein {1}', SIDE[Cube.LOC[locOf(i)].face], stoneName(i));
+const AND = () => T(' und ');
 /* Farben am Platz i: eigene Farbe (= Heimatseite des Stickers) und die übrigen Farben desselben Steins */
 function colorsAt(i){
   const own = Cube.LOC[locOf(Q.content(i))].face;
@@ -140,10 +141,10 @@ function reason(i){
   const h = Q.content(i), {own, others} = colorsAt(i);
   const dest = stoneName(h);
   let extra = '';
-  if(Q.pid(h) === Q.bp) extra = ' – das ist der <b>Buffer-Stein</b>: Zyklus zu, dafür wird kein Buchstabe geschrieben';
-  else if(Q.mode === 'break' && Q.pid(h) === Q.breakPid) extra = ' – das ist wieder dein <b>Bruch-Stein</b>: letzter Buchstabe dieses Zyklus, wird geschrieben';
-  return `Auf der ${place(i)} siehst du ${chip(own)}, der Stein hat außerdem ${others.map(chip).join(' und ')}. ` +
-    `Er gehört also an den Stein <b>${dest}</b>, und ${COLN[own]} zeigt dort nach <b>${SIDE[own]}</b> → <b>${letter(Q.t, h)}</b>${extra}.`;
+  if(Q.pid(h) === Q.bp) extra = T(' – das ist der <b>Buffer-Stein</b>: Zyklus zu, dafür wird kein Buchstabe geschrieben');
+  else if(Q.mode === 'break' && Q.pid(h) === Q.breakPid) extra = T(' – das ist wieder dein <b>Bruch-Stein</b>: letzter Buchstabe dieses Zyklus, wird geschrieben');
+  return T('Auf der {0} siehst du {1}, der Stein hat außerdem {2}. ', place(i), chip(own), others.map(chip).join(AND())) +
+    T('Er gehört also an den Stein <b>{0}</b>, und {1} zeigt dort nach <b>{2}</b> → <b>{3}</b>{4}.', dest, COLN[own], SIDE[own], letter(Q.t, h), extra);
 }
 function setWhy(html){ Q.why = html; }
 const suggestion = () => { const rem = remaining(); return rem.length ? Cube.PIECES[Q.t][rem[0]][0] : null; };
@@ -154,37 +155,37 @@ function onTip(){
   if(Q.mode === 'trace' || Q.mode === 'break'){
     const h = Q.content(Q.pos), {own, others} = colorsAt(Q.pos);
     const closing = Q.mode === 'break' && Q.pid(h) === Q.breakPid;
-    if(lv >= 1) html += `<p>Schau auf die ${place(Q.pos)} (markiert mit ?). Welche Farbe hat der Sticker dort – und welche Farben hat derselbe Stein noch?</p>`;
+    if(lv >= 1) html += '<p>' + T('Schau auf die {0} (markiert mit ?). Welche Farbe hat der Sticker dort – und welche Farben hat derselbe Stein noch?', place(Q.pos)) + '</p>';
     if(lv >= 2){
-      html += `<p>Dort ist ${chip(own)}, der Stein hat außerdem ${others.map(chip).join(' und ')}. Such den Stein <b>${stoneName(h)}</b> – das Ziel ist seine Seite <b>${SIDE[own]}</b> (grün markiert).` +
-        (closing ? ' Achtung: Das ist wieder dein Bruch-Stein – also der letzte Buchstabe des Zyklus.' : '') + '</p>';
+      html += '<p>' + T('Dort ist {0}, der Stein hat außerdem {1}. Such den Stein <b>{2}</b> – das Ziel ist seine Seite <b>{3}</b> (grün markiert).', chip(own), others.map(chip).join(AND()), stoneName(h), SIDE[own]) +
+        (closing ? T(' Achtung: Das ist wieder dein Bruch-Stein – also der letzte Buchstabe des Zyklus.') : '') + '</p>';
       marks.push({loc: locOf(h), cls:'dest', text: lv >= 3 ? letter(Q.t, h) : '!'});
     }
-    if(lv >= 3) html += `<p>Der nächste Buchstabe ist <b>${letter(Q.t, h)}</b>.</p>`;
+    if(lv >= 3) html += '<p>' + T('Der nächste Buchstabe ist <b>{0}</b>.', letter(Q.t, h)) + '</p>';
     viewPiece(lv >= 2 ? h : Q.pos);
   } else if(Q.mode === 'bufclosed'){
     const {own, others} = colorsAt(Q.pos);
-    if(lv >= 1) html += `<p>Schau auf die ${place(Q.pos)} (markiert mit ?). Zu welchem Stein gehören diese Farben?</p>`;
-    if(lv >= 2) html += `<p>${chip(own)} mit ${others.map(chip).join(' und ')} – das ist der <b>Buffer-Stein</b> (${stoneName(Q.buf)})! Der erste Zyklus ist zu, dafür schreibst du <b>keinen</b> Buchstaben.</p>`;
+    if(lv >= 1) html += '<p>' + T('Schau auf die {0} (markiert mit ?). Zu welchem Stein gehören diese Farben?', place(Q.pos)) + '</p>';
+    if(lv >= 2) html += '<p>' + T('{0} mit {1} – das ist der <b>Buffer-Stein</b> ({2})! Der erste Zyklus ist zu, dafür schreibst du <b>keinen</b> Buchstaben.', chip(own), others.map(chip).join(AND()), stoneName(Q.buf)) + '</p>';
     const sg = suggestion();
-    if(lv >= 3) html += sg === null ? '<p>Es ist kein Stein mehr übrig: Drück „Fertig“.</p>'
-      : `<p>Jetzt ein Zyklus-Bruch zu einem ungelösten Stein, zum Beispiel <b>${letter(Q.t, sg)}</b> (${place(sg)}).</p>`;
+    if(lv >= 3) html += sg === null ? '<p>' + T('Es ist kein Stein mehr übrig: Drück „Fertig“.') + '</p>'
+      : '<p>' + T('Jetzt ein Zyklus-Bruch zu einem ungelösten Stein, zum Beispiel <b>{0}</b> ({1}).', letter(Q.t, sg), place(sg)) + '</p>';
     if(lv >= 3 && sg !== null){ marks.push({loc: locOf(sg), cls:'hint', text: letter(Q.t, sg)}); viewPiece(sg); }
     else viewPiece(Q.pos);
   } else if(Q.mode === 'choose'){
     const rem = remaining();
-    if(!rem.length) html = '<p>Alle Steine sind erledigt – drück „Fertig“.</p>';
+    if(!rem.length) html = '<p>' + T('Alle Steine sind erledigt – drück „Fertig“.') + '</p>';
     else {
-      if(lv >= 1) html += '<p>Welche Steine waren noch nicht dran und liegen nicht richtig? Dreh den Würfel und such sie. Richtig liegende Steine lässt du aus.</p>';
+      if(lv >= 1) html += '<p>' + T('Welche Steine waren noch nicht dran und liegen nicht richtig? Dreh den Würfel und such sie. Richtig liegende Steine lässt du aus.') + '</p>';
       if(lv >= 2){
-        html += `<p>Noch offen: ${rem.map(p => '<b>' + stoneName(Cube.PIECES[Q.t][p][0]) + '</b>').join(', ')} (orange markiert). Nimm einen davon und notiere den Buchstaben eines seiner Sticker.</p>`;
+        html += '<p>' + T('Noch offen: {0} (orange markiert). Nimm einen davon und notiere den Buchstaben eines seiner Sticker.', rem.map(p => '<b>' + stoneName(Cube.PIECES[Q.t][p][0]) + '</b>').join(', ')) + '</p>';
         rem.forEach(p => { const i = Cube.PIECES[Q.t][p][0]; marks.push({loc: locOf(i), cls:'hint', text: lv >= 3 && i === suggestion() ? letter(Q.t, i) : '•'}); });
       }
-      if(lv >= 3) html += `<p>Zum Beispiel: Bruch zu <b>${letter(Q.t, suggestion())}</b> (${place(suggestion())}).</p>`;
+      if(lv >= 3) html += '<p>' + T('Zum Beispiel: Bruch zu <b>{0}</b> ({1}).', letter(Q.t, suggestion()), place(suggestion())) + '</p>';
       viewPiece(Cube.PIECES[Q.t][rem[0]][0]);
     }
   }
-  Q.tipHtml = '<div class="h">Tipp ' + lv + ' von 3</div>' + html;
+  Q.tipHtml = '<div class="h">' + T('Tipp {0} von 3', lv) + '</div>' + html;
   Q.marks = marks;
   render();
 }
@@ -222,16 +223,16 @@ function onLetter(L){
       if(r === 'closed'){
         const startL = letter(Q.t, Q.breakStart), turned = startL !== letter(Q.t, want);
         const how = Q.breakStart === Q.written[Q.written.length - 2].i && turned
-          ? `<b>${startL}</b> und <b>${L}</b> sind derselbe Stein – er liegt am richtigen Platz, ist aber ${Q.t === 'e' ? 'gekippt' : 'verdreht'}`
-          : turned ? `wieder beim Bruch-Stein <b>${startL}</b>, nur ${Q.t === 'e' ? 'gekippt' : 'gedreht'} – darum ein anderer Buchstabe derselben ${TN[Q.t]}`
-          : `wieder beim Bruch-Stein <b>${startL}</b>`;
-        feedback(`✓ <b>${L}</b> – ${how}. Zyklus zu, der letzte Buchstabe wird geschrieben. Weiter mit einem neuen Bruch oder „Fertig“.`, 'ok');
+          ? (Q.t === 'e' ? T('<b>{0}</b> und <b>{1}</b> sind derselbe Stein – er liegt am richtigen Platz, ist aber gekippt', startL, L) : T('<b>{0}</b> und <b>{1}</b> sind derselbe Stein – er liegt am richtigen Platz, ist aber verdreht', startL, L))
+          : turned ? (Q.t === 'e' ? T('wieder beim Bruch-Stein <b>{0}</b>, nur gekippt – darum ein anderer Buchstabe derselben Kante', startL) : T('wieder beim Bruch-Stein <b>{0}</b>, nur gedreht – darum ein anderer Buchstabe derselben Ecke', startL))
+          : T('wieder beim Bruch-Stein <b>{0}</b>', startL);
+        feedback(T('✓ <b>{0}</b> – {1}. Zyklus zu, der letzte Buchstabe wird geschrieben. Weiter mit einem neuen Bruch oder „Fertig“.', L, how), 'ok');
       } else feedback(`✓ <b>${L}</b>`, 'ok');
     } else {
       Q.errors++;
       const closing = Q.mode === 'break' && Q.pid(want) === Q.breakPid;
-      feedback(`✗ Nicht ${L}. Der Sticker auf <b>${nameOf(Q.pos)}</b> gehört nach <b>${letter(Q.t, want)}</b>` +
-        (closing ? ' – das ist wieder dein Bruch-Stein, also der letzte Buchstabe dieses Zyklus.' : '.'), 'bad');
+      feedback(T('✗ Nicht {0}. Der Sticker auf <b>{1}</b> gehört nach <b>{2}</b>', L, nameOf(Q.pos), letter(Q.t, want)) +
+        (closing ? T(' – das ist wieder dein Bruch-Stein, also der letzte Buchstabe dieses Zyklus.') : '.'), 'bad');
       writeLetter(want, {err:true});
       afterTraceStep(want);
     }
@@ -239,24 +240,24 @@ function onLetter(L){
     const p = Q.pid(i);
     if(p !== Q.bp && !Q.visited.has(p)){
       // wie im Video: Buffer erreicht und direkt zum Bruch-Stein – kein extra Knopf nötig
-      setWhy(reason(Q.pos) + `<br>Dann <b>Zyklus-Bruch</b> zu <b>${L}</b> (${place(i)}): Dieser Stein war noch nicht dran. Sein Buchstabe wird notiert, und du verfolgst von dort weiter.`);
+      setWhy(reason(Q.pos) + '<br>' + T('Dann <b>Zyklus-Bruch</b> zu <b>{0}</b> ({1}): Dieser Stein war noch nicht dran. Sein Buchstabe wird notiert, und du verfolgst von dort weiter.', L, place(i)));
       writeLetter(i, {brk:true}); Q.breakPid = p; Q.breakStart = i; Q.pos = i; Q.mode = 'break';
-      feedback(`✓ Buffer erreicht (kein Buchstabe) – und direkt Zyklus-Bruch zu <b>${L}</b>. Verfolge weiter, bis du wieder bei diesem Stein ankommst.`, 'ok');
+      feedback(T('✓ Buffer erreicht (kein Buchstabe) – und direkt Zyklus-Bruch zu <b>{0}</b>. Verfolge weiter, bis du wieder bei diesem Stein ankommst.', L), 'ok');
     } else {
       Q.errors++;
       feedback(p === Q.bp
-        ? `✗ Der Sticker auf <b>${nameOf(Q.pos)}</b> gehört zum <b>Buffer-Stein</b>. Im ersten Zyklus schreibst du den Buffer-Buchstaben nicht – der Zyklus ist zu. Weiter mit einem Bruch zu einem ungelösten Stein (oder „Buffer erreicht“ drücken).`
-        : `✗ Der Sticker auf <b>${nameOf(Q.pos)}</b> gehört zum <b>Buffer-Stein</b>: Der Zyklus ist zu. <b>${L}</b> gehört zu einem Stein, der schon richtig liegt oder erledigt ist – wähle einen ungelösten Stein für den Bruch.`, 'bad');
+        ? T('✗ Der Sticker auf <b>{0}</b> gehört zum <b>Buffer-Stein</b>. Im ersten Zyklus schreibst du den Buffer-Buchstaben nicht – der Zyklus ist zu. Weiter mit einem Bruch zu einem ungelösten Stein (oder „Buffer erreicht“ drücken).', nameOf(Q.pos))
+        : T('✗ Der Sticker auf <b>{0}</b> gehört zum <b>Buffer-Stein</b>: Der Zyklus ist zu. <b>{1}</b> gehört zu einem Stein, der schon richtig liegt oder erledigt ist – wähle einen ungelösten Stein für den Bruch.', nameOf(Q.pos), L), 'bad');
     }
   } else if(Q.mode === 'choose'){
     const p = Q.pid(i), rem = remaining();
-    if(!rem.length){ Q.errors++; feedback('✗ Es ist kein Stein mehr übrig. Drück „Fertig“.', 'bad'); }
-    else if(p === Q.bp){ Q.errors++; feedback('✗ Den Buffer-Stein nimmst du nie für einen Zyklus-Bruch.', 'bad'); }
-    else if(Q.visited.has(p)){ Q.errors++; feedback(`✗ <b>${L}</b> gehört zu einem Stein, der schon richtig liegt oder erledigt ist. Wähle einen ungelösten Stein.`, 'bad'); }
+    if(!rem.length){ Q.errors++; feedback(T('✗ Es ist kein Stein mehr übrig. Drück „Fertig“.'), 'bad'); }
+    else if(p === Q.bp){ Q.errors++; feedback(T('✗ Den Buffer-Stein nimmst du nie für einen Zyklus-Bruch.'), 'bad'); }
+    else if(Q.visited.has(p)){ Q.errors++; feedback(T('✗ <b>{0}</b> gehört zu einem Stein, der schon richtig liegt oder erledigt ist. Wähle einen ungelösten Stein.', L), 'bad'); }
     else {
-      setWhy(`<b>Zyklus-Bruch</b> zu <b>${L}</b> (${place(i)}): Dieser Stein war noch nicht dran und liegt falsch. Sein Buchstabe wird notiert – als hättest du dorthin verfolgt. Jetzt schaust du, welcher Sticker auf diesem Platz liegt.`);
+      setWhy(T('<b>Zyklus-Bruch</b> zu <b>{0}</b> ({1}): Dieser Stein war noch nicht dran und liegt falsch. Sein Buchstabe wird notiert – als hättest du dorthin verfolgt. Jetzt schaust du, welcher Sticker auf diesem Platz liegt.', L, place(i)));
       writeLetter(i, {brk:true}); Q.breakPid = p; Q.breakStart = i; Q.pos = i; Q.mode = 'break';
-      feedback(`✓ Zyklus-Bruch zu <b>${L}</b>. Jetzt weiter verfolgen, bis du wieder bei diesem Stein ankommst.`, 'ok');
+      feedback(T('✓ Zyklus-Bruch zu <b>{0}</b>. Jetzt weiter verfolgen, bis du wieder bei diesem Stein ankommst.', L), 'ok');
     }
   }
   render();
@@ -266,18 +267,18 @@ function onBuffer(){
   if(Q.mode === 'bufclosed'){
     setWhy(reason(Q.pos));
     Q.mode = 'choose';
-    const rest = remaining().length ? 'Es sind noch Steine falsch: Wähle einen für den Zyklus-Bruch – bei dem schreibst du am Ende den letzten Buchstaben.' : 'Alle Steine sind erledigt.';
+    const rest = remaining().length ? T('Es sind noch Steine falsch: Wähle einen für den Zyklus-Bruch – bei dem schreibst du am Ende den letzten Buchstaben.') : T('Alle Steine sind erledigt.');
     feedback(Q.written.length
-      ? '✓ Buffer erreicht – kein Buchstabe. ' + rest
-      : `✓ Richtig: Der Buffer-Stein liegt schon im Buffer (${letter(Q.t, Q.content(Q.buf)) === letter(Q.t, Q.buf) ? 'gelöst' : 'gedreht'}). Der erste Zyklus ist leer, du startest direkt mit einem Zyklus-Bruch. ` + (remaining().length ? '' : rest), 'ok');
+      ? T('✓ Buffer erreicht – kein Buchstabe. ') + rest
+      : T('✓ Richtig: Der Buffer-Stein liegt schon im Buffer ({0}). Der erste Zyklus ist leer, du startest direkt mit einem Zyklus-Bruch. ', letter(Q.t, Q.content(Q.buf)) === letter(Q.t, Q.buf) ? T('gelöst') : T('gedreht')) + (remaining().length ? '' : rest), 'ok');
   } else {
     Q.errors++;
     if(Q.mode === 'break' && Q.pid(Q.content(Q.pos)) === Q.breakPid)
-      feedback(`✗ Du bist wieder beim <b>Bruch-Stein</b>, nicht beim Buffer. Beim Zyklus-Bruch schreibst du den letzten Buchstaben <b>immer</b>.`, 'bad');
+      feedback(T('✗ Du bist wieder beim <b>Bruch-Stein</b>, nicht beim Buffer. Beim Zyklus-Bruch schreibst du den letzten Buchstaben <b>immer</b>.'), 'bad');
     else if(Q.mode === 'choose')
-      feedback('✗ Der Zyklus ist schon zu. Wähle einen Bruch-Stein oder drück „Fertig“.', 'bad');
+      feedback(T('✗ Der Zyklus ist schon zu. Wähle einen Bruch-Stein oder drück „Fertig“.'), 'bad');
     else
-      feedback(`✗ Noch nicht: Der Sticker auf <b>${nameOf(Q.pos)}</b> gehört nicht zum Buffer-Stein.`, 'bad');
+      feedback(T('✗ Noch nicht: Der Sticker auf <b>{0}</b> gehört nicht zum Buffer-Stein.', nameOf(Q.pos)), 'bad');
   }
   render();
 }
@@ -288,14 +289,14 @@ function onDone(){
       const n = Q.written.length, prevEz = {};
       Cube.PIECES.e.forEach((st, p) => { const z = pieceState(p); st.forEach(i => { prevEz[Cube.SPL.e[i]] = z === 'open' ? 'done' : z; }); });
       setup(Q.scr, 'c', {prev:[{t:'e', written:Q.written}], t0:Q.t0, errors:Q.errors, hints:Q.hints, easyUsed:Q.easyUsed, prevEz});
-      feedback(`✓ Kanten fertig: ${n} Buchstaben, Parität ${n % 2 ? '<b>ja</b>' : 'nein'}. Jetzt die <b>Ecken</b> am selben Würfel – Buffer ${stoneName(Q.buf)}.`, 'ok');
+      feedback(T('✓ Kanten fertig: {0} Buchstaben, Parität {1}. Jetzt die <b>Ecken</b> am selben Würfel – Buffer {2}.', n, n % 2 ? '<b>' + T('ja') + '</b>' : T('nein'), stoneName(Q.buf)), 'ok');
       return;
     }
     Q.done = true; finish();
   } else {
     Q.errors++;
-    if(Q.mode === 'choose' || Q.mode === 'bufclosed') feedback(`✗ Es sind noch ${remaining().length} Steine falsch. Wähle einen für den nächsten Zyklus-Bruch.`, 'bad');
-    else feedback('✗ Der Zyklus läuft noch.', 'bad');
+    if(Q.mode === 'choose' || Q.mode === 'bufclosed') feedback(T('✗ Es sind noch {0} Steine falsch. Wähle einen für den nächsten Zyklus-Bruch.', remaining().length), 'bad');
+    else feedback(T('✗ Der Zyklus läuft noch.'), 'bad');
     render();
   }
 }
@@ -313,29 +314,114 @@ function finish(){
   const nE = parts.filter(p => p.t === 'e').reduce((a, p) => a + p.written.length, 0);
   const other = parts.filter(p => { const want = (p.t === 'e' ? calc.edges : calc.corners).letters.join('');
     return p.written.map(w => letter(p.t, w.i)).join('') !== want; })
-    .map(p => `${p.t === 'e' ? 'Kanten' : 'Ecken'} ${Cube.pairs((p.t === 'e' ? calc.edges : calc.corners).letters).join(' ')}`);
-  const count = Q.both ? `Kanten ${nE} · Ecken ${Q.written.length} Buchstaben` : `${Q.written.length} Buchstaben`;
-  const parity = Q.both || Q.t === 'e' ? ` · Parität: ${nE % 2 ? 'ja' : 'nein'}` : '';
-  const head = clean ? 'Perfekt, ohne Fehler und ohne Tipp!'
-    : 'Geschafft' + (Q.errors ? ` – ${Q.errors} Fehler` : ' – ohne Fehler') + (hints ? `, ${hints} Tipp${hints > 1 ? 's' : ''}` : '') + (Q.easyUsed ? ', mit Easy-Modus' : '');
-  const rec = record ? ` <span class="cq-rec">🏆 Neue Bestzeit${prevBest !== null ? ` (vorher ${App.fmtSec(prevBest)} s)` : ''}!</span>`
-    : !clean && Q.errors === 0 ? '<br><span class="small">Für die Bestzeit zählen nur perfekte Runden (ohne Tipp und ohne Easy).</span>' : '';
+    .map(p => `${p.t === 'e' ? T('Kanten') : T('Ecken')} ${Cube.pairs((p.t === 'e' ? calc.edges : calc.corners).letters).join(' ')}`);
+  const count = Q.both ? T('Kanten {0} · Ecken {1} Buchstaben', nE, Q.written.length) : T('{0} Buchstaben', Q.written.length);
+  const parity = Q.both || Q.t === 'e' ? ` · ${T('Parität')}: ${nE % 2 ? T('ja') : T('nein')}` : '';
+  const head = clean ? T('Perfekt, ohne Fehler und ohne Tipp!')
+    : T('Geschafft') + (Q.errors ? T(' – {0} Fehler', Q.errors) : T(' – ohne Fehler')) + (hints ? (hints > 1 ? T(', {0} Tipps', hints) : T(', 1 Tipp')) : '') + (Q.easyUsed ? T(', mit Easy-Modus') : '');
+  const rec = record ? ` <span class="cq-rec">🏆 ${T('Neue Bestzeit')}${prevBest !== null ? T(' (vorher {0} s)', App.fmtSec(prevBest)) : ''}!</span>`
+    : !clean && Q.errors === 0 ? '<br><span class="small">' + T('Für die Bestzeit zählen nur perfekte Runden (ohne Tipp und ohne Easy).') + '</span>' : '';
   feedback(`<b>${head}</b>${rec} ` +
     `${App.fmtSec(secs*1000)} s · ${count}${parity}` +
-    (other.length ? `<br><span class="small">Die App hätte die Brüche anders gewählt (${other.join(' · ')}) – deine Folge ist genauso gültig.</span>` : ''), 'ok');
+    (other.length ? '<br><span class="small">' + T('Die App hätte die Brüche anders gewählt ({0}) – deine Folge ist genauso gültig.', other.join(' · ')) + '</span>' : '') +
+    `<div class="btnrow cq-solve"><button type="button" class="primary" data-solve>🧩 ${T('Lösungs-Assistent')}</button>` +
+    `<span class="small">${T('Löse den Würfel jetzt mit Old Pochmann, Buchstabe für Buchstabe in deiner Reihenfolge.')}</span></div>`, 'ok');
   render();
 }
+
+/* ---------- Lösungs-Assistent: Old Pochmann in der Reihenfolge des eigenen Memos ----------
+   Schritte: (Würfel in die Haltung drehen), je Kanten-Buchstabe Setup + T-Perm + Setup zurück, ggf. Parität,
+   je Ecken-Buchstabe Setup + Y-Perm + Setup zurück. Nicht verfolgte Steinart: Memo der App. */
+const OP = window.OP_DATA;
+const SOL_DLG = $('solDlg');
+let SP = null;   // Player
+let SOL = null;  // {scr, steps:[{kind, t, i, moves, txt}], cur}
+const undoSeq = s => s ? Cube.join(Cube.invert(s)) : '';
+function spotName(t, i){
+  const loc = Cube.SPL[t][i], own = Cube.LOC[loc].face;
+  return own + Cube.PIECES[t][Cube.PID[t][i]].map(j => Cube.LOC[Cube.SPL[t][j]].face).filter(f => f !== own).sort(byOrd).join('');
+}
+function solvePlan(){
+  const calc = Cube.memo(Q.scr, sc(), 'op');
+  const idx = {e:null, c:null};
+  [...Q.prev, {t:Q.t, written:Q.written}].forEach(p => { idx[p.t] = p.written.map(w => w.i); });
+  const own = {e:!!idx.e, c:!!idx.c};
+  if(!idx.e) idx.e = calc.edges.idx;
+  if(!idx.c) idx.c = calc.corners.idx;
+  const steps = [];
+  // Haltung: nach Wide-Zügen/Rotationen im Scramble zurück auf Weiß oben, Grün vorne
+  const raw = Cube.apply(Cube.solved(), Q.scr);
+  const rot = Cube.ROTS.find(r => { const t = Cube.apply(raw, r); return t[4] === 4 && t[22] === 22; }) || [];
+  if(rot.length) steps.push({kind:'rot', moves:Cube.join(rot)});
+  const add = t => idx[t].forEach(i => {
+    const s = (t === 'e' ? OP.edges : OP.corners)[i] || '';
+    steps.push({kind:'pc', t, i, setup:s, alg:t === 'e' ? OP.edgeAlg : OP.cornerAlg, moves:[s, t === 'e' ? OP.edgeAlg : OP.cornerAlg, undoSeq(s)].filter(Boolean).join(' ')});
+  });
+  add('e');
+  if(idx.e.length % 2) steps.push({kind:'par', moves:OP.parityAlg});
+  add('c');
+  const all = steps.map(s => s.moves).join(' ');
+  const ok = Cube.isSolved(Cube.apply(Cube.apply(Cube.solved(), Q.scr), all));
+  return {scr:Q.scr, steps, cur:0, ok, own};
+}
+function openSolver(){
+  if(!Q || !Q.done) return;
+  if(O.buffer !== 'op'){ feedback(T('Der Lösungs-Assistent nutzt die Old-Pochmann-Buffer (UR / UBL). Stell unter „Einstellungen“ den Buffer auf Old Pochmann und verfolge die Runde noch einmal.'), 'bad'); return; }
+  SOL = solvePlan();
+  if(!SP) SP = CubePlayer.create($('solPlayer'), {isVisible: () => SOL_DLG.open, doneText: T('Schritt fertig. Weiter zum nächsten Buchstaben.')});
+  if(!SOL_DLG.open) SOL_DLG.showModal();
+  App.setModal({down: e => {
+    if(e.key === 'Enter' || e.key === 'n'){ e.preventDefault(); solGo(1); return; }
+    if(e.key === 'Backspace' || e.key === 'p'){ e.preventDefault(); solGo(-1); return; }
+    SP.key(e);
+  }});
+  solShow();
+}
+function solGo(d){ if(!SOL) return; const n = SOL.cur + d; if(n < 0 || n > SOL.steps.length) return; SOL.cur = n; solShow(); }
+function solShow(){
+  const S = SOL, N = S.steps.length, done = S.cur >= N;
+  const before = [S.scr, ...S.steps.slice(0, S.cur).map(s => s.moves)].join(' ');
+  const st = S.steps[S.cur];
+  if(done){ SP.load('', {setup:before}); }
+  else SP.load(st.moves, {setup:before});
+  SP.resize && SP.resize();
+  const lt = s => `<span class="lt${s.t === 'c' ? ' c' : ''}">${letter(s.t, s.i)}</span>`;
+  let cur;
+  if(done) cur = `<div class="sol-h">✓ ${T('Gelöst!')}</div><p>${S.ok ? T('Alle Buchstaben sind ausgeführt – der Würfel ist fertig.') : T('Alle Buchstaben sind ausgeführt – der Würfel ist <b>nicht</b> ganz gelöst (bitte melden).')}</p>`;
+  else if(st.kind === 'rot') cur = `<div class="sol-h">${T('Würfel halten')}</div><p>${T('Das Scramble endet mit Wide-Zügen. Dreh den ganzen Würfel mit <code>{0}</code>, bis Weiß oben und Grün vorne ist.', st.moves)}</p>`;
+  else if(st.kind === 'par') cur = `<div class="sol-h">${T('Parität')}</div><p>${T('Ungerade Zahl Kanten-Buchstaben: Nach den Kanten und vor den Ecken kommt dieser Algorithmus.')}</p><p><code>${st.moves}</code></p>`;
+  else cur = `<div class="sol-h">${st.t === 'e' ? T('Kante') : T('Ecke')} ${lt(st)} <span class="small">${T('Platz')} ${spotName(st.t, st.i)}</span></div>` +
+    `<ol class="sol-parts"><li><span>Setup</span><code>${st.setup || T('– (liegt schon am Tauschplatz)')}</code></li>` +
+    `<li><span>${st.t === 'e' ? 'T-Perm' : 'Y-Perm'}</span><code>${st.alg}</code></li>` +
+    `<li><span>${T('Setup zurück')}</span><code>${undoSeq(st.setup) || '–'}</code></li></ol>`;
+  $('solCur').innerHTML = `<div class="small">${T('Schritt {0} von {1}', Math.min(S.cur + 1, N), N)}</div>` + cur;
+  $('solPrev').disabled = S.cur === 0;
+  $('solNext').textContent = done ? T('Schließen') : S.cur === N - 1 ? T('Fertig ✓') : T('Weiter →');
+  $('solSteps').innerHTML = S.steps.map((s, k) => {
+    const cls = 'sol-st' + (k < S.cur ? ' done' : '') + (k === S.cur ? ' on' : '');
+    const head = k === 0 || s.t !== S.steps[k-1].t || s.kind !== 'pc' ? (s.kind === 'pc' ? `<span class="sol-grp">${s.t === 'e' ? T('Kanten') : T('Ecken')}</span>` : '') : '';
+    const lab = s.kind === 'rot' ? '↻' : s.kind === 'par' ? 'P' : letter(s.t, s.i);
+    return head + `<button type="button" class="${cls}" data-k="${k}" title="${s.kind === 'pc' ? spotName(s.t, s.i) : s.kind === 'par' ? T('Parität') : T('Haltung')}">${lab}</button>`;
+  }).join('');
+  const own = S.own;
+  $('solNote').textContent = (own.e && own.c) ? T('Reihenfolge und Zyklus-Brüche wie in deinem Memo.')
+    : own.e ? T('Deine Kanten in deiner Reihenfolge; die Ecken hat die App ergänzt, damit der Würfel ganz gelöst wird.') : T('Deine Ecken in deiner Reihenfolge; die Kanten hat die App ergänzt, damit der Würfel ganz gelöst wird.');
+}
+$('cqFb').addEventListener('click', e => { if(e.target.closest('[data-solve]')) openSolver(); });
+$('solPrev').addEventListener('click', () => solGo(-1));
+$('solNext').addEventListener('click', () => { if(SOL && SOL.cur >= SOL.steps.length) SOL_DLG.close(); else solGo(1); });
+$('solSteps').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b){ SOL.cur = +b.dataset.k; solShow(); } });
+$('solDlgClose').addEventListener('click', () => SOL_DLG.close());
+SOL_DLG.addEventListener('click', e => { if(e.target === SOL_DLG) SOL_DLG.close(); });
+SOL_DLG.addEventListener('close', () => { SP && SP.pause(); App.setModal(null); });
 
 /* ---------- Darstellung ---------- */
 function paint(){
   for(let loc=0;loc<54;loc++){
     const el = allSt[loc];
     el.className = 'st ' + COLCLS[Cube.LOC[Q.s[loc]].face];
-    const sp = Cube.L2S[loc];
-    // Spicken: Buchstabe des Stickers, der hier liegt (nur für die gewählte Steinart)
-    el.querySelector('.lbl').textContent = sp && sp.t === Q.t ? letter(Q.t, Cube.L2S[Q.s[loc]].i) : '';
-    if(sp && sp.t === Q.t) el.dataset.t = Q.t; else delete el.dataset.t;
   }
+  $('cqSheetNet').innerHTML = Cube.netSVG(Cube.solved(), {letters: sc()});
 }
 function render(){
   if(!Q) return;
@@ -347,48 +433,48 @@ function render(){
   // Tipp oder Begründung
   const why = $('cqWhy');
   if(Q.tipHtml){ why.innerHTML = Q.tipHtml; why.hidden = false; }
-  else if(O.explain && Q.why){ why.innerHTML = '<div class="h">Warum?</div>' + Q.why; why.hidden = false; }
+  else if(O.explain && Q.why){ why.innerHTML = '<div class="h">' + T('Warum?') + '</div>' + Q.why; why.hidden = false; }
   else why.hidden = true;
   $('cqTip').disabled = Q.done;
-  $('cqTipLvl').textContent = Q.tip >= 3 ? 'alle Tipps gezeigt' : `Stufe ${(Q.tip || 0) + 1} von 3 · Taste ?`;
-  stage.classList.toggle('sa-c', !!O.peek && Q.t === 'c');
-  stage.classList.toggle('sa-e', !!O.peek && Q.t === 'e');
+  $('cqTipLvl').textContent = Q.tip >= 3 ? T('alle Tipps gezeigt') : T('Stufe {0} von 3 · Taste ?', (Q.tip || 0) + 1);
+  // Spicken = Spickzettel (Schema am gelösten Würfel). Buchstaben direkt auf dem gemischten Würfel wären die Lösung.
+  $('cqSheet').hidden = !O.peek;
   $('cqPeek').classList.toggle('on', !!O.peek);
   renderEasy();
   // Aufgabe
   let p;
-  if(Q.done) p = 'Fertig! Neues Scramble mit dem Pfeil oben.';
-  else if(Q.mode === 'choose') p = 'Zyklus zu. <b>Zyklus-Bruch</b> (Buchstabe eines ungelösten Steins) oder <b>Fertig</b>?';
-  else p = `${TN[Q.t]}: Welcher Buchstabe kommt als Nächstes?` + (O.help ? ' Schau auf den markierten Sticker.' : '');
-  if(Q.both && !Q.done) p = `<span class="cq-phase">Teil ${Q.t === 'e' ? '1/2 · Kanten' : '2/2 · Ecken'}</span> ` + p;
+  if(Q.done) p = T('Fertig! Neues Scramble mit dem Pfeil oben.');
+  else if(Q.mode === 'choose') p = T('Zyklus zu. <b>Zyklus-Bruch</b> (Buchstabe eines ungelösten Steins) oder <b>Fertig</b>?');
+  else p = T('{0}: Welcher Buchstabe kommt als Nächstes?', TN[Q.t]) + (O.help ? T(' Schau auf den markierten Sticker.') : '');
+  if(Q.both && !Q.done) p = `<span class="cq-phase">${Q.t === 'e' ? T('Teil 1/2 · Kanten') : T('Teil 2/2 · Ecken')}</span> ` + p;
   $('cqPrompt').innerHTML = p;
   // bisheriges Memo
   const parts = [];
   Q.written.forEach((w, k) => {
     parts.push(ltHTML(w) + (k % 2 ? ' ' : ''));
   });
-  const lbl = Q.both ? (Q.t === 'e' ? 'Kanten' : 'Ecken') : 'Memo';
-  const prevHTML = Q.prev.map(p => `<div class="cq-prev"><span class="small">${p.t === 'e' ? 'Kanten' : 'Ecken'} ✓</span> ` +
+  const lbl = Q.both ? (Q.t === 'e' ? T('Kanten') : T('Ecken')) : 'Memo';
+  const prevHTML = Q.prev.map(p => `<div class="cq-prev"><span class="small">${p.t === 'e' ? T('Kanten') : T('Ecken')} ✓</span> ` +
     p.written.map((w, k) => `<span class="lt${w.err ? ' bad' : ' ok'}${w.brk ? ' brk' : ''}${w.end ? ' end' : ''}">${letter(p.t, w.i)}</span>` + (k % 2 ? ' ' : '')).join('') + '</div>').join('');
-  $('cqMemo').innerHTML = prevHTML + (parts.length ? `<span class="small">${lbl}:</span> ` + parts.join('') : `<span class="small">${lbl}: noch leer</span>`) + cyclesHTML();
+  $('cqMemo').innerHTML = prevHTML + (parts.length ? `<span class="small">${lbl}:</span> ` + parts.join('') : `<span class="small">${lbl}: ${T('noch leer')}</span>`) + cyclesHTML();
   // Tasten
-  const letters = [...new Set(sc()[Q.t].split(''))].sort((a,b) => a.localeCompare(b, 'de'));
+  const letters = [...new Set(sc()[Q.t].split(''))].sort((a,b) => a.localeCompare(b, I18N.loc));
   const keys = $('cqKeys');
   if(keys.dataset.set !== letters.join('')){
     keys.innerHTML = letters.map(l => `<button type="button" data-l="${l}">${l}</button>`).join('');
     keys.dataset.set = letters.join('');
   }
   $('cqBuf').disabled = $('cqDone').disabled = Q.done;
-  const doneLbl = Q.both && Q.t === 'e' ? 'Kanten fertig → Ecken<small>weiter am selben Würfel · Umschalt+Enter</small>'
-    : 'Fertig<small>' + (Q.both ? 'Ecken erledigt, Runde beenden' : 'alle Steine erledigt') + ' · Umschalt+Enter</small>';
+  const doneLbl = Q.both && Q.t === 'e' ? T('Kanten fertig → Ecken') + '<small>' + T('weiter am selben Würfel · Umschalt+Enter') + '</small>'
+    : T('Fertig') + '<small>' + (Q.both ? T('Ecken erledigt, Runde beenden') : T('alle Steine erledigt')) + T(' · Umschalt+Enter') + '</small>';
   if($('cqDone').innerHTML !== doneLbl) $('cqDone').innerHTML = doneLbl;
   const st = O.st[Q.both ? 'b' : Q.t], last5 = st.times.slice(-5);
-  $('cqStType').textContent = 'Runden ' + (Q.both ? 'Kanten + Ecken' : Q.t === 'e' ? 'Kanten' : 'Ecken');
+  $('cqStType').textContent = T('Runden {0}', Q.both ? T('Kanten + Ecken') : Q.t === 'e' ? T('Kanten') : T('Ecken'));
   $('cqStN').textContent = st.n;
   $('cqStClean').textContent = st.clean;
   $('cqStBest').textContent = st.best === null ? '–' : App.fmtSec(st.best) + ' s';
   $('cqStAvg').textContent = last5.length < 5 ? '–' : App.fmtSec(last5.reduce((a,b) => a+b, 0) / 5) + ' s';
-  $('cqScore').textContent = O.rounds ? `Serie perfekter Runden: ${O.streak} · Kanten und Ecken zusammen: ${O.rounds} Runden` : 'Perfekt = ohne Fehler, ohne Tipp und ohne Easy-Modus. Nur perfekte Runden zählen für die Bestzeit.';
+  $('cqScore').textContent = O.rounds ? T('Serie perfekter Runden: {0} · Kanten und Ecken zusammen: {1} Runden', O.streak, O.rounds) : T('Perfekt = ohne Fehler, ohne Tipp und ohne Easy-Modus. Nur perfekte Runden zählen für die Bestzeit.');
   $('cqType').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === O.type));
   if(O.help && !Q.tip && !Q.done && Q.mode !== 'choose') viewPiece(Q.pos);   // Tipps drehen selbst
 }
@@ -401,20 +487,20 @@ function cyclesHTML(){
   const cyc = []; let cur = null;
   Q.written.forEach(w => { if(w.brk || !cur){ cur = {brk:!!w.brk, ws:[]}; cyc.push(cur); } cur.ws.push(w); });
   if(cyc[0].brk) cyc.unshift({brk:false, ws:[]});   // Buffer lag schon am Platz: erster Zyklus leer
-  const flip = Q.t === 'e' ? 'gekippt' : 'verdreht';
+  const flip = Q.t === 'e' ? T('gekippt') : T('verdreht');
   const rows = cyc.map((c, n) => {
     const last = c.ws[c.ws.length - 1], closed = c.brk ? !!(last && last.end) : (n < cyc.length - 1 || Q.mode !== 'trace');
     let label, tail;
     if(!c.brk){
-      label = 'Zyklus 1';
-      tail = !c.ws.length ? '<i>leer – der Buffer-Stein liegt schon am Platz</i>' : closed ? '<i>→ Buffer (kein Buchstabe)</i>' : '<i>…</i>';
+      label = T('Zyklus 1');
+      tail = !c.ws.length ? '<i>' + T('leer – der Buffer-Stein liegt schon am Platz') + '</i>' : closed ? '<i>' + T('→ Buffer (kein Buchstabe)') + '</i>' : '<i>…</i>';
     } else {
-      label = `Bruch ${n}`;
+      label = T('Bruch {0}', n);
       const a = letter(Q.t, c.ws[0].i);
-      if(!closed) tail = `<i>… bis wieder Stein ${a}</i>`;
+      if(!closed) tail = '<i>' + T('… bis wieder Stein {0}', a) + '</i>';
       else {
         const b = letter(Q.t, last.i);
-        tail = a === b ? `<i>zurück bei ${a}</i>` : `<i>${a} und ${b} = derselbe Stein, ${c.ws.length === 2 ? 'am Platz ' : ''}${flip}</i>`;
+        tail = a === b ? '<i>' + T('zurück bei {0}', a) + '</i>' : '<i>' + T('{0} und {1} = derselbe Stein, {2}{3}', a, b, c.ws.length === 2 ? T('am Platz ') : '', flip) + '</i>';
       }
     }
     return `<div class="cq-cyc${closed ? '' : ' open'}"><span class="cl">${label}</span> ${c.ws.map(ltHTML).join('')} ${tail}</div>`;
@@ -437,7 +523,7 @@ function renderEasy(){
   // „Beide“, Teil 2: Die Kanten sind erledigt und bleiben markiert, bis die ganze Runde fertig ist
   const prev = Q.prevEz ? Object.entries(Q.prevEz) : [];
   prev.forEach(([loc, z]) => { allSt[loc].dataset.ez = z; });
-  const prevLeg = prev.length ? `<span class="cq-easy-prev">Kanten erledigt ✓ (bleiben markiert, bis die Ecken fertig sind)</span>` : '';
+  const prevLeg = prev.length ? `<span class="cq-easy-prev">${T('Kanten erledigt ✓ (bleiben markiert, bis die Ecken fertig sind)')}</span>` : '';
   if(!on){ leg.innerHTML = prevLeg; leg.hidden = !prev.length; return; }
   const n = {buf:0, ok:0, brk:0, done:0, open:0};
   // Der Stein, auf den du gerade schaust, bleibt unmarkiert, damit seine Farben lesbar sind –
@@ -448,11 +534,11 @@ function renderEasy(){
     if(z !== 'open' && p !== cur) st.forEach(i => { allSt[locOf(i)].dataset.ez = z; });
   });
   const k = (st, cls) => `<span class="k${cls ? ' ' + cls : ''}" style="${st}"></span>`;
-  leg.innerHTML = `<span>${k('', 'done')}im Zyklus <b>${n.done}</b></span>` +
-    `<span>${k('background:#333;box-shadow:inset 0 0 0 2px #22c55e')}schon gelöst <b>${n.ok}</b></span>` +
-    (n.brk ? `<span>${k('box-shadow:inset 0 0 0 3px var(--warn)')}Bruch-Stein: dort endet der Zyklus</span>` : '') +
+  leg.innerHTML = `<span>${k('', 'done')}${T('im Zyklus')} <b>${n.done}</b></span>` +
+    `<span>${k('background:#333;box-shadow:inset 0 0 0 2px #22c55e')}${T('schon gelöst')} <b>${n.ok}</b></span>` +
+    (n.brk ? `<span>${k('box-shadow:inset 0 0 0 3px var(--warn)')}${T('Bruch-Stein: dort endet der Zyklus')}</span>` : '') +
     `<span>${k('background:#333')}Buffer</span>` +
-    `<span>hell = noch offen <b>${n.open}</b></span>` + prevLeg;
+    `<span>${T('hell = noch offen')} <b>${n.open}</b></span>` + prevLeg;
   leg.hidden = false;
 }
 
@@ -486,7 +572,7 @@ $('cqNeedBreak').addEventListener('change', () => { O.needBreak = $('cqNeedBreak
 function fillSrc(){
   const list = (App.savedScrambles ? App.savedScrambles() : []).filter(x => O.type === 'both' || x.type === O.type || x.type === 'both');
   const sel = $('cqSrc');
-  sel.innerHTML = '<option value="rnd">Zufalls-Scramble</option>' + list.map(x => `<option value="${x.id}">${x.name.replace(/</g,'&lt;')}</option>`).join('');
+  sel.innerHTML = '<option value="rnd">' + T('Zufalls-Scramble') + '</option>' + list.map(x => `<option value="${x.id}">${x.name.replace(/</g,'&lt;')}</option>`).join('');
   if(![...sel.options].some(o => o.value === O.src)) O.src = 'rnd';
   sel.value = O.src;
 }
@@ -501,7 +587,7 @@ App.openTracing = (scr, type) => {
   App.show('cycle', true); window.scrollTo(0, 0);
   setup(Cube.join(Cube.parse(scr).out));
 };
-window.__quiz = {state: () => Q, setup, onLetter: doLetter, onBuffer: doBuffer, onDone: doDone, onTip};
+window.__quiz = {state: () => Q, setup, onLetter: doLetter, onBuffer: doBuffer, onDone: doDone, onTip, openSolver, solve: () => SOL, solGo};
 
 fillSrc();
 applyView(false);

@@ -5,14 +5,14 @@ const STORE = 'scramble-anim-v1';
 const $ = id => document.getElementById(id);
 const P = CubePlayer.create($('animPlayer'), {
   isVisible: () => App.isTab('scramble'),
-  doneText: 'Das Scramble ist komplett. Dein Würfel sollte jetzt genauso aussehen.',
+  doneText: T('Das Scramble ist komplett. Dein Würfel sollte jetzt genauso aussehen.'),
 });
 const scrEl = $('scr'), errEl = $('err');
 
 function load(str, save){
   const {out, bad} = Cube.parse(str);
-  if(bad.length){ errEl.textContent = 'Nicht erkannt: ' + bad.join(' '); return false; }
-  if(!out.length){ errEl.textContent = 'Bitte Züge eingeben.'; return false; }
+  if(bad.length){ errEl.textContent = T('Nicht erkannt: ') + bad.join(' '); return false; }
+  if(!out.length){ errEl.textContent = T('Bitte Züge eingeben.'); return false; }
   errEl.textContent = '';
   P.load(out);
   if(save !== false){ try{ localStorage.setItem(STORE, str); }catch(_){} }

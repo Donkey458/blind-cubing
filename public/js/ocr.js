@@ -12,7 +12,7 @@ let engineP = null;
 function loadScript(src){
   return new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = src; s.onload = res; s.onerror = () => rej(new Error('Datei fehlt: ' + src));
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error(T('Datei fehlt: ') + src));
     document.head.appendChild(s);
   });
 }
@@ -24,14 +24,14 @@ async function gunzip(u8){
 function engine(status){
   if(engineP) return engineP;
   engineP = (async () => {
-    status('Texterkennung wird geladen (einmalig ca. 8 MB) …');
+    status(T('Texterkennung wird geladen (einmalig ca. 8 MB) …'));
     if(!G.TesseractCore) await loadScript(BASE + 'tesseract-core-simd-lstm.wasm.js');
     if(!G.OCR_ENG_TRAINEDDATA_GZ) await loadScript(BASE + 'eng-traineddata.js');
     const M = await G.TesseractCore({});
     M.FS.writeFile('/eng.traineddata', await gunzip(fromB64(G.OCR_ENG_TRAINEDDATA_GZ)));
     G.OCR_ENG_TRAINEDDATA_GZ = null;
     const api = new M.TessBaseAPI();
-    if(api.Init(null, 'eng', 1) !== 0) throw new Error('Texterkennung konnte nicht starten.');
+    if(api.Init(null, 'eng', 1) !== 0) throw new Error(T('Texterkennung konnte nicht starten.'));
     api.SetVariable('tessedit_pageseg_mode', '6');          // ein Textblock
     api.SetVariable('tessedit_char_whitelist', WHITELIST);
     return {M, api};
@@ -175,14 +175,14 @@ function consensus(results){
 async function recognize(blob, status){
   status = status || (() => {});
   const {M, api} = await engine(status);
-  status('Bild wird aufbereitet …');
+  status(T('Bild wird aufbereitet …'));
   await new Promise(r => setTimeout(r, 20));
   const vs = await variants(blob);
   const results = [], runs = vs.length * 2;
   for(let k=0;k<vs.length;k++){
     M.FS.writeFile('/input', new Uint8Array(await vs[k].blob.arrayBuffer()));
     for(const wl of [WHITELIST, '']){
-      status(`Erkenne Text … (${results.length + 1}/${runs})`);
+      status(T('Erkenne Text … ({0}/{1})', results.length + 1, runs));
       await new Promise(r => setTimeout(r, 20));   // Anzeige aktualisieren lassen
       api.SetVariable('tessedit_char_whitelist', wl);
       api.SetImageFile(1, 0);
@@ -201,25 +201,25 @@ async function recognize(blob, status){
 /* ---------- Oberfläche ---------- */
 function setup(box){
   const target = document.getElementById(box.dataset.ocrTarget);
-  box.innerHTML = `<button type="button" class="ocr-btn"><svg viewBox="0 0 24 24"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5zm3 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg>Aus Foto erkennen</button>
+  box.innerHTML = `<button type="button" class="ocr-btn"><svg viewBox="0 0 24 24"><path d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5zm3 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg>${T('Aus Foto erkennen')}</button>
     <input type="file" accept="image/*" hidden>
     <span class="ocr-status"></span>
     <img class="ocr-prev" alt="Foto" hidden>`;
   const btn = box.querySelector('.ocr-btn'), inp = box.querySelector('input'), st = box.querySelector('.ocr-status'), prev = box.querySelector('.ocr-prev');
   const status = t => { st.textContent = t; };
   async function run(file){
-    if(!file || !/^image\//.test(file.type)){ status('Bitte ein Bild wählen.'); return; }
+    if(!file || !/^image\//.test(file.type)){ status(T('Bitte ein Bild wählen.')); return; }
     if(prev.src) URL.revokeObjectURL(prev.src);
     prev.src = URL.createObjectURL(file); prev.hidden = false;
     btn.disabled = true;
     try{
       const r = await recognize(file, status);
-      if(!r || !r.count){ status('Keine Züge erkannt. Tipp: Bild enger zuschneiden, nur das Scramble.'); return; }
+      if(!r || !r.count){ status(T('Keine Züge erkannt. Tipp: Bild enger zuschneiden, nur das Scramble.')); return; }
       target.value = r.moves;
       target.dispatchEvent(new Event('input', {bubbles:true}));
-      status(`${r.count} Züge erkannt – bitte mit dem Foto vergleichen und bei Bedarf korrigieren.`);
+      status(T('{0} Züge erkannt – bitte mit dem Foto vergleichen und bei Bedarf korrigieren.', r.count));
     }catch(e){
-      status('Fehler: ' + (e && e.message || e));
+      status(T('Fehler: ') + (e && e.message || e));
     }finally{ btn.disabled = false; inp.value = ''; }
   }
   btn.addEventListener('click', () => inp.click());

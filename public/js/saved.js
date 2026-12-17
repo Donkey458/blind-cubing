@@ -25,11 +25,12 @@ const DEFAULTS = [
   // Ecken gelöst, Buffer-Kante schon am Platz: startet direkt mit einem Zyklus-Bruch
   {id:'d17', name:'Kanten-Übung 2 (aus Foto)', type:'e', scr:"B L2 F2 U' F D' U L B2 L2 U' B' F L R' F", solE:''},
 ];
-const TYPE = {e:'Kanten', c:'Ecken', both:'Kanten + Ecken'};
-const TN = {e:'Kanten', c:'Ecken'};
+const TYPE = {e:T('Kanten'), c:T('Ecken'), both:T('Kanten + Ecken')};
+const TN = {e:T('Kanten'), c:T('Ecken')};
 let D = {items: DEFAULTS.map(x => ({...x})), removed: [], filter:'all'};
 /* Eigene Scrambles zuerst (neueste oben), danach die Beispiele in ihrer festen Reihenfolge */
 const defIdx = id => DEFAULTS.findIndex(d => d.id === id);
+const nm = it => defIdx(it.id) >= 0 ? T(it.name) : it.name;   // Namen der Beispiele werden übersetzt
 function sortItems(){
   const own = D.items.filter(x => defIdx(x.id) < 0), defs = D.items.filter(x => defIdx(x.id) >= 0);
   D.items = own.concat(defs.sort((a,b) => defIdx(a.id) - defIdx(b.id)));
@@ -65,7 +66,7 @@ function valid(m, t, str){
   const idx = str.split('').map(ch => App.scheme()[t].indexOf(ch));
   return !idx.includes(-1) && Cube.execMemo(m.state, t, Cube.MEMO_BUFFERS.op[t], idx);
 }
-function pairsHTML(str){ return Cube.pairs(str.split('')).map(p => `<span class="pair">${p}</span>`).join('') || '<span class="note">nichts</span>'; }
+function pairsHTML(str){ return Cube.pairs(str.split('')).map(p => `<span class="pair">${p}</span>`).join('') || '<span class="note">' + T('nichts') + '</span>'; }
 
 function solHTML(it){
   const m = memoOf(it);
@@ -74,21 +75,21 @@ function solHTML(it){
     const given = givenOf(it, t), calc = calcOf(m, t);
     if(!given) return;
     anyGiven = true;
-    const note = given === calc ? '✓ entspricht dem berechneten Memo'
-      : valid(m, t, given) ? `✓ gültig – mit anderen Zyklus-Brüchen als berechnet (${Cube.pairs(calc.split('')).join(' ')})`
-      : `✗ passt nicht zu Old Pochmann mit deinem Schema. Berechnet: ${Cube.pairs(calc.split('')).join(' ')}`;
-    html += `<div class="grp"><h3>Lösung ${TN[t]} <span class="note">(${given.length} Buchstaben)</span></h3><div class="pairs">${pairsHTML(given)}</div><div class="note">${note}</div></div>`;
+    const note = given === calc ? T('✓ entspricht dem berechneten Memo')
+      : valid(m, t, given) ? T('✓ gültig – mit anderen Zyklus-Brüchen als berechnet ({0})', Cube.pairs(calc.split('')).join(' '))
+      : T('✗ passt nicht zu Old Pochmann mit deinem Schema. Berechnet: {0}', Cube.pairs(calc.split('')).join(' '));
+    html += `<div class="grp"><h3>${T('Lösung {0}', TN[t])} <span class="note">(${T('{0} Buchstaben', given.length)})</span></h3><div class="pairs">${pairsHTML(given)}</div><div class="note">${note}</div></div>`;
   });
   const grp = (t) => { const part = t === 'e' ? m.edges : m.corners;
-    return `<div class="grp"><h3>${TN[t]} <span class="note">(${part.letters.length} Buchstaben)</span></h3><div class="pairs">${pairsHTML(part.letters.join(''))}</div>` +
-      (part.inPlace.length ? `<div class="note">Am richtigen Platz, aber gedreht: ${part.inPlace.join(', ')}</div>` : '') + '</div>'; };
-  const body = types(it).map(grp).join('') + `<div class="note">Parität: ${m.parity ? 'Ja (ungerade Kanten)' : 'Nein'} · Buffer UR / UBL</div>`;
-  html += `<details class="sv-calc"${anyGiven ? '' : ' open'}><summary>Berechnetes Memo (Old Pochmann)</summary>${body}</details>`;
+    return `<div class="grp"><h3>${TN[t]} <span class="note">(${T('{0} Buchstaben', part.letters.length)})</span></h3><div class="pairs">${pairsHTML(part.letters.join(''))}</div>` +
+      (part.inPlace.length ? `<div class="note">${T('Am richtigen Platz, aber gedreht')}: ${part.inPlace.join(', ')}</div>` : '') + '</div>'; };
+  const body = types(it).map(grp).join('') + `<div class="note">${T('Parität')}: ${m.parity ? T('Ja (ungerade Kanten)') : T('Nein')} · Buffer UR / UBL</div>`;
+  html += `<details class="sv-calc"${anyGiven ? '' : ' open'}><summary>${T('Berechnetes Memo (Old Pochmann)')}</summary>${body}</details>`;
   return html;
 }
 function tryHTML(it){
-  return types(it).map(t => `<label class="frow"><span>${TN[t]}</span><input type="text" data-in="${t}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Buchstaben"></label>`).join('') +
-    `<div class="btnrow"><button type="button" class="primary" data-a="check">Prüfen</button></div><div class="memo-result"></div>`;
+  return types(it).map(t => `<label class="frow"><span>${TN[t]}</span><input type="text" data-in="${t}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${T('Buchstaben')}"></label>`).join('') +
+    `<div class="btnrow"><button type="button" class="primary" data-a="check">${T('Prüfen')}</button></div><div class="memo-result"></div>`;
 }
 function check(it, box){
   const m = memoOf(it);
@@ -98,10 +99,10 @@ function check(it, box){
     const want = givenOf(it, t) || calcOf(m, t);
     const ok = val === want || valid(m, t, val);
     all = all && ok;
-    html += ok ? `<div class="line">✓ ${TN[t]} richtig${val === want ? '' : ' (anderer Zyklus-Bruch, auch gültig)'}</div>`
-               : `<div class="line">✗ ${TN[t]}: eine richtige Lösung wäre ${Cube.pairs(want.split('')).join(' ')}</div>`;
+    html += ok ? `<div class="line">✓ ${T('{0} richtig', TN[t])}${val === want ? '' : T(' (anderer Zyklus-Bruch, auch gültig)')}</div>`
+               : `<div class="line">✗ ${T('{0}: eine richtige Lösung wäre {1}', TN[t], Cube.pairs(want.split('')).join(' '))}</div>`;
   });
-  html += `<div class="line"><b>${all ? 'Alles richtig!' : 'Noch nicht ganz.'}</b></div>`;
+  html += `<div class="line"><b>${all ? T('Alles richtig!') : T('Noch nicht ganz.')}</b></div>`;
   box.querySelector('.memo-result').innerHTML = html;
 }
 
@@ -110,27 +111,27 @@ function render(){
   const list = D.items.filter(it => D.filter === 'all' || it.type === D.filter);
   $('svList').innerHTML = list.map(it => `
     <article class="card sv-item" data-id="${esc(it.id)}">
-      <div class="sv-head"><b>${esc(it.name)}</b><span class="chip">${TYPE[it.type]}</span></div>
+      <div class="sv-head"><b>${esc(nm(it))}</b><span class="chip">${TYPE[it.type]}</span></div>
       <div class="sv-scr">${esc(it.scr)}</div>
       <div class="sv-btns">
-        <button type="button" class="primary" data-a="anim">▶ Animation</button>
-        <button type="button" data-a="sol" class="${open[it.id]==='sol'?'on':''}">Lösung</button>
-        <button type="button" data-a="try" class="${open[it.id]==='try'?'on':''}">Üben</button>
-        <button type="button" data-a="memo">Im Tracing</button>
-        <button type="button" data-a="del" class="del" aria-label="Löschen">Löschen</button>
+        <button type="button" class="primary" data-a="anim">▶ ${T('Animation')}</button>
+        <button type="button" data-a="sol" class="${open[it.id]==='sol'?'on':''}">${T('Lösung')}</button>
+        <button type="button" data-a="try" class="${open[it.id]==='try'?'on':''}">${T('Üben')}</button>
+        <button type="button" data-a="memo">${T('Im Tracing')}</button>
+        <button type="button" data-a="del" class="del" aria-label="${T('Löschen')}">${T('Löschen')}</button>
       </div>
       <div class="sv-out">${open[it.id]==='sol' ? solHTML(it) : open[it.id]==='try' ? tryHTML(it) : ''}</div>
-    </article>`).join('') || '<p class="small">Keine Scrambles in dieser Auswahl.</p>';
+    </article>`).join('') || '<p class="small">' + T('Keine Scrambles in dieser Auswahl.') + '</p>';
 }
 
 $('svList').addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if(!b) return;
   const card = b.closest('.sv-item'), it = D.items.find(x => x.id === card.dataset.id); if(!it) return;
   const a = b.dataset.a;
-  if(a === 'anim') App.showScramble(it.scr, {title:it.name});
+  if(a === 'anim') App.showScramble(it.scr, {title:nm(it)});
   else if(a === 'memo') App.openTracing(it.scr, it.type);
   else if(a === 'del'){
-    if(confirm(`„${it.name}“ löschen?`)){
+    if(confirm(T('„{0}“ löschen?', nm(it)))){
       D.items = D.items.filter(x => x !== it);
       if(DEFAULTS.some(d => d.id === it.id) && !D.removed.includes(it.id)) D.removed.push(it.id);
       save(); render();
@@ -162,27 +163,27 @@ $('svCancel').addEventListener('click', () => { $('svForm').hidden = true; });
 $('svForm').addEventListener('submit', e => {
   e.preventDefault();
   const p = Cube.parse($('svScr').value);
-  if(p.bad.length){ $('svErr').textContent = 'Nicht erkannt: ' + p.bad.join(' '); return; }
-  if(!p.out.length){ $('svErr').textContent = 'Bitte ein Scramble eingeben.'; return; }
+  if(p.bad.length){ $('svErr').textContent = T('Nicht erkannt: ') + p.bad.join(' '); return; }
+  if(!p.out.length){ $('svErr').textContent = T('Bitte ein Scramble eingeben.'); return; }
   const it = {id: 'u' + Date.now().toString(36), name: ($('svName').value.trim() || 'Scramble ' + (D.items.length + 1)).slice(0, 60),
     type: newType, scr: Cube.join(p.out)};
   if(newType !== 'c') it.solE = clean($('svSolE').value);
   if(newType !== 'e') it.solC = clean($('svSolC').value);
   const m = memoOf(it);
   const wrong = types(it).filter(t => givenOf(it, t) && !valid(m, t, givenOf(it, t))).map(t => TN[t]);
-  if(wrong.length && !confirm(`Die Lösung für ${wrong.join(' und ')} passt nicht zum Scramble (Old Pochmann, dein Schema). Trotzdem speichern?`)) return;
+  if(wrong.length && !confirm(T('Die Lösung für {0} passt nicht zum Scramble (Old Pochmann, dein Schema). Trotzdem speichern?', wrong.join(T(' und '))))) return;
   D.items.unshift(it);
   save(); $('svForm').hidden = true; D.filter = 'all'; render();
 });
 $('svRestore').addEventListener('click', () => {
   D.removed = [];
   const missing = DEFAULTS.filter(d => !D.items.some(x => x.id === d.id));
-  if(!missing.length){ alert('Alle Beispiel-Scrambles sind schon da.'); save(); return; }
+  if(!missing.length){ alert(T('Alle Beispiel-Scrambles sind schon da.')); save(); return; }
   D.items = D.items.concat(missing.map(x => ({...x}))); sortItems(); save(); render();
 });
 
 /* Für das Zyklus-Quiz: gespeicherte Scrambles lesen */
-App.savedScrambles = () => D.items.map(x => ({id:x.id, name:x.name, type:x.type, scr:x.scr}));
+App.savedScrambles = () => D.items.map(x => ({id:x.id, name:nm(x), type:x.type, scr:x.scr}));
 /* Von anderen Tabs aus speichern */
 App.saveScramble = (scr, name) => { App.show('saved', true); showForm(normScr(scr), name); window.scrollTo(0, 0); };
 document.addEventListener('schemechange', render);

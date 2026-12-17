@@ -20,6 +20,7 @@
     <button type="button" role="tab" data-tab="timer" aria-controls="pTi"><svg viewBox="0 0 24 24"><path d="M9 2h6v2H9zM12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm-1 2v4.4l3.3 2 1-1.7-2.3-1.4V10z"/></svg><span>Timer</span></button>
     <button type="button" role="tab" data-tab="cycle" aria-controls="pC"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 7.7 5.8l1.9-.6A10 10 0 0 0 4 6.3V3H2v7h7V8H5.5A8 8 0 0 1 12 4zm7 10h-7v2h3.5A8 8 0 0 1 4.3 14.2l-1.9.6A10 10 0 0 0 20 17.7V21h2v-7z"/></svg><span>Tracing</span></button>
     <button type="button" role="tab" data-tab="trainer" aria-controls="pT"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm11.6 0h2l2.9 7h-2l-.6-1.6h-2.6l-.6 1.6h-2zm1 2.4-.8 2h1.6z"/></svg><span>Buchstaben</span></button>
+    <button type="button" role="tab" data-tab="setups" aria-controls="pSu"><svg viewBox="0 0 24 24"><path d="M11 2h2v3.1A7 7 0 0 1 18.9 11H22v2h-3.1A7 7 0 0 1 13 18.9V22h-2v-3.1A7 7 0 0 1 5.1 13H2v-2h3.1A7 7 0 0 1 11 5.1zm1 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg><span>Setups</span></button>
     <button type="button" role="tab" data-tab="algs" aria-controls="pA"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 6h10v2H4zm0 6h16v2H4zm13-7 4 2-4 2z"/></svg><span>Algs</span></button>
     <button type="button" role="tab" data-tab="saved" aria-controls="pSv"><svg viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1zm1 2v14.3l5-3.2 5 3.2V4z"/></svg><span>Gespeichert</span></button>
     <button type="button" role="tab" data-tab="guide" aria-controls="pG"><svg viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v16h12V4zm2 2h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"/></svg><span>Anleitung</span></button>
@@ -72,9 +73,9 @@
           <span class="small" id="tiRangeInfo"></span><div class="w-ctrl" id="tiCtrl"></div></div>
         <div class="ti-charts ti-hide" id="tiCharts">
           <div data-w="stats"><div class="ti-stats" id="tiStats"></div></div>
-          <div class="card ti-chart" data-w="line"><div class="ti-ch-head"><h2>Verlauf</h2><span class="small">jede Zeit als Punkt, dazu deine Averages · Maus drüber für Details</span></div><div id="tiChLine"></div></div>
-          <div class="card ti-chart" data-w="dist"><div class="ti-ch-head"><h2>Verteilung</h2><span class="small" id="tiChDistSub">wie oft welche Zeit</span></div><div id="tiChDist"></div></div>
-          <div class="card ti-chart" data-w="day"><div class="ti-ch-head"><h2>Pro Tag</h2><span class="small">Mittel und Bestzeit je Trainingstag</span></div><div id="tiChDay"></div></div>
+          <div class="card ti-chart" data-w="line"><div class="ti-ch-head"><h2>Verlauf</h2><span class="small">jede Zeit als Punkt, dazu deine Averages · Maus drüber für Details</span></div><div id="tiChLine" data-fill></div></div>
+          <div class="card ti-chart" data-w="dist"><div class="ti-ch-head"><h2>Verteilung</h2><span class="small" id="tiChDistSub">wie oft welche Zeit</span></div><div id="tiChDist" data-fill></div></div>
+          <div class="card ti-chart" data-w="day"><div class="ti-ch-head"><h2>Pro Tag</h2><span class="small">Mittel und Bestzeit je Trainingstag</span></div><div id="tiChDay" data-fill></div></div>
         </div>
       </div>
       <div class="ti-side ti-hide">
@@ -101,11 +102,12 @@
     </div>
     <div class="stage" id="cqStage">
       <div class="hint" id="cqHint">Weiß oben · Grün vorne · ziehen zum Drehen</div>
-      <button class="pill" id="cqPeek" type="button">Spicken</button>
+      <button class="pill" id="cqPeek" type="button" title="Spickzettel: dein Buchstabenschema am gelösten Würfel">Spicken</button>
       <button class="pill p2" id="cqEasy" type="button" title="Easy-Modus: zeigt, welche Steine schon erledigt sind">Easy</button>
       <div class="scene" id="cqScene"><div class="cube" id="cqCube"></div></div>
       <div class="views" id="cqViews"></div>
     </div>
+    <div class="card cq-sheet" id="cqSheet" hidden><div class="cq-sheet-h"><b>Spickzettel</b><span class="small">dein Schema am gelösten Würfel: Hier liest du ab, welcher Buchstabe zu einem Platz gehört.</span></div><div id="cqSheetNet"></div></div>
     <div class="cq-easy" id="cqEasyLeg" hidden></div>
     </div><div class="col-b">
     <div class="cq-prompt" id="cqPrompt"></div>
@@ -220,6 +222,48 @@
       <input type="file" id="bkFile" accept="application/json,.json" hidden>
       <div class="msg" id="bkMsg" aria-live="polite"></div>
     </details>
+    </div></div>
+  </section>
+
+  <!-- ===================== Setup-Training ===================== -->
+  <section class="page split" id="pSu" role="tabpanel" hidden>
+    <h1>Setup-Training</h1>
+    <p class="sub">Bring den angezeigten Sticker am echten Würfel mit Setup-Zügen auf den Tauschplatz und dreh zurück. Dann Leertaste: Die Zeit wird gespeichert, der nächste Buchstabe kommt.</p>
+    <div class="cols"><div class="col-a">
+    <div class="cq-bar">
+      <div class="seg" id="suTypeSeg"><button type="button" data-v="e">Kanten</button><button type="button" data-v="c">Ecken</button><button type="button" data-v="both">Beide</button></div>
+    </div>
+    <div class="card su-card" id="suCard" tabindex="0">
+      <div class="su-top"><span class="su-type" id="suType">Bereit</span><span class="su-run small" id="suRun"></span></div>
+      <div class="su-main">
+        <div class="su-letter" id="suLetter">?</div>
+        <div class="su-net" id="suNet"></div>
+      </div>
+      <div class="su-spot" id="suSpot"></div>
+      <div class="su-time" id="suTime">0,00</div>
+      <div class="su-setup" id="suSetup" hidden></div>
+      <div class="btnrow su-btns"><button type="button" class="primary" id="suStart">Start</button><button type="button" id="suSkip" hidden title="Letzte Zeit verwerfen (Rücktaste)">Letzte verwerfen</button></div>
+      <p class="small su-keys">Leertaste oder auf die Karte tippen: nächster Buchstabe · Esc: Stopp · Rücktaste: letzte Zeit verwerfen</p>
+    </div>
+    <details>
+      <summary>Einstellungen</summary>
+      <div class="form">
+        <label class="frow"><span>Setup-Züge immer anzeigen</span><input type="checkbox" id="suShow"></label>
+      </div>
+      <p class="small">Tauschplätze wie bei Old Pochmann: Kanten oben links (UL), Ecken rechts unten vorne (RDF). Buchstaben, deren Zeit lang ist, kommen öfter dran.</p>
+      <div class="btnline"><button type="button" id="suReset">Alle Zeiten löschen</button></div>
+    </details>
+    </div><div class="col-b">
+    <div class="stats">
+      <div class="stat"><div class="v" id="suStN">0</div><div class="k">Buchstaben</div></div>
+      <div class="stat"><div class="v" id="suStAvg">–</div><div class="k">Ø gesamt</div></div>
+      <div class="stat"><div class="v" id="suStAo">–</div><div class="k">Ø letzte 12</div></div>
+      <div class="stat"><div class="v" id="suStBest">–</div><div class="k">Bestzeit</div></div>
+    </div>
+    <div class="card ti-chart" id="suCard_e"><div class="ti-ch-head"><h2>Ø je Buchstabe · Kanten</h2><span class="small">Maus drüber für Details</span></div><div id="suCh_e"></div></div>
+    <div class="card ti-chart" id="suCard_c"><div class="ti-ch-head"><h2>Ø je Buchstabe · Ecken</h2><span class="small">Maus drüber für Details</span></div><div id="suCh_c"></div></div>
+    <div class="card ti-chart"><div class="ti-ch-head"><h2>Verlauf</h2><span class="small">letzte 100 Zeiten und Ø der letzten 12</span></div><div id="suChLine"></div></div>
+    <div class="card"><h2 class="su-h2">Am langsamsten</h2><ol class="su-slow" id="suSlow"></ol></div>
     </div></div>
   </section>
 
@@ -418,6 +462,21 @@
   </div>
   <div class="scr-dlg-body"><div class="scr-text" id="scrDlgText"></div><div id="scrPlayer"></div></div>
 </dialog>
+<dialog id="solDlg" aria-labelledby="solDlgTitle">
+  <div class="dlg-head">
+    <div class="dlg-title"><h2 id="solDlgTitle">Lösungs-Assistent</h2><span>Old Pochmann: Buchstabe für Buchstabe in deiner Reihenfolge</span></div>
+    <button type="button" class="icon-btn" id="solDlgClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+  </div>
+  <div class="dlg-body">
+    <div id="solPlayer"></div>
+    <div class="sol-side">
+      <div class="sol-cur" id="solCur"></div>
+      <div class="btnrow"><button type="button" id="solPrev">← Zurück</button><button type="button" class="primary" id="solNext">Weiter →</button></div>
+      <div class="sol-steps" id="solSteps"></div>
+      <p class="small" id="solNote"></p>
+    </div>
+  </div>
+</dialog>
 <dialog id="algDlg" aria-labelledby="algDlgTitle">
   <div class="dlg-head">
     <div class="dlg-case" id="algDlgCase"></div>
@@ -431,6 +490,8 @@
   </div>
 </dialog>
 
+<script src="js/lang-en.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/cube.js"></script>
 <script src="js/app.js"></script>
 <script src="js/sync.js"></script>
@@ -450,6 +511,7 @@
 <script src="js/saved.js"></script>
 <script src="js/ocr.js"></script>
 <script src="js/quiz.js"></script>
+<script src="js/setups.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/profile.js"></script>
 <script>App.start();</script>

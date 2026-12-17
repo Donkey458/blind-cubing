@@ -26,7 +26,7 @@ function fmt(ms){
   if(ms === null || ms === undefined) return '–';
   if(ms === Infinity) return 'DNF';
   const cs = Math.floor(ms / 10), m = Math.floor(cs / 6000), sec = (cs % 6000) / 100;
-  const s = sec.toFixed(2).replace('.', ',');
+  const s = I18N.dec(sec.toFixed(2));
   return m ? m + ':' + (sec < 10 ? '0' : '') + s : s;
 }
 const fmtSolve = s => s.p === -1 ? 'DNF' : fmt(s.t + s.p) + (s.p === 2000 ? '+' : '');
@@ -65,11 +65,11 @@ function setState(s){
   disp.classList.toggle('ready', s === 'ready');
   disp.classList.toggle('insp', s === 'inspect' || (holdFromInsp && (s === 'hold' || s === 'ready')));
   document.body.classList.toggle('focus', D.opts.focus && (s === 'run' || s === 'inspect' || ((s === 'hold' || s === 'ready') && holdFromInsp)));
-  if(s === 'idle') hintEl.textContent = D.opts.insp && !isBld() ? 'Antippen oder Leertaste: Inspection starten' : 'Leertaste halten und loslassen · oder hier antippen';
-  else if(s === 'inspect') hintEl.textContent = 'Inspection – halten zum Starten · Esc bricht ab';
-  else if(s === 'hold') hintEl.textContent = 'Halten …';
-  else if(s === 'ready') hintEl.textContent = 'Loslassen zum Starten';
-  else if(s === 'run') hintEl.textContent = 'Beliebige Taste oder Antippen stoppt';
+  if(s === 'idle') hintEl.textContent = D.opts.insp && !isBld() ? T('Antippen oder Leertaste: Inspection starten') : T('Leertaste halten und loslassen · oder hier antippen');
+  else if(s === 'inspect') hintEl.textContent = T('Inspection – halten zum Starten · Esc bricht ab');
+  else if(s === 'hold') hintEl.textContent = T('Halten …');
+  else if(s === 'ready') hintEl.textContent = T('Loslassen zum Starten');
+  else if(s === 'run') hintEl.textContent = T('Beliebige Taste oder Antippen stoppt');
 }
 function inspPenalty(){
   if(!inspStart) return 0;
@@ -79,7 +79,7 @@ function inspPenalty(){
 function loop(){
   cancelAnimationFrame(raf);
   const tick = () => {
-    if(state === 'run') timeEl.textContent = D.opts.hide ? 'Lösen' : fmt(performance.now() - tStart).replace(/,(\d)\d$/, ',$1');
+    if(state === 'run') timeEl.textContent = D.opts.hide ? T('Lösen') : fmt(performance.now() - tStart).replace(/([.,]\d)\d$/, '$1');
     else if(state === 'inspect' || ((state === 'hold' || state === 'ready') && holdFromInsp)){
       const e = (performance.now() - inspStart) / 1000;
       timeEl.textContent = e < 15 ? String(Math.ceil(15 - e)) : e < 17 ? '+2' : 'DNF';
@@ -153,12 +153,12 @@ function renderLast(){
   box.innerHTML = `<button type="button" data-p="0" class="${last.p===0?'on':''}">OK</button>` +
     `<button type="button" data-p="2000" class="${last.p===2000?'on':''}">+2</button>` +
     `<button type="button" data-p="-1" class="${last.p===-1?'on':''}">DNF</button>` +
-    `<button type="button" data-del="1">Löschen</button>`;
+    `<button type="button" data-del="1">${T('Löschen')}</button>`;
 }
 $('tiLast').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   const s = sess().solves; if(!s.length) return;
-  if(b.dataset.del){ if(confirm('Letzte Zeit löschen?')){ s.pop(); save(); renderAll(); } return; }
+  if(b.dataset.del){ if(confirm(T('Letzte Zeit löschen?'))){ s.pop(); save(); renderAll(); } return; }
   s[s.length-1].p = +b.dataset.p; save(); renderAll();
 });
 
@@ -167,12 +167,12 @@ function renderBld(){
   box.hidden = !isBld();
   if(!isBld()) return;
   const show = lastBld || (bldOpen ? scr : null);
-  $('tiBldShow').textContent = lastBld ? 'Memo zum neuen Scramble' : (bldOpen ? 'Memo verbergen' : 'Memo anzeigen');
+  $('tiBldShow').textContent = lastBld ? T('Memo zum neuen Scramble') : (bldOpen ? T('Memo verbergen') : T('Memo anzeigen'));
   const body = $('tiBldBody');
   body.hidden = !show;
   if(show){
     const m = Cube.memo(show, App.scheme(), 'op');
-    body.innerHTML = `<div class="note small">${lastBld ? 'Zum gerade gelösten Scramble' : 'Zum aktuellen Scramble'} (Buffer UBL / UR)</div>` + App.memoHTML(m, {legend:false});
+    body.innerHTML = `<div class="note small">${lastBld ? T('Zum gerade gelösten Scramble') : T('Zum aktuellen Scramble')} (Buffer UBL / UR)</div>` + App.memoHTML(m, {legend:false});
   }
 }
 $('tiBldShow').addEventListener('click', () => {
@@ -180,7 +180,7 @@ $('tiBldShow').addEventListener('click', () => {
   renderBld();
 });
 
-function stat(k, v, b){ return `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div>${b!==undefined?`<div class="b">Beste ${b}</div>`:''}</div>`; }
+function stat(k, v, b){ return `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div>${b!==undefined?`<div class="b">${T('Beste')} ${b}</div>`:''}</div>`; }
 function renderStats(){
   const solves = sess().solves, vals = solves.map(val), n = vals.length;
   const cur = (k, f) => n >= k ? fmt(f(vals.slice(-k))) : '–';
@@ -190,7 +190,7 @@ function renderStats(){
   let html = stat('Single', n ? fmt(vals[n-1]) : '–', n ? fmt(minOf(vals)) : '–');
   if(isBld()){
     html += stat('mo3', cur(3, meanOf), best(3, meanOf));
-    html += stat('Erfolg', n ? Math.round(valid.length / n * 100) + ' %' : '–');
+    html += stat(T('Erfolg'), n ? Math.round(valid.length / n * 100) + ' %' : '–');
     html += stat('ao5', cur(5, avgOf), best(5, avgOf));
     html += stat('ao12', cur(12, avgOf), best(12, avgOf));
   } else {
@@ -199,9 +199,9 @@ function renderStats(){
     html += stat('ao50', cur(50, avgOf), best(50, avgOf));
     html += stat('ao100', cur(100, avgOf), best(100, avgOf));
   }
-  html += stat('Mittel', mean);
+  html += stat(T('Mittel'), mean);
   $('tiStats').innerHTML = html;
-  $('tiCount').textContent = `${valid.length}/${n} gelöst`;
+  $('tiCount').textContent = T('{0}/{1} gelöst', valid.length, n);
 }
 let openIdx = -1;
 function renderList(){
@@ -209,23 +209,23 @@ function renderList(){
   const ao5 = rolling(vals, 5, avgOf);
   const bestV = minOf(vals);
   const list = $('tiList');
-  if(!solves.length){ list.innerHTML = '<li class="ti-empty">Noch keine Zeiten in dieser Session.</li>'; return; }
+  if(!solves.length){ list.innerHTML = '<li class="ti-empty">' + T('Noch keine Zeiten in dieser Session.') + '</li>'; return; }
   const MAX = 300;
   let html = '';
   for(let i = solves.length-1; i >= Math.max(0, solves.length-MAX); i--){
     const s = solves[i];
     html += `<li><div class="ti-rw"><button type="button" class="ti-row${vals[i]===bestV&&bestV!==Infinity?' best':''}" data-i="${i}"><span class="n">${i+1}.</span><span class="t">${fmtSolve(s)}</span><span class="a">${ao5[i]!==undefined?'ao5 '+fmt(ao5[i]):''}</span></button>` +
-      `<button type="button" class="ti-x" data-x="${i}" aria-label="Zeit ${i+1} löschen" title="Löschen">×</button></div>`;
+      `<button type="button" class="ti-x" data-x="${i}" aria-label="${T('Zeit {0} löschen', i+1)}" title="${T('Löschen')}">×</button></div>`;
     if(i === openIdx){
       const d = new Date(s.d);
-      html += `<div class="ti-det"><div>${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} · Zeit ${fmt(s.t)}</div>` +
+      html += `<div class="ti-det"><div>${d.toLocaleDateString(I18N.loc)} ${d.toLocaleTimeString(I18N.loc,{hour:'2-digit',minute:'2-digit'})} · ${T('Zeit')} ${fmt(s.t)}</div>` +
         `<div class="scr">${s.s}</div><div class="btns">` +
         `<button type="button" data-p="0" class="${s.p===0?'on':''}">OK</button><button type="button" data-p="2000" class="${s.p===2000?'on':''}">+2</button><button type="button" data-p="-1" class="${s.p===-1?'on':''}">DNF</button>` +
-        `<button type="button" data-anim="1">Animation</button>${sess().event==='333bf'?'<button type="button" data-memo="1">Memo</button>':''}<button type="button" class="del" data-del="1">Löschen</button></div><div class="memo-in"></div></div>`;
+        `<button type="button" data-anim="1">${T('Animation')}</button>${sess().event==='333bf'?'<button type="button" data-memo="1">Memo</button>':''}<button type="button" class="del" data-del="1">${T('Löschen')}</button></div><div class="memo-in"></div></div>`;
     }
     html += '</li>';
   }
-  if(solves.length > MAX) html += `<li class="ti-empty">… ${solves.length-MAX} ältere Zeiten (im Export enthalten)</li>`;
+  if(solves.length > MAX) html += `<li class="ti-empty">${T('… {0} ältere Zeiten (im Export enthalten)', solves.length-MAX)}</li>`;
   list.innerHTML = html;
 }
 /* Direkt löschen über ×, mit „Rückgängig“ */
@@ -234,7 +234,7 @@ function deleteSolve(i){
   const ss = sess().solves, s = ss[i]; if(!s) return;
   ss.splice(i, 1); if(openIdx === i) openIdx = -1; else if(openIdx > i) openIdx--;
   undo = {sid:D.cur, i, s}; save(); renderAll();
-  const u = $('tiUndo'); u.innerHTML = `Zeit ${fmtSolve(s)} gelöscht · <button type="button">Rückgängig</button>`; u.hidden = false;
+  const u = $('tiUndo'); u.innerHTML = T('Zeit {0} gelöscht', fmtSolve(s)) + ` · <button type="button">${T('Rückgängig')}</button>`; u.hidden = false;
   clearTimeout(undoTimer); undoTimer = setTimeout(() => { u.hidden = true; undo = null; }, 8000);
 }
 $('tiUndo').addEventListener('click', e => {
@@ -248,7 +248,7 @@ $('tiList').addEventListener('click', e => {
   if(row){ const i = +row.dataset.i; openIdx = openIdx === i ? -1 : i; renderList(); return; }
   const b = e.target.closest('.ti-det button'); if(!b || openIdx < 0) return;
   const s = sess().solves[openIdx];
-  if(b.dataset.del){ if(confirm('Diese Zeit löschen?')){ sess().solves.splice(openIdx, 1); openIdx = -1; save(); renderAll(); } return; }
+  if(b.dataset.del){ if(confirm(T('Diese Zeit löschen?'))){ sess().solves.splice(openIdx, 1); openIdx = -1; save(); renderAll(); } return; }
   if(b.dataset.anim){ App.showScramble(s.s); return; }
   if(b.dataset.memo){ b.closest('.ti-det').querySelector('.memo-in').innerHTML = App.memoHTML(Cube.memo(s.s, App.scheme(), 'op'), {legend:false}); return; }
   s.p = +b.dataset.p; save(); renderAll();
@@ -261,13 +261,13 @@ function renderSessions(){
   $('tiEvent').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === sess().event));
 }
 /* ---------- Diagramme (Verlauf, Verteilung, pro Tag) – ein Zeitraum-Filter für alle ---------- */
-const secF = (ms, exact) => exact ? fmt(ms) : (ms / 1000 >= 60 ? fmt(ms).replace(/,\d+$/, '') : Math.round(ms / 1000) + ' s');
-const fmtDate = d => new Date(d).toLocaleDateString('de-DE', {day:'numeric', month:'short'});
+const secF = (ms, exact) => exact ? fmt(ms) : (ms / 1000 >= 60 ? fmt(ms).replace(/[.,]\d+$/, '') : Math.round(ms / 1000) + ' s');
+const fmtDate = d => new Date(d).toLocaleDateString(I18N.loc, {day:'numeric', month:'short'});
 function renderCharts(){
   const all = sess().solves, R = +(D.opts.range ?? 100), start = R ? Math.max(0, all.length - R) : 0;
   const solves = all.slice(start), vals = all.map(val), n = solves.length, bld = isBld();
   $('tiRange').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === R));
-  $('tiRangeInfo').textContent = n ? `Solves ${start + 1}–${all.length}` : '';
+  $('tiRangeInfo').textContent = n ? T('Solves {0}–{1}', start + 1, all.length) : '';
   const win = vals.slice(start), fin = win.filter(Number.isFinite);
   const sorted = fin.slice().sort((a, b) => a - b), med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
   const mean = fin.length ? fin.reduce((a, b) => a + b, 0) / fin.length : NaN;
@@ -275,15 +275,15 @@ function renderCharts(){
   const cap = sorted.length ? Math.max(sorted[Math.floor(sorted.length * 0.92)] * 1.1, med * 1.35) : 0;
   const avgA = (bld ? rolling(vals, 3, meanOf) : rolling(vals, 5, avgOf)).slice(start);
   const avgB = bld ? [] : rolling(vals, 12, avgOf).slice(start);
-  const series = [{name:'Zeit', color:'--series-1', kind:'dot', values:win},
+  const series = [{name:T('Zeit'), color:'--series-1', kind:'dot', values:win},
                   {name:bld ? 'mo3' : 'ao5', color:'--series-2', kind:'line', values:avgA}];
   if(!bld) series.push({name:'ao12', color:'--series-3', kind:'line', values:avgB});
   const col = v => getComputedStyle($('tiCharts')).getPropertyValue(v).trim();
-  Charts.line($('tiChLine'), {n, series, height:260, cap, label:'Verlauf der Zeiten',
-    empty:'Ab 2 Zeiten siehst du hier deinen Verlauf.',
+  Charts.line($('tiChLine'), {n, series, height:260, cap, label:T('Verlauf der Zeiten'),
+    empty:T('Ab 2 Zeiten siehst du hier deinen Verlauf.'),
     refs: fin.length >= 3 ? [{value:mean, label:'Ø'}] : [], yFmt:secF, xLabel:i => String(start + i + 1),
-    title:i => `Solve ${start + i + 1} · ${solves[i].d ? new Date(solves[i].d).toLocaleString('de-DE', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : ''}`,
-    tip:i => [[fmtSolve(solves[i]), 'Zeit', col('--series-1')], [avgA[i] !== undefined ? fmt(avgA[i]) : '–', bld ? 'mo3' : 'ao5', col('--series-2')]]
+    title:i => `Solve ${start + i + 1} · ${solves[i].d ? new Date(solves[i].d).toLocaleString(I18N.loc, {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : ''}`,
+    tip:i => [[fmtSolve(solves[i]), T('Zeit'), col('--series-1')], [avgA[i] !== undefined ? fmt(avgA[i]) : '–', bld ? 'mo3' : 'ao5', col('--series-2')]]
       .concat(bld ? [] : [[avgB[i] !== undefined ? fmt(avgB[i]) : '–', 'ao12', col('--series-3')]])});
   // Verteilung: Klassenbreite so, dass es höchstens ~16 Säulen werden
   if(fin.length >= 3){
@@ -292,26 +292,26 @@ function renderCharts(){
     const lo = Math.floor(sorted[0] / 1000 / w) * w, k = Math.max(1, Math.ceil((capV / 1000 - lo) / w + 1e-9));
     const cnt = Array(k).fill(0); let over = 0;
     fin.forEach(v => { const b = Math.floor((v / 1000 - lo) / w); if(b >= k) over++; else cnt[Math.max(0, b)]++; });
-    const lab = i => String(+(lo + i * w).toFixed(1)).replace('.', ',');
-    $('tiChDistSub').textContent = `Säulen à ${String(w).replace('.', ',')} s` + (over ? ` · ${over} langsamere ausgelassen` : '') + (win.length - fin.length ? ` · ${win.length - fin.length} DNF` : '');
-    Charts.bars($('tiChDist'), {labels:cnt.map((_, i) => lab(i)), values:cnt, color:'--series-1', height:210, label:'Verteilung der Zeiten',
-      yFmt:v => String(Math.round(v)), title:i => `${lab(i)}–${lab(i + 1)} s`, tip:i => [[String(cnt[i]), cnt[i] === 1 ? 'Solve' : 'Solves']],
+    const lab = i => I18N.dec(String(+(lo + i * w).toFixed(1)));
+    $('tiChDistSub').textContent = T('Säulen à {0} s', I18N.dec(String(w))) + (over ? T(' · {0} langsamere ausgelassen', over) : '') + (win.length - fin.length ? ` · ${win.length - fin.length} DNF` : '');
+    Charts.bars($('tiChDist'), {labels:cnt.map((_, i) => lab(i)), values:cnt, color:'--series-1', height:210, label:T('Verteilung der Zeiten'),
+      yFmt:v => String(Math.round(v)), title:i => `${lab(i)}–${lab(i + 1)} s`, tip:i => [[String(cnt[i]), cnt[i] === 1 ? T('Solve') : T('Solves')]],
       refs:[{at:(mean / 1000 - lo) / w - 0.5, label:'Ø ' + fmt(mean)}]});
-  } else Charts.bars($('tiChDist'), {labels:[], values:[], empty:'Ab 3 Zeiten siehst du hier, wie sich deine Zeiten verteilen.'});
+  } else Charts.bars($('tiChDist'), {labels:[], values:[], empty:T('Ab 3 Zeiten siehst du hier, wie sich deine Zeiten verteilen.')});
   // Pro Tag (letzte 21 Trainingstage im Zeitraum)
   const days = new Map();
   solves.forEach(sv => { if(!sv.d) return; const k = App.day(sv.d); if(!days.has(k)) days.set(k, []); days.get(k).push(sv); });
   const keys = [...days.keys()].sort().slice(-21);
   const dMean = keys.map(k => { const f = days.get(k).map(val).filter(Number.isFinite); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : NaN; });
   const dBest = keys.map(k => { const f = days.get(k).map(val).filter(Number.isFinite); return f.length ? Math.min(...f) : NaN; });
-  Charts.line($('tiChDay'), {n:keys.length, height:210, label:'Zeiten pro Tag', empty:'Ab 2 Trainingstagen siehst du hier deinen Fortschritt.',
-    series:[{name:'Mittel', color:'--series-1', kind:'line', values:dMean}, {name:'Beste', color:'--series-2', kind:'dot', values:dBest}],
-    yFmt:secF, xLabel:i => fmtDate(keys[i] + 'T12:00'), title:i => new Date(keys[i] + 'T12:00').toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long'}),
-    tip:i => [[Number.isFinite(dMean[i]) ? fmt(dMean[i]) : 'DNF', 'Mittel', col('--series-1')], [Number.isFinite(dBest[i]) ? fmt(dBest[i]) : '–', 'Beste', col('--series-2')], [String(days.get(keys[i]).length), 'Solves']]});
+  Charts.line($('tiChDay'), {n:keys.length, height:210, label:T('Zeiten pro Tag'), empty:T('Ab 2 Trainingstagen siehst du hier deinen Fortschritt.'),
+    series:[{name:T('Mittel'), color:'--series-1', kind:'line', values:dMean}, {name:T('Beste'), color:'--series-2', kind:'dot', values:dBest}],
+    yFmt:secF, xLabel:i => fmtDate(keys[i] + 'T12:00'), title:i => new Date(keys[i] + 'T12:00').toLocaleDateString(I18N.loc, {weekday:'long', day:'numeric', month:'long'}),
+    tip:i => [[Number.isFinite(dMean[i]) ? fmt(dMean[i]) : 'DNF', T('Mittel'), col('--series-1')], [Number.isFinite(dBest[i]) ? fmt(dBest[i]) : '–', T('Beste'), col('--series-2')], [String(days.get(keys[i]).length), 'Solves']]});
 }
 // Persönliches Layout: Kacheln und Diagramme verschieben, vergrößern, ausblenden (widgets.js)
 Widgets.init($('tiCharts'), 'timer', {stats:'xl', line:'xl', dist:'m', day:'m'}, $('tiCtrl'),
-  {stats:'Kennzahlen', line:'Verlauf', dist:'Verteilung', day:'Pro Tag'});
+  {stats:T('Kennzahlen'), line:T('Verlauf'), dist:T('Verteilung'), day:T('Pro Tag')});
 // Hell/Dunkel gewechselt: Diagramme mit den passenden Farben neu zeichnen
 try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderCharts()); }catch(_){}
 $('tiRange').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; D.opts.range = +b.dataset.v; save(); renderCharts(); });
@@ -330,16 +330,16 @@ $('tiOptsBtn').addEventListener('click', () => {
   el.addEventListener('change', () => { D.opts[k] = el.checked; save(); setState(state); });
 });
 $('sessNew').addEventListener('click', () => {
-  const name = prompt('Name der neuen Session:', 'Session ' + (D.sessions.length + 1));
+  const name = prompt(T('Name der neuen Session:'), 'Session ' + (D.sessions.length + 1));
   if(!name) return;
   const s = newSession(name.slice(0, 40), sess().event); D.sessions.push(s); D.cur = s.id; save(); renderAll();
 });
 $('sessRename').addEventListener('click', () => {
-  const name = prompt('Neuer Name:', sess().name); if(!name) return;
+  const name = prompt(T('Neuer Name:'), sess().name); if(!name) return;
   sess().name = name.slice(0, 40); save(); renderAll();
 });
 $('sessDel').addEventListener('click', () => {
-  if(!confirm(`Session „${sess().name}“ mit ${sess().solves.length} Zeiten löschen? Das kann nicht rückgängig gemacht werden.`)) return;
+  if(!confirm(T('Session „{0}“ mit {1} Zeiten löschen? Das kann nicht rückgängig gemacht werden.', sess().name, sess().solves.length))) return;
   D.sessions = D.sessions.filter(s => s.id !== D.cur);
   if(!D.sessions.length) D.sessions.push(newSession('Session 1'));
   D.cur = D.sessions[0].id; save(); renderAll();

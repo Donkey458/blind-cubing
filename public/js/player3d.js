@@ -41,16 +41,16 @@ function create(host, opts){
   host.classList.add('player');
   host.innerHTML = `
     <div class="stage"><canvas></canvas>
-      <div class="hint">${opts.hint || 'Ziehen zum Drehen der Ansicht'}</div>
-      <button class="pill" type="button" data-a="view">Ansicht zurück</button></div>
+      <div class="hint">${opts.hint || T('Ziehen zum Drehen der Ansicht')}</div>
+      <button class="pill" type="button" data-a="view">${T('Ansicht zurück')}</button></div>
     <div class="now"></div>
     <div class="ctrls">
-      <button type="button" data-a="start" aria-label="Zum Anfang">${ICON.start}</button>
-      <button type="button" data-a="back" aria-label="Zug zurück">${ICON.back}</button>
+      <button type="button" data-a="start" aria-label="${T('Zum Anfang')}">${ICON.start}</button>
+      <button type="button" data-a="back" aria-label="${T('Zug zurück')}">${ICON.back}</button>
       <button type="button" class="play" data-a="play"></button>
-      <button type="button" data-a="fwd" aria-label="Nächster Zug">${ICON.fwd}</button>
+      <button type="button" data-a="fwd" aria-label="${T('Nächster Zug')}">${ICON.fwd}</button>
     </div>
-    <div class="speed"><span>Langsam</span><input type="range" min="1" max="5" value="${opts.speed||2}" aria-label="Tempo"><span>Schnell</span></div>
+    <div class="speed"><span>${T('Langsam')}</span><input type="range" min="1" max="5" value="${opts.speed||2}" aria-label="${T('Tempo')}"><span>${T('Schnell')}</span></div>
     <div class="moves"></div>
     <div class="count"></div>`;
   const q = s => host.querySelector(s);
@@ -168,15 +168,15 @@ function create(host, opts){
     const i = active >= 0 ? active : pos;
     if(i < seq.length){
       const mv = seq[i];
-      nowEl.innerHTML = `<div class="tag">${active >= 0 ? 'Jetzt' : (pos === 0 ? 'Erster Zug' : 'Nächster Zug')}</div><div class="mv"></div><div class="ex"></div>`;
+      nowEl.innerHTML = `<div class="tag">${active >= 0 ? T('Jetzt') : (pos === 0 ? T('Erster Zug') : T('Nächster Zug'))}</div><div class="mv"></div><div class="ex"></div>`;
       nowEl.querySelector('.mv').textContent = mv.txt;
       nowEl.querySelector('.ex').textContent = explain(mv);
     } else {
-      nowEl.innerHTML = '<div class="tag">Fertig</div><div class="mv">✓</div><div class="ex"></div>';
+      nowEl.innerHTML = '<div class="tag">' + T('Fertig') + '</div><div class="mv">✓</div><div class="ex"></div>';
       nowEl.querySelector('.ex').textContent = opts.doneText || '';
     }
-    countEl.textContent = `Zug ${Math.min(pos + (active>=0?1:0), seq.length)} von ${seq.length}`;
-    bPlay.innerHTML = playing ? ICON.pause + 'Pause' : ICON.play + (pos >= seq.length ? 'Nochmal' : 'Abspielen');
+    countEl.textContent = T('Zug {0} von {1}', Math.min(pos + (active>=0?1:0), seq.length), seq.length);
+    bPlay.innerHTML = playing ? ICON.pause + T('Pause') : ICON.play + (pos >= seq.length ? T('Nochmal') : T('Abspielen'));
   }
   async function stepFwd(){
     if(busy || pos >= seq.length) return;

@@ -2,7 +2,7 @@
 (function(G){
 'use strict';
 const TAB_STORE = 'bld-tools-tab-v1';
-const TABS = {timer:'pTi', cycle:'pC', trainer:'pT', algs:'pA', saved:'pSv', guide:'pG', scramble:'pS', profile:'pP'};
+const TABS = {timer:'pTi', cycle:'pC', trainer:'pT', setups:'pSu', algs:'pA', saved:'pSv', guide:'pG', scramble:'pS', profile:'pP'};
 const ACT_STORE = 'bld-activity-v1';   // {days:{'JJJJ-MM-TT':{tracing:n, letters:n, memo:n}}}
 const keyHandlers = {};   // tab -> {down, up}
 let modal = null;         // {down} solange ein Dialog offen ist
@@ -31,7 +31,7 @@ const App = {
   scheme: () => ({c:'ABCDEFGHIJKLMNOPQRSTUVWX', e:'ABCDEFGHIJKLMNOPQRSTUVWX'}),
   /* Scramble in der Animation öffnen (wird vom Animations-Tab gesetzt) */
   openScramble: () => {},
-  fmtSec: ms => (ms/1000).toFixed(1).replace('.', ','),
+  fmtSec: ms => I18N.dec((ms/1000).toFixed(1)),
   /* Tag als 'JJJJ-MM-TT' in Ortszeit */
   day(t){ const d = new Date(t === undefined ? Date.now() : t); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); },
   /* Aktivität zählen (für das Profil). kind: 'tracing' | 'letters' ('memo' nur noch in alten Daten). Timer-Solves zählt das Profil selbst. */

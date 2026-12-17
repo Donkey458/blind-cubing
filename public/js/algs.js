@@ -6,9 +6,9 @@ const $ = id => document.getElementById(id);
 const DATA = window.ALG_DATA || {F2L:[], OLL:[], PLL:[]};
 const S0 = Cube.SOLVED_Z2;
 const NOTES = {
-  F2L: '41 Fälle für den Slot vorne rechts, sortiert nach Lage von Ecke und Kante (eigene Nummerierung). Die Algorithmen sind kürzeste Lösungen nur mit R und U, mit F oder mit Rotation. Graue Steine gehören zur letzten Schicht.',
-  OLL: '57 Fälle mit den üblichen Nummern. Gelb = schon richtig orientiert.',
-  PLL: '21 Fälle. Die Pfeile zeigen, wohin die Steine wandern.',
+  F2L: T('41 Fälle für den Slot vorne rechts, sortiert nach Lage von Ecke und Kante (eigene Nummerierung). Die Algorithmen sind kürzeste Lösungen nur mit R und U, mit F oder mit Rotation. Graue Steine gehören zur letzten Schicht.'),
+  OLL: T('57 Fälle mit den üblichen Nummern. Gelb = schon richtig orientiert.'),
+  PLL: T('21 Fälle. Die Pfeile zeigen, wohin die Steine wandern.'),
 };
 let O = {set:'OLL'};
 try{ const j = JSON.parse(localStorage.getItem(STORE) || 'null'); if(j && DATA[j.set]) O = j; }catch(_){}
@@ -35,13 +35,13 @@ function render(){
   $('algSet').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === O.set));
   $('algNote').textContent = NOTES[O.set];
   const q = $('algSearch').value.trim().toLowerCase();
-  const list = DATA[O.set].filter(c => !q || (c.name + ' ' + c.group + ' ' + c.algs.join(' ')).toLowerCase().includes(q)
+  const list = DATA[O.set].filter(c => !q || (c.name + ' ' + c.group + ' ' + T(c.group) + ' ' + c.algs.join(' ')).toLowerCase().includes(q)
     || c.name.toLowerCase().replace(/[^a-z0-9]/g,'') === q.replace(/[^a-z0-9]/g,'') || c.name.toLowerCase().startsWith(q));
   const groups = [];
   list.forEach(c => { let g = groups.find(x => x.name === c.group); if(!g) groups.push(g = {name:c.group, items:[]}); g.items.push(c); });
-  $('algList').innerHTML = groups.map(g => `<div class="alg-group"><h2>${g.name} <span class="small">(${g.items.length})</span></h2><div class="alg-grid">` +
+  $('algList').innerHTML = groups.map(g => `<div class="alg-group"><h2>${T(g.name)} <span class="small">(${g.items.length})</span></h2><div class="alg-grid">` +
     g.items.map(c => `<button type="button" class="alg-card" data-id="${c.id}">${svgOf(O.set, c)}<span class="nm">${c.name}</span><span class="al">${c.algs[0]}</span></button>`).join('') +
-    '</div></div>').join('') || '<p class="small">Nichts gefunden.</p>';
+    '</div></div>').join('') || '<p class="small">' + T('Nichts gefunden.') + '</p>';
 }
 $('algSet').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; O.set = b.dataset.v; save(); $('algSearch').value = ''; render(); });
 $('algSearch').addEventListener('input', render);
@@ -51,7 +51,7 @@ $('algList').addEventListener('click', e => { const b = e.target.closest('.alg-c
 const dlg = $('algDlg');
 const P = CubePlayer.create($('algPlayer'), {
   isVisible: () => dlg.open,
-  doneText: 'Fertig – der Fall ist gelöst.',
+  doneText: T('Fertig – der Fall ist gelöst.'),
   speed: 2,
 });
 let curCase = null;
@@ -64,9 +64,9 @@ function open(c){
   if(!c) return;
   curCase = c;
   $('algDlgTitle').textContent = c.name;
-  $('algDlgGroup').textContent = c.group;
+  $('algDlgGroup').textContent = T(c.group);
   $('algDlgCase').innerHTML = svgOf(O.set, c);
-  $('algDlgList').innerHTML = c.algs.map((a,i) => `<li><button type="button" data-k="${i}"><span class="k">${i+1}</span><span>${a}</span><span class="c">${Cube.parse(a).out.length} Züge</span></button></li>`).join('');
+  $('algDlgList').innerHTML = c.algs.map((a,i) => `<li><button type="button" data-k="${i}"><span class="k">${i+1}</span><span>${a}</span><span class="c">${T('{0} Züge', Cube.parse(a).out.length)}</span></button></li>`).join('');
   if(!dlg.open) dlg.showModal();
   App.setModal({down: e => P.key(e)});
   P.resize();

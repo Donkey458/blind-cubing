@@ -18,7 +18,7 @@ const NAME = {e:'T-Perm', c:'Y-Perm'};
 
 function table(t){
   const setups = t === 'e' ? OP.edges : OP.corners;
-  let html = `<table><thead><tr><th>Buchst.</th><th>Platz</th><th>Setup</th><th>zurück</th><th></th></tr></thead><tbody>`;
+  let html = `<table><thead><tr><th>${T('Buchst.')}</th><th>${T('Platz')}</th><th>Setup</th><th>${T('zurück')}</th><th></th></tr></thead><tbody>`;
   for(let i=0;i<24;i++){
     if(!(i in setups)) continue;
     const s = setups[i];
@@ -58,16 +58,16 @@ function example(){
     steps.push(`<li><span class="lt">${letter(t,i)}</span><span>${s ? `<code>${s}</code> · ` : ''}<b>${NAME[t]}</b>${s ? ` · <code>${undo(s)}</code>` : ''}</span></li>`);
     parts.push(stepSeq(t, i));
   };
-  steps.push('<li class="h">Kanten</li>');
+  steps.push('<li class="h">' + T('Kanten') + '</li>');
   m.edges.idx.forEach(i => add('e', i));
-  if(m.parity){ steps.push(`<li><span class="lt par">P</span><span>Parität: <code>${OP.parityAlg}</code></span></li>`); parts.push(OP.parityAlg); }
-  steps.push('<li class="h">Ecken</li>');
+  if(m.parity){ steps.push(`<li><span class="lt par">P</span><span>${T('Parität')}: <code>${OP.parityAlg}</code></span></li>`); parts.push(OP.parityAlg); }
+  steps.push('<li class="h">' + T('Ecken') + '</li>');
   m.corners.idx.forEach(i => add('c', i));
   $('gExSteps').innerHTML = steps.join('');
   exSeq = parts.join(' ');
   // Kontrolle am Modell: Der Solve muss den Würfel lösen
   const ok = Cube.isSolved(Cube.apply(Cube.apply(Cube.solved(), exScr), exSeq));
-  $('gExPlay').textContent = `Ganzen Solve in 3D abspielen (${Cube.parse(exSeq).out.length} Züge)` + (ok ? '' : ' – Fehler!');
+  $('gExPlay').textContent = T('Ganzen Solve in 3D abspielen ({0} Züge)', Cube.parse(exSeq).out.length) + (ok ? '' : T(' – Fehler!'));
 }
 
 /* ---------- Ereignisse ---------- */
@@ -97,7 +97,7 @@ if('IntersectionObserver' in window){
 }
 $('gExNew').addEventListener('click', example);
 $('gExPlay').addEventListener('click', () => App.openSequence(exSeq, exScr));
-$('gExScrAnim').addEventListener('click', () => App.showScramble(exScr, {title:'Beispiel-Scramble'}));
+$('gExScrAnim').addEventListener('click', () => App.showScramble(exScr, {title:T('Beispiel-Scramble')}));
 document.addEventListener('schemechange', () => { renderStatic(); example(); });
 
 renderStatic();

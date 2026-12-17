@@ -1,7 +1,8 @@
 # Blind-Cubing Tools
 
 Web-App zum Trainieren beim 3x3-Zauberwürfel: Timer, Blind-Lösen (3BLD) und CFOP-Algorithmen.
-Die Oberfläche ist auf Deutsch, Code und Kommentare dürfen Englisch oder Deutsch sein.
+Die Oberfläche ist zweisprachig: Deutsch ist der Quelltext, Englisch kommt aus `js/lang-en.js` (siehe „Sprache“ unten).
+Code und Kommentare dürfen Englisch oder Deutsch sein.
 
 ## Aufbau
 
@@ -14,7 +15,7 @@ nur Entwicklung und Doku: `tools/` (Node-Skripte), `app-icon.ico` (Desktop-Verkn
 Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` anlegen; `node tools/check-site.js` prüft das.
 
 - `index.html`: Markup aller Tabs. Navigation unten (Handy) bzw. oben (ab 760 px).
-  Tabs/Sections: `#timer`→`#pTi`, `#cycle`→`#pC`, `#trainer`→`#pT`, `#algs`→`#pA`,
+  Tabs/Sections: `#timer`→`#pTi`, `#cycle`→`#pC`, `#trainer`→`#pT`, `#setups`→`#pSu`, `#algs`→`#pA`,
   `#saved`→`#pSv`, `#guide`→`#pG`, `#scramble`→`#pS`, `#profile`→`#pP`. Auf dem Handy ist die untere Leiste waagerecht scrollbar.
 - `js/quiz.js`: **Tracing-Training** (Tab „Tracing“, hieß früher „Zyklus-Quiz“; Tab-ID `cycle` und Key bleiben). Eigener CSS-3D-Würfel (nutzt die globalen Klassen `.cube/.face/.st`), Schritt-für-Schritt-
   Verfolgung wie `Cube.trace`, aber mit freier Wahl beim Zyklus-Bruch. Zustände: `trace` → `bufclosed` (Buffer erreicht,
@@ -40,8 +41,16 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   offen = kein Attribut) und füllt die Legende `#cqEasyLeg` mit Zählern. Erledigte Steine werden abgedunkelt,
   nicht in einer Würfelfarbe getönt (Verwechslungsgefahr). Der Stein am aktuellen Platz (`Q.pos`, außer in `choose`)
   bleibt unmarkiert, damit seine Farben lesbar sind; markiert wird er erst beim nächsten Schritt.
-  Test-Zugang `window.__quiz` (`setup`, `onLetter`, `onBuffer`, `onDone`, `state`). Gespeicherte Scrambles kommen über
+  „Spicken“ zeigt einen Spickzettel (`#cqSheet`: Schema am gelösten Würfel), keine Buchstaben auf dem gemischten Würfel.
+  Lösungs-Assistent (`#solDlg`, Knopf `[data-solve]` nach einer Runde): `solvePlan()` baut aus dem eigenen Memo die Schritte
+  (Haltung zurückdrehen, je Kante Setup + T-Perm + zurück, Parität, je Ecke Setup + Y-Perm + zurück; nicht verfolgte Steinart
+  aus `Cube.memo`) und prüft am Modell, dass der Würfel gelöst ist. Nur mit Buffer `op`. Eigener CubePlayer, `setup` = Scramble + vorige Schritte.
+  Test-Zugang `window.__quiz` (`setup`, `onLetter`, `onBuffer`, `onDone`, `state`, `openSolver`, `solve`, `solGo`). Gespeicherte Scrambles kommen über
   `App.savedScrambles()`; `saved.js` feuert `savedchange` bei jeder Änderung.
+- `js/setups.js`: **Setup-Training** (Tab „Setups“): Start/Leertaste zeigt einen Buchstaben (Kante oder Ecke, Sticker im Netz
+  hervorgehoben), am echten Würfel auf den Tauschplatz (Kanten UL, Ecken RDF, Setups aus `OP_DATA`) und zurück, Leertaste = Zeit
+  speichern und nächster. Langsame Buchstaben kommen öfter. Esc = Stopp, Rücktaste = letzte Zeit verwerfen. Diagramme: Ø je Buchstabe
+  (je Steinart) und Verlauf mit Ø 12. Speicher `bld-setup-v1`, Aktivität `App.track('setups')`. Test-Zugang `window.__setups`.
 - `js/saved.js`: Gespeicherte Scrambles (Beispiele in `DEFAULTS`, eigene per Formular). Bietet `App.saveScramble(scr)`;
   „Im Tracing“ ruft `App.openTracing(scr, type)` aus `quiz.js` auf.
 - `js/memo.js`: nur noch `App.memoHTML` (Memo-Lösung als HTML für Timer 3BLD und Anleitung). Den Memo-Tab gibt es nicht
@@ -60,8 +69,11 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   Verlauf (Zeiten als Punkte, ao5/ao12 bzw. mo3, Ø-Linie; Ausreißer über `cap` als ▲ am Rand, DNF als ×), Verteilung
   (Klassenbreite automatisch), Pro Tag (Mittel und Beste). Zeiten-Liste: × löscht direkt, „Rückgängig“ 8 s lang (`#tiUndo`).
 - `js/widgets.js` → `Widgets.init(box, key, defaults, controls, names)`: persönliches Layout. Kinder von `box` mit `data-w`
-  sind Widgets; Knopf „Anpassen“ zeigt je Widget eine Leiste (ziehen ⠿, ← →, Größe S/M/L/Voll = 4/6/8/12 von 12 Spalten
-  ab 1000 px, aus-/einblenden), „Zurücksetzen“ löscht das eigene Layout. Gespeichert in `bld-layout-v1` (wird synchronisiert).
+  sind Widgets; Knopf „Anpassen“ zeigt je Widget eine Leiste (ziehen ⠿, ← →, Größe S/M/L/Voll = 4/6/8/12 von 12 Spalten,
+  Höhe auto, aus-/einblenden) und Griffe rechts, unten und in der Ecke: Breite frei 2–12 Spalten (ab 1000 px), Höhe frei in px
+  (ab 760 px, Doppelklick = auto). widgets.js setzt `grid-column` und `height` direkt; feste Höhe = Klasse `.w-fixh`.
+  Diagramm-Hosts mit `data-fill` füllen dann die Höhe (`fillH` in charts.js, Neuzeichnen über `host._chDraw`).
+  „Zurücksetzen“ löscht das eigene Layout. Gespeichert in `bld-layout-v1` (wird synchronisiert).
   Nach jedem Neuaufbau der Widgets `apply()` aufrufen. Benutzt in Profil (`#pfGrid`, alle Karten inkl. Konto) und Timer
   (`#tiCharts`: Kennzahlen, Verlauf, Verteilung, Pro Tag). Neue Karte = neues Element mit `data-w` + Eintrag in `defaults`.
 - Profil (`profile.js`): baut bei jedem Öffnen alle Widgets neu (`#pfAccount` bleibt, `sync.js` füllt es), dann Diagramme:
@@ -87,6 +99,12 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
 - `js/profile.js`: Profil-Dashboard (`#pP`). Liest beim Öffnen des Tabs alle Keys (nur lesen) und rechnet Kacheln,
   Aktivitäts-Kalender (18 Wochen) und Karten je Bereich aus. Timer-Werte über `window.__timer` (`rolling`, `avgOf`, `fmt`).
   Aktivität: `App.track(kind)` zählt je Tag (`tracing`, `letters`, `memo`); Timer-Solves kommen aus ihrem Datum `d`.
+- **Sprache** (`js/lang-en.js` + `js/i18n.js`, beide vor allen anderen Skripten): Sprache aus `bld-lang-v1`, sonst erste
+  Browser-Sprache (de* = Deutsch, sonst Englisch). Knopf DE/EN oben (`#langBtn`) speichert und lädt neu. `index.html` wird beim
+  Laden übersetzt: Blöcke über ihr innerHTML (Leerraum zusammengefasst) als Schlüssel, sonst Textknoten und `title`/`placeholder`/
+  `aria-label`. In JS: `T('Text {0}', x)`, Zahlen über `I18N.dec`, Datum über `I18N.loc`. `cube.js` fragt `G.I18N.en` (Node = Deutsch).
+  **Neue Texte immer in `lang-en.js` eintragen**; ändert sich ein deutscher Block in `index.html`, auch seinen Schlüssel dort.
+  Prüfen: Englisch einstellen, alle Tabs öffnen, `I18N.missing` ansehen und nach deutschen Wörtern im DOM suchen.
 - `js/sync.js`: Konto und Abgleich (Bereich `#pfAccount` im Profil). Direkt nach `app.js` laden: umhüllt
   `localStorage.setItem` und merkt Änderungen an `KEYS` als dirty (Zeitpunkt). Abgleich 3 s nach einer Änderung (nur senden),
   beim Start, beim Zurückkehren zur Seite und per Knopf; kommen dabei fremde Daten, werden sie gespeichert und die Seite lädt neu
@@ -136,7 +154,7 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   links Würfel/Netz (bleibt ab 760 px Höhe beim Scrollen stehen), rechts Bedienung. Unter 1000 px sind die Wrapper
   normale Blöcke, auf dem Handy ändert sich nichts. Gespeichert: Karten zweispaltig. Anleitung: Inhaltsverzeichnis als
   Seitenleiste (aktiver Abschnitt per IntersectionObserver in `guide.js`). Animation: Player per Grid (Canvas links).
-  Zwischen 760 und 1179 px zeigt die obere Leiste die Tabs ohne Symbole (sonst passen 8 Tabs nicht).
+  Zwischen 760 und 1299 px zeigt die obere Leiste die Tabs ohne Symbole (sonst passen 9 Tabs und der Sprach-Knopf nicht).
   Neue Inhalte in diesen Tabs in die passende Spalte setzen; nach Änderungen bei 390, 1024, 1440 und 1920 px prüfen.
   Light- und Dark-Mode über CSS-Variablen (`--bg`, `--card`, `--ink`, …).
 - Gespeichert wird nur in `localStorage`, immer in `try/catch`.
@@ -149,7 +167,9 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   - `bld-algs-v1`: zuletzt gewähltes Set
   - `bld-cycquiz-v1`: Tracing (Steinart, Buffer, Hilfe, Quelle, Spicken, Easy, Serie, `st` = Statistik je Steinart;
     alte Gesamtzähler `rounds`/`perfect` werden beim ersten Laden als Kanten übernommen)
-  - `bld-layout-v1`: eigenes Layout je Seite `{profile|timer: {order, size, hidden}}` (widgets.js)
+  - `bld-layout-v1`: eigenes Layout je Seite `{profile|timer: {order, size:{id:Spalten oder s/m/l/xl}, h:{id:px}, hidden}}` (widgets.js)
+  - `bld-setup-v1`: Setup-Training `{type, showSetup, times:{e:{idx:[ms]}, c:{…}}, hist:[{t, i, ms, d}]}`
+  - `bld-lang-v1`: Sprache `de` | `en` (nur dieses Gerät, wird nicht synchronisiert)
   - `bld-sync-v1`: Konto-Zustand dieses Geräts `{user, rev, dirty:{key:mtime}, last}` (wird nicht synchronisiert)
   - `bld-activity-v1`: Aktivität je Tag `{days:{'JJJJ-MM-TT':{tracing, letters, memo}}}` (über `App.track`)
   - `bld-saved-v1`: gespeicherte Scrambles `{items:[{id,name,type:'e'|'c'|'both',scr,solE,solC}], removed, filter}`;
