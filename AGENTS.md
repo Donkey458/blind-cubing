@@ -54,6 +54,8 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   `App.setModal` für Dialoge), Service-Worker-Registrierung. Beim Tab-Wechsel feuert ein `tabchange`-Event.
 - `js/player3d.js` → `CubePlayer.create(host, opts)`: three.js-Player mit Steuerung und Zugliste.
   Wird im Animations-Tab und im Algorithmen-Dialog benutzt. `load(zuege, {pre, setup})`.
+- Buchstaben-Tab: Alle `.seg[data-k]` in `#pT` sind automatisch an `S[k]` gebunden; der Steine-Schalter steht darum doppelt
+  (oben über dem Würfel und in den Einstellungen) und bleibt synchron.
 - `js/trainer.js`, `js/timer.js`, `js/algs.js`, `js/scramble.js`: je ein Tab, jeweils als IIFE.
   Der Trainer setzt `App.scheme()` (Buchstabenschema für Memo und Timer) und feuert `schemechange`.
 - `js/alg-data.js`: **erzeugt** von `tools/gen-algs.js`, nicht von Hand bearbeiten.

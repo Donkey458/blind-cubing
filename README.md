@@ -20,7 +20,7 @@ daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
   Zyklus-Bruch) oder deine gespeicherten Übungen. Mit **Beide** machst du Kanten und danach Ecken am selben Würfel in einem Durchgang,
   wie beim echten Blind-Memo. Pro Kanten/Ecken/Beide zählt die App Runden, perfekte Runden (ohne Fehler,
   Tipp und Easy), deine **Bestzeit** und den Schnitt der letzten 5.
-- **Buchstaben**: Eine Stelle wird markiert und du nennst den Buchstaben, oder umgekehrt.
+- **Buchstaben**: Eine Stelle wird markiert und du nennst den Buchstaben, oder umgekehrt. Oben wählst du **Kanten, Ecken oder Beide**.
   Hier legst du auch dein Schema fest (Standard: Speffz). Es gilt für die ganze App.
   Mit **Würfel: Gemischt** wird der Würfel vor jeder Frage verdreht. Dann nennst du den Buchstaben
   des markierten Stickers (wohin er gehört), oder du tippst an, wo ein Sticker gerade liegt.
