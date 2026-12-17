@@ -43,7 +43,7 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   bleibt unmarkiert, damit seine Farben lesbar sind; markiert wird er erst beim nächsten Schritt.
   „Spicken“ zeigt einen Spickzettel (`#cqSheet`: Schema am gelösten Würfel), keine Buchstaben auf dem gemischten Würfel.
   Lösungs-Assistent (`#solDlg`, Knopf `[data-solve]` nach einer Runde): `solvePlan()` baut aus dem eigenen Memo die Schritte
-  (Haltung zurückdrehen, je Kante Setup + T-Perm + zurück, Parität, je Ecke Setup + Y-Perm + zurück; nicht verfolgte Steinart
+  (Haltung wird still mit ins Scramble genommen, je Kante Setup + T-Perm + zurück, Parität, je Ecke Setup + Y-Perm + zurück; nicht verfolgte Steinart
   aus `Cube.memo`) und prüft am Modell, dass der Würfel gelöst ist. Nur mit Buffer `op`. Eigener CubePlayer, `setup` = Scramble + vorige Schritte.
   Test-Zugang `window.__quiz` (`setup`, `onLetter`, `onBuffer`, `onDone`, `state`, `openSolver`, `solve`, `solGo`). Gespeicherte Scrambles kommen über
   `App.savedScrambles()`; `saved.js` feuert `savedchange` bei jeder Änderung.
@@ -92,7 +92,8 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   Der Trainer setzt `App.scheme()` (Buchstabenschema für Memo und Timer) und feuert `schemechange`.
 - `js/alg-data.js`: **erzeugt** von `tools/gen-algs.js`, nicht von Hand bearbeiten.
 - `js/guide.js` + `js/op-data.js`: Anleitung Old Pochmann. `op-data.js` wird **erzeugt** von `tools/gen-op.js`
-  (Setup-Züge per Suche, Paritäts-Algorithmus und Position werden an 500 ganzen Solves geprüft).
+  (Setup-Züge per Suche nur aus Zügen, bei denen Weiß oben bleibt – Kanten L, D, d, F, B, Ecken R, D, F –,
+  Paritäts-Algorithmus und Position werden an 500 ganzen Solves geprüft).
   Die Animation wird über `App.openSequence(zuege, setup)` im Animations-Tab gezeigt.
 - `manifest.webmanifest`, `sw.js`, `icons/`: PWA für die gehostete Version. Der Service Worker wird nur
   über http(s) registriert. Bei Änderungen an Dateien `VERSION` in `sw.js` hochzählen und neue Dateien in `FILES` eintragen.

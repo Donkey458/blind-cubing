@@ -352,7 +352,7 @@ function solvePlan(){
   // Haltung: nach Wide-Zügen/Rotationen im Scramble zurück auf Weiß oben, Grün vorne
   const raw = Cube.apply(Cube.solved(), Q.scr);
   const rot = Cube.ROTS.find(r => { const t = Cube.apply(raw, r); return t[4] === 4 && t[22] === 22; }) || [];
-  if(rot.length) steps.push({kind:'rot', moves:Cube.join(rot)});
+  // die Haltung wird ohne eigenen Schritt hergestellt: Der Assistent zeigt den Würfel immer mit Weiß oben, Grün vorne
   const add = t => idx[t].forEach(i => {
     const s = (t === 'e' ? OP.edges : OP.corners)[i] || '';
     steps.push({kind:'pc', t, i, setup:s, alg:t === 'e' ? OP.edgeAlg : OP.cornerAlg, moves:[s, t === 'e' ? OP.edgeAlg : OP.cornerAlg, undoSeq(s)].filter(Boolean).join(' ')});
@@ -361,8 +361,8 @@ function solvePlan(){
   if(idx.e.length % 2) steps.push({kind:'par', moves:OP.parityAlg});
   add('c');
   const all = steps.map(s => s.moves).join(' ');
-  const ok = Cube.isSolved(Cube.apply(Cube.apply(Cube.solved(), Q.scr), all));
-  return {scr:Q.scr, steps, cur:0, ok, own};
+  const ok = Cube.isSolved(Cube.apply(Cube.apply(Cube.solved(), Q.scr), Cube.join(rot) + ' ' + all));
+  return {scr:Q.scr + (rot.length ? ' ' + Cube.join(rot) : ''), steps, cur:0, ok, own};
 }
 function openSolver(){
   if(!Q || !Q.done) return;

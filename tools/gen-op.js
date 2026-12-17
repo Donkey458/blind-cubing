@@ -45,7 +45,7 @@ function searchSetups(t, alg, gens){
     const want = expected(t, target, base);
     let found = null;
     if(same(effect(alg), want)) found = '';
-    for(let d=1; d<=4 && found===null; d++){
+    for(let d=1; d<=5 && found===null; d++){
       const rec = (seq) => {
         if(found !== null) return;
         if(seq.length === d){
@@ -68,7 +68,8 @@ function searchSetups(t, alg, gens){
   return res;
 }
 // Reihenfolge = Vorliebe bei gleicher Länge
-const edgeSetups = searchSetups('e', EDGE_ALG, ['L','D','Lw','Dw','M','F','B']);
+// Nur Züge, bei denen Weiß oben bleibt (kein l, M, x …): Dw dreht nur die Seiten, die obere Mitte bleibt
+const edgeSetups = searchSetups('e', EDGE_ALG, ['L','D','Dw','F','B']);
 const cornerSetups = searchSetups('c', CORNER_ALG, ['R','D','F']);
 
 /* Ganzer Solve: Memo, Kanten, ggf. Parität, Ecken */
