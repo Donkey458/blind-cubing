@@ -1,6 +1,8 @@
 # Blind-Cubing
 
-Eine Web-App zum Zauberwürfel-Training. Sie hat diese Bereiche:
+Eine Web-App zum Zauberwürfel-Training: **https://donkey458.github.io/blind-cubing/**
+
+Sie hat diese Bereiche:
 
 - **Timer**: Leertaste halten und loslassen (oder antippen). Dazu gibt es eine optionale 15-s-Inspection
   nach WCA, Strafen mit +2 und DNF sowie die Werte Single, ao5, ao12, ao50, ao100 und das Mittel.

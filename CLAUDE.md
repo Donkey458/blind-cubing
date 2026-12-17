@@ -69,6 +69,7 @@ Starten: Desktop-Verknüpfung „Blind-Cubing“ (Edge mit `--app=file:///…/bl
 `public/index.html` direkt im Browser öffnen oder `npx serve public` ausführen (Vorschau-Konfiguration „blind-cubing“).
 Wird `public/` verschoben oder umbenannt, die Desktop-Verknüpfung anpassen.
 
+Live: https://donkey458.github.io/blind-cubing/ (Repo `Donkey458/blind-cubing`, jeder Push auf `main` veröffentlicht).
 Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, GitHub Pages nutzt den Workflow
 (Settings → Pages → Source „GitHub Actions“). Beide prüfen vorher mit `tools/check-site.js`.
 
