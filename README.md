@@ -51,6 +51,7 @@ public/            die Website – genau dieser Ordner wird gehostet
   css/ js/ icons/ vendor/
 tools/             Prüf- und Erzeugungs-Skripte (Node), werden nicht hochgeladen
 netlify.toml       Einstellungen für Netlify
+vercel.json        Einstellungen für Vercel
 .github/workflows/ automatisches Veröffentlichen auf GitHub Pages
 app-icon.ico       Icon der Desktop-Verknüpfung
 ```
@@ -63,8 +64,10 @@ Hochgeladen wird nur der Ordner **`public/`**. Es gibt keinen Build-Schritt. Vor
 node tools/check-site.js
 ```
 
-Drei einfache Wege:
+Einfache Wege:
 
+0. **Vercel**: auf vercel.com mit GitHub anmelden, „Add New → Project“, das Repo `blind-cubing` importieren, „Deploy“.
+   `vercel.json` stellt alles ein (nur `public/` wird veröffentlicht, vorher Prüfung). Jeder Push aktualisiert die Seite.
 1. **Netlify Drop** (ohne Konto-Einrichtung, am schnellsten): auf app.netlify.com/drop den Ordner `public`
    ins Browserfenster ziehen.
 2. **Netlify mit Git**: Projekt in ein Git-Repository legen und bei Netlify verbinden. `netlify.toml` sagt
