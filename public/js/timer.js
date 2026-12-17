@@ -233,7 +233,7 @@ $('tiList').addEventListener('click', e => {
   const b = e.target.closest('.ti-det button'); if(!b || openIdx < 0) return;
   const s = sess().solves[openIdx];
   if(b.dataset.del){ if(confirm('Diese Zeit löschen?')){ sess().solves.splice(openIdx, 1); openIdx = -1; save(); renderAll(); } return; }
-  if(b.dataset.anim){ App.openScramble(s.s); return; }
+  if(b.dataset.anim){ App.showScramble(s.s); return; }
   if(b.dataset.memo){ b.closest('.ti-det').querySelector('.memo-in').innerHTML = App.memoHTML(Cube.memo(s.s, App.scheme(), 'op'), {legend:false}); return; }
   s.p = +b.dataset.p; save(); renderAll();
 });
@@ -282,7 +282,7 @@ $('sessExport').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
 $('tiNewScr').addEventListener('click', () => { if(state === 'idle'){ lastBld = null; newScr(); } });
-$('tiAnimScr').addEventListener('click', () => App.openScramble(scr));
+$('tiAnimScr').addEventListener('click', () => App.showScramble(scr));
 $('tiSaveScr').addEventListener('click', () => App.saveScramble(scr));
 document.addEventListener('schemechange', renderBld);
 

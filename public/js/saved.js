@@ -127,7 +127,7 @@ $('svList').addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if(!b) return;
   const card = b.closest('.sv-item'), it = D.items.find(x => x.id === card.dataset.id); if(!it) return;
   const a = b.dataset.a;
-  if(a === 'anim') App.openScramble(it.scr);
+  if(a === 'anim') App.showScramble(it.scr, {title:it.name});
   else if(a === 'memo') App.openTracing(it.scr, it.type);
   else if(a === 'del'){
     if(confirm(`„${it.name}“ löschen?`)){

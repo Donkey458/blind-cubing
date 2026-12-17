@@ -54,7 +54,7 @@
           <div class="scr-text" id="tiScr"></div>
           <div class="scr-btns">
             <button type="button" class="icon-btn" id="tiNewScr" aria-label="Neues Scramble" title="Neues Scramble"><svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg></button>
-            <button type="button" class="icon-btn" id="tiAnimScr" aria-label="Scramble animieren" title="In der Animation zeigen"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8z"/></svg></button>
+            <button type="button" class="icon-btn" id="tiAnimScr" aria-label="Scramble animiert ansehen" title="Scramble ansehen: wie der Würfel verdreht wird"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8z"/></svg></button>
             <button type="button" class="icon-btn" id="tiSaveScr" aria-label="Scramble speichern" title="Scramble speichern"><svg viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1zm1 2v14.3l5-3.2 5 3.2V4z"/></svg></button>
           </div>
         </div>
@@ -88,7 +88,7 @@
     </div>
     <div class="scr-box">
       <div class="scr-text" id="cqScr"></div>
-      <div class="scr-btns"><button type="button" class="icon-btn" id="cqNew" aria-label="Neues Scramble" title="Neues Scramble"><svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg></button></div>
+      <div class="scr-btns"><button type="button" class="icon-btn" id="cqNew" aria-label="Neues Scramble" title="Neues Scramble"><svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg></button><button type="button" class="icon-btn" id="cqAnim" aria-label="Scramble animiert ansehen" title="Scramble ansehen: wie der Würfel verdreht wird"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8z"/></svg></button></div>
     </div>
     <div class="stage" id="cqStage">
       <div class="hint" id="cqHint">Weiß oben · Grün vorne · ziehen zum Drehen</div>
@@ -153,6 +153,7 @@
     <div class="stage" id="stage">
       <div class="hint" id="hint">Weiß oben · Grün vorne</div>
       <button class="pill" id="peek" type="button">Spicken</button>
+      <button class="pill p2" id="mixAnim" type="button" title="So wurde der Würfel für diese Frage gemischt" hidden>Scramble</button>
       <div class="scene" id="scene"><div class="cube" id="cube"></div></div>
       <div class="net" id="net"></div>
       <div class="views" id="views"></div>
@@ -400,6 +401,14 @@
 
 </main>
 
+<dialog id="scrDlg" aria-labelledby="scrDlgTitle">
+  <div class="dlg-head">
+    <div class="dlg-title"><h2 id="scrDlgTitle">Scramble ansehen</h2><span>Weiß oben, Grün vorne halten und jeden Zug mitmachen</span></div>
+    <button type="button" class="pill-btn" id="scrDlgTab" title="Im Animations-Tab öffnen (mit Eingabefeld)">Im Tab öffnen</button>
+    <button type="button" class="icon-btn" id="scrDlgClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+  </div>
+  <div class="scr-dlg-body"><div class="scr-text" id="scrDlgText"></div><div id="scrPlayer"></div></div>
+</dialog>
 <dialog id="algDlg" aria-labelledby="algDlgTitle">
   <div class="dlg-head">
     <div class="dlg-case" id="algDlgCase"></div>
@@ -424,6 +433,7 @@
 <script src="js/alg-data.js"></script>
 <script src="js/algs.js"></script>
 <script src="js/scramble.js"></script>
+<script src="js/scrdlg.js"></script>
 <script src="js/op-data.js"></script>
 <script src="js/guide.js"></script>
 <script src="js/saved.js"></script>

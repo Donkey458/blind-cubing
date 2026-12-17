@@ -37,7 +37,8 @@ daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
 - **Anleitung**: Blindlösen mit Old Pochmann, Schritt für Schritt: Halten, Memo, Kanten mit T-Perm,
   Parität, Ecken mit Y-Perm. Dazu Setup-Tabellen in deinem Schema (jede Zeile in 3D ansehbar) und ein
   Beispiel-Solve, den du komplett in 3D abspielen kannst.
-- **Animation**: Ein Scramble wird Zug für Zug in 3D vorgeführt, mit Erklärung auf Deutsch.
+- **Animation**: Ein Scramble wird Zug für Zug in 3D vorgeführt, mit Erklärung auf Deutsch. Über den Würfel-Knopf neben
+  „Neues Scramble“ (Tracing, Timer) bzw. „Scramble“ (Buchstaben, gemischt) geht das auch als Fenster, ohne den Tab zu verlassen.
 - **Profil**: oben **Konto & Sync** (Benutzername und Passwort, keine E-Mail). Darunter dein Dashboard. Gestoppte Solves, aktive Tage, Tage in Folge, ein Aktivitäts-Kalender der letzten
   18 Wochen und je Bereich die wichtigsten Werte (Bestzeit, bester ao5/ao12, Blind-Quote, Tracing-Bestzeiten, Trefferquoten).
 

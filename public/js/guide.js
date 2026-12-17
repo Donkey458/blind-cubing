@@ -97,7 +97,7 @@ if('IntersectionObserver' in window){
 }
 $('gExNew').addEventListener('click', example);
 $('gExPlay').addEventListener('click', () => App.openSequence(exSeq, exScr));
-$('gExScrAnim').addEventListener('click', () => App.openScramble(exScr));
+$('gExScrAnim').addEventListener('click', () => App.showScramble(exScr, {title:'Beispiel-Scramble'}));
 document.addEventListener('schemechange', () => { renderStatic(); example(); });
 
 renderStatic();

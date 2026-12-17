@@ -52,6 +52,9 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   (`netSVG`, `llSVG`, `isoSVG`).
 - `js/app.js` → `window.App`: Tabs (`App.show`, `App.isTab`), Tastatur-Verteilung (`App.onKeys(tab, {down, up})`,
   `App.setModal` für Dialoge), Service-Worker-Registrierung. Beim Tab-Wechsel feuert ein `tabchange`-Event.
+- `js/scrdlg.js`: `App.showScramble(scr, {title})` zeigt ein Scramble als 3D-Animation im Fenster `#scrDlg` (eigener Player),
+  ohne den Tab zu wechseln. Benutzt von Tracing (Knopf neben „Neues Scramble“), Timer, Buchstaben (gemischt, `mixScr`),
+  Gespeichert und Anleitung. „Im Tab öffnen“ springt per `App.openScramble` in den Animations-Tab.
 - `js/player3d.js` → `CubePlayer.create(host, opts)`: three.js-Player mit Steuerung und Zugliste.
   Wird im Animations-Tab und im Algorithmen-Dialog benutzt. `load(zuege, {pre, setup})`.
 - Buchstaben-Tab: Alle `.seg[data-k]` in `#pT` sind automatisch an `S[k]` gebunden; der Steine-Schalter steht darum doppelt

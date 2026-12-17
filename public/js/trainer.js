@@ -46,7 +46,7 @@ const allSt = Array.from({length:54}, ()=>[]);   // Platz (faceIndex*9+row*3+col
 const COLCLS = {U:'W', L:'O', F:'G', R:'R', B:'B', D:'Y'};
 
 /* Gemischter Würfel: mix[platz] = Sticker-ID dort (Cube-Modell, Weiß oben/Grün vorne), null = gelöst */
-let mix = null;
+let mix = null, mixScr = '';   // mixScr: Scramble der aktuellen Frage (zum Ansehen)
 const content = (t,i) => mix ? Cube.L2S[mix[Cube.SPL[t][i]]].i : i;   // welcher Sticker liegt auf Platz i
 function paint(){
   for(let loc=0;loc<54;loc++){
@@ -180,7 +180,7 @@ function pick(){
 function next(){
   clearTimeout(timer);
   clearMarks(); busy = false;
-  if(S.cube === 'mixed'){ mix = Cube.normalize(Cube.apply(Cube.solved(), Cube.randomScramble())); paint(); renderLabels(); }
+  if(S.cube === 'mixed'){ mixScr = Cube.randomScramble(); mix = Cube.normalize(Cube.apply(Cube.solved(), mixScr)); paint(); renderLabels(); }
   else if(mix){ mix = null; paint(); renderLabels(); }
   const q = pick();
   cur = {t:q.t, loc:q.loc, tgt:q.tgt, start:performance.now()};
@@ -297,6 +297,7 @@ function applySettings(){
   stage.classList.toggle('sa-c', S.peek && types().includes('c'));
   stage.classList.toggle('sa-e', S.peek && types().includes('e'));
   $('peek').classList.toggle('on', S.peek);
+  $('mixAnim').hidden = S.cube !== 'mixed';
   $('hint').textContent = 'Weiß oben · Grün vorne' + (S.cube === 'mixed' ? ' · gemischt' : '') + (S.view === '3d' ? ' · ziehen zum Drehen' : '');
   page.querySelector('.mixnote').hidden = S.cube !== 'mixed';
   page.querySelector('.sub').textContent = S.cube === 'mixed'
@@ -307,6 +308,7 @@ function applySettings(){
   $('schC').value = S.corners; $('schE').value = S.edges;
   renderLabels(); renderKeys(); renderStats();
 }
+$('mixAnim').addEventListener('click', () => { if(mixScr) App.showScramble(mixScr, {title:'Scramble dieser Frage'}); });
 const schemeChanged = () => document.dispatchEvent(new CustomEvent('schemechange'));
 
 /* ---------- settings ---------- */

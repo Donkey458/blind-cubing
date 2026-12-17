@@ -465,6 +465,7 @@ $('cqTip').addEventListener('click', onTip);
 $('cqExplain').checked = O.explain;
 $('cqExplain').addEventListener('change', () => { O.explain = $('cqExplain').checked; save(); render(); });
 $('cqNew').addEventListener('click', newScramble);
+$('cqAnim').addEventListener('click', () => { if(Q) App.showScramble(Q.scr); });
 $('cqPeek').addEventListener('click', () => { O.peek = !O.peek; save(); render(); });
 $('cqEasy').addEventListener('click', () => { O.easy = !O.easy; if(O.easy && Q && !Q.done) Q.easyUsed = true; save(); render(); });
 $('cqType').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; O.type = b.dataset.v; save(); fillSrc(); newScramble(); });

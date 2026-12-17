@@ -362,8 +362,8 @@ body.focus .top{visibility:hidden}
 .alg-card .nm{font-weight:750;font-size:14px}
 .alg-card .al{font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);word-spacing:.08em}
 @media (max-width:420px){ .alg-grid{grid-template-columns:repeat(2,1fr)} }
-dialog#algDlg{border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:0;width:min(980px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
-dialog#algDlg::backdrop{background:rgba(0,0,0,.45)}
+dialog#algDlg,dialog#scrDlg{border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:0;width:min(980px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+dialog#algDlg::backdrop,dialog#scrDlg::backdrop{background:rgba(0,0,0,.45)}
 .dlg-head{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
 .dlg-case .casesvg{width:58px;height:58px;display:block}
 .dlg-title{flex:1}
@@ -465,3 +465,10 @@ dialog#algDlg::backdrop{background:rgba(0,0,0,.45)}
 .cq-prev{margin-bottom:4px;opacity:.85}
 .cq-prev .lt.brk,.cq-prev .lt.end{box-shadow:inset 0 0 0 2px var(--warn)}
 .cq-easy .cq-easy-prev{flex-basis:100%;text-align:center;font-weight:600;color:var(--ok)}
+/* Scramble-Fenster (überall: App.showScramble) */
+dialog#scrDlg{width:min(760px,calc(100vw - 16px))}
+.scr-dlg-body{padding:10px 14px 16px}
+.scr-dlg-body .scr-text{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+#scrPlayer .stage canvas{height:min(70vw,52vh,420px)}
+.pill-btn{font:600 13px system-ui;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+#pT .pill.p2{top:38px}
