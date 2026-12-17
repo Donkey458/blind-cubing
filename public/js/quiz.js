@@ -86,7 +86,7 @@ function setup(scr, partT, carry){
   Cube.PIECES[t].forEach((st, p) => { if(p !== bp && st.every(i => content(i) === i)){ visited.add(p); solved.add(p); } });
   Q = {scr, s, t, buf, bp, content, pid, visited, solved, easyUsed:!!O.easy || !!(carry && carry.easyUsed), pos:buf, mode:'trace', breakPid:null,
        written:[], errors:carry ? carry.errors : 0, t0:carry ? carry.t0 : performance.now(), done:false,
-       tip:0, hints:carry ? carry.hints : 0, marks:[], tipHtml:'', why:'', both, prev:carry ? carry.prev : []};
+       tip:0, hints:carry ? carry.hints : 0, marks:[], tipHtml:'', why:'', both, prev:carry ? carry.prev : [], prevEz:carry ? carry.prevEz : null};
   Q.mode = pid(content(buf)) === bp ? 'bufclosed' : 'trace';
   $('cqScr').textContent = scr;
   paint(); render(); if(!carry) feedback('');
@@ -285,8 +285,9 @@ function onDone(){
   if(!Q || Q.done) return;
   if((Q.mode === 'choose' || Q.mode === 'bufclosed') && !remaining().length){
     if(Q.both && Q.t === 'e'){
-      const n = Q.written.length;
-      setup(Q.scr, 'c', {prev:[{t:'e', written:Q.written}], t0:Q.t0, errors:Q.errors, hints:Q.hints, easyUsed:Q.easyUsed});
+      const n = Q.written.length, prevEz = {};
+      Cube.PIECES.e.forEach((st, p) => { const z = pieceState(p); st.forEach(i => { prevEz[Cube.SPL.e[i]] = z === 'open' ? 'done' : z; }); });
+      setup(Q.scr, 'c', {prev:[{t:'e', written:Q.written}], t0:Q.t0, errors:Q.errors, hints:Q.hints, easyUsed:Q.easyUsed, prevEz});
       feedback(`✓ Kanten fertig: ${n} Buchstaben, Parität ${n % 2 ? '<b>ja</b>' : 'nein'}. Jetzt die <b>Ecken</b> am selben Würfel – Buffer ${stoneName(Q.buf)}.`, 'ok');
       return;
     }
@@ -378,6 +379,9 @@ function render(){
     keys.dataset.set = letters.join('');
   }
   $('cqBuf').disabled = $('cqDone').disabled = Q.done;
+  const doneLbl = Q.both && Q.t === 'e' ? 'Kanten fertig → Ecken<small>weiter am selben Würfel · Umschalt+Enter</small>'
+    : 'Fertig<small>' + (Q.both ? 'Ecken erledigt, Runde beenden' : 'alle Steine erledigt') + ' · Umschalt+Enter</small>';
+  if($('cqDone').innerHTML !== doneLbl) $('cqDone').innerHTML = doneLbl;
   const st = O.st[Q.both ? 'b' : Q.t], last5 = st.times.slice(-5);
   $('cqStType').textContent = 'Runden ' + (Q.both ? 'Kanten + Ecken' : Q.t === 'e' ? 'Kanten' : 'Ecken');
   $('cqStN').textContent = st.n;
@@ -430,7 +434,11 @@ function renderEasy(){
   $('cqEasy').classList.toggle('on', on);
   for(let loc=0;loc<54;loc++) delete allSt[loc].dataset.ez;
   const leg = $('cqEasyLeg');
-  if(!on){ leg.hidden = true; return; }
+  // „Beide“, Teil 2: Die Kanten sind erledigt und bleiben markiert, bis die ganze Runde fertig ist
+  const prev = Q.prevEz ? Object.entries(Q.prevEz) : [];
+  prev.forEach(([loc, z]) => { allSt[loc].dataset.ez = z; });
+  const prevLeg = prev.length ? `<span class="cq-easy-prev">Kanten erledigt ✓ (bleiben markiert, bis die Ecken fertig sind)</span>` : '';
+  if(!on){ leg.innerHTML = prevLeg; leg.hidden = !prev.length; return; }
   const n = {buf:0, ok:0, brk:0, done:0, open:0};
   // Der Stein, auf den du gerade schaust, bleibt unmarkiert, damit seine Farben lesbar sind –
   // er wird erst markiert, wenn du beim nächsten bist (gezählt wird er schon).
@@ -444,7 +452,7 @@ function renderEasy(){
     `<span>${k('background:#333;box-shadow:inset 0 0 0 2px #22c55e')}schon gelöst <b>${n.ok}</b></span>` +
     (n.brk ? `<span>${k('box-shadow:inset 0 0 0 3px var(--warn)')}Bruch-Stein: dort endet der Zyklus</span>` : '') +
     `<span>${k('background:#333')}Buffer</span>` +
-    `<span>hell = noch offen <b>${n.open}</b></span>`;
+    `<span>hell = noch offen <b>${n.open}</b></span>` + prevLeg;
   leg.hidden = false;
 }
 
