@@ -278,7 +278,13 @@ body.focus .top{visibility:hidden}
 .cq-feedback.bad{color:var(--bad)}
 .cq-feedback .small{color:var(--muted)}
 .cq-memo{margin-top:8px;text-align:center;min-height:30px}
-.cq-memo .lt.brk{box-shadow:inset 0 0 0 2px var(--warn)}
+.cq-memo .lt.brk,.cq-memo .lt.end{box-shadow:inset 0 0 0 2px var(--warn)}
+/* Zyklus-Übersicht unter dem Memo */
+.cq-cycles{display:flex;flex-direction:column;gap:4px;margin:8px auto 0;max-width:460px;text-align:left}
+.cq-cyc{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:13px;padding:4px 8px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+.cq-cyc.open{border-style:dashed}
+.cq-cyc .cl{font:700 11px system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;min-width:58px}
+.cq-cyc i{font-style:normal;color:var(--muted);margin-left:4px}
 .cq-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .cq-actions button.tip{grid-column:1 / -1;border-color:var(--warn)}
 .cq-why{margin-top:10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}

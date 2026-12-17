@@ -182,7 +182,7 @@ function writeLetter(i, extra){
 }
 function afterTraceStep(i){
   // i wurde geschrieben; im Bruch: trifft er wieder auf den Bruch-Stein, ist der Zyklus zu
-  if(Q.mode === 'break' && Q.pid(i) === Q.breakPid){ Q.mode = 'choose'; return 'closed'; }
+  if(Q.mode === 'break' && Q.pid(i) === Q.breakPid){ Q.written[Q.written.length - 1].end = true; Q.mode = 'choose'; return 'closed'; }
   Q.pos = i;
   if(Q.mode === 'trace' && Q.pid(Q.content(i)) === Q.bp) Q.mode = 'bufclosed';
   return 'next';
@@ -322,9 +322,9 @@ function render(){
   // bisheriges Memo
   const parts = [];
   Q.written.forEach((w, k) => {
-    parts.push(`<span class="lt${w.err ? ' bad' : ' ok'}${w.brk ? ' brk' : ''}">${letter(Q.t, w.i)}</span>` + (k % 2 ? ' ' : ''));
+    parts.push(ltHTML(w) + (k % 2 ? ' ' : ''));
   });
-  $('cqMemo').innerHTML = parts.length ? '<span class="small">Memo:</span> ' + parts.join('') : '<span class="small">Memo: noch leer</span>';
+  $('cqMemo').innerHTML = (parts.length ? '<span class="small">Memo:</span> ' + parts.join('') : '<span class="small">Memo: noch leer</span>') + cyclesHTML();
   // Tasten
   const letters = [...new Set(sc()[Q.t].split(''))].sort((a,b) => a.localeCompare(b, 'de'));
   const keys = $('cqKeys');
@@ -336,6 +336,35 @@ function render(){
   $('cqScore').textContent = O.rounds ? `${O.perfect} von ${O.rounds} Runden ohne Fehler und ohne Tipp · Serie ${O.streak}` : '';
   $('cqType').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === O.type));
   if(O.help && !Q.tip && !Q.done && Q.mode !== 'choose') viewFace(Math.floor(Q.pos/4));   // Tipps drehen selbst
+}
+
+/* Memo-Buchstabe; Anfang (brk) und Ende (end) eines Zyklus-Bruchs bekommen einen orangen Rahmen */
+const ltHTML = w => `<span class="lt${w.err ? ' bad' : ' ok'}${w.brk ? ' brk' : ''}${w.end ? ' end' : ''}">${letter(Q.t, w.i)}</span>`;
+/* Zyklus-Übersicht: das Memo nach Zyklen aufgeteilt, mit Hinweis, wie jeder Zyklus endet */
+function cyclesHTML(){
+  if(!Q.written.length) return '';
+  const cyc = []; let cur = null;
+  Q.written.forEach(w => { if(w.brk || !cur){ cur = {brk:!!w.brk, ws:[]}; cyc.push(cur); } cur.ws.push(w); });
+  if(cyc[0].brk) cyc.unshift({brk:false, ws:[]});   // Buffer lag schon am Platz: erster Zyklus leer
+  const flip = Q.t === 'e' ? 'gekippt' : 'verdreht';
+  const rows = cyc.map((c, n) => {
+    const last = c.ws[c.ws.length - 1], closed = c.brk ? !!(last && last.end) : (n < cyc.length - 1 || Q.mode !== 'trace');
+    let label, tail;
+    if(!c.brk){
+      label = 'Zyklus 1';
+      tail = !c.ws.length ? '<i>leer – der Buffer-Stein liegt schon am Platz</i>' : closed ? '<i>→ Buffer (kein Buchstabe)</i>' : '<i>…</i>';
+    } else {
+      label = `Bruch ${n}`;
+      const a = letter(Q.t, c.ws[0].i);
+      if(!closed) tail = `<i>… bis wieder Stein ${a}</i>`;
+      else {
+        const b = letter(Q.t, last.i);
+        tail = a === b ? `<i>zurück bei ${a}</i>` : `<i>${a} und ${b} = derselbe Stein, ${c.ws.length === 2 ? 'am Platz ' : ''}${flip}</i>`;
+      }
+    }
+    return `<div class="cq-cyc${closed ? '' : ' open'}"><span class="cl">${label}</span> ${c.ws.map(ltHTML).join('')} ${tail}</div>`;
+  });
+  return `<div class="cq-cycles">${rows.join('')}</div>`;
 }
 
 /* Easy-Modus: jeden Stein der gewählten Art nach Zustand einfärben */

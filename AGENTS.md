@@ -25,6 +25,9 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   und Vorschlag), `reason(i)` erklärt jeden Schritt aus den Farben („Warum?“, abschaltbar über `O.explain`).
   Aktionen laufen über `guarded(...)`, das Tipps beim Wechsel zum nächsten Schritt zurücksetzt.
   „Perfekte“ Runde = ohne Fehler, ohne Tipp und ohne Easy-Modus.
+  Memo-Einträge `Q.written[k]`: `{i, brk, end, err}` – `brk` = Anfang eines Zyklus-Bruchs, `end` = Buchstabe, der ihn schließt
+  (kann ein anderer Sticker desselben Steins sein). `cyclesHTML()` zeigt darunter die Zyklen zeilenweise mit Hinweis
+  zum Ende („→ Buffer“, „zurück bei D“, „G und X = derselbe Stein, am Platz gekippt“).
   Easy-Modus (`O.easy`, Knopf `#cqEasy`): `renderEasy()` setzt `data-ez` an jedem Sticker der gewählten Steinart
   (`buf`, `ok` = von Anfang an gelöst `Q.solved`, `brk` = laufender Bruch-Stein, `done` = schon in einem Zyklus,
   offen = kein Attribut) und füllt die Legende `#cqEasyLeg` mit Zählern. Erledigte Steine werden abgedunkelt,
