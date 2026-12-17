@@ -1,0 +1,87 @@
+# Blind-Cubing
+
+Eine Web-App zum Zauberwürfel-Training. Sie hat diese Bereiche:
+
+- **Timer**: Leertaste halten und loslassen (oder antippen). Dazu gibt es eine optionale 15-s-Inspection
+  nach WCA, Strafen mit +2 und DNF sowie die Werte Single, ao5, ao12, ao50, ao100 und das Mittel.
+  Du kannst mehrere Sessions anlegen und alle Zeiten exportieren. Im **3BLD-Modus** zeigt der Timer
+  zum Scramble direkt die Buchstabenfolge nach Old Pochmann, mit Parität. Dazu kommen mo3 und die Erfolgsquote.
+- **Memo**: ein Zufalls-Scramble als Würfelnetz. Du merkst dir die Buchstaben selbst und lässt sie prüfen,
+  oder du lässt dir die Lösung zeigen. Als Buffer gehen Old Pochmann, M2 oder 3-Style.
+- **Quiz** (Zyklus-Quiz): ein gemischter Würfel in 3D zum Drehen. Du verfolgst die Buchstaben Schritt für Schritt,
+  meldest „Buffer erreicht“, wählst Zyklus-Brüche und sagst „Fertig“. Die App prüft jeden Schritt und erklärt Fehler,
+  z. B. „Beim Zyklus-Bruch schreibst du den letzten Buchstaben immer“. Der **Tipp**-Knopf hilft in drei Stufen
+  (wohin schauen → Farben und Ziel → nächster Buchstabe), und unter **„Warum?“** steht nach jedem Schritt die Begründung.
+  Mit **Easy** am Würfel siehst du, welche Steine schon in einem Zyklus sind (abgedunkelt mit ✓) oder schon gelöst
+  (grüner Rahmen). Hell bleibt nur, was noch offen ist, mit Zählern darunter. Zufalls-Scrambles (auf Wunsch nur solche mit
+  Zyklus-Bruch) oder deine gespeicherten Übungen.
+- **Buchstaben**: Eine Stelle wird markiert und du nennst den Buchstaben, oder umgekehrt.
+  Hier legst du auch dein Schema fest (Standard: Speffz). Es gilt für die ganze App.
+  Mit **Würfel: Gemischt** wird der Würfel vor jeder Frage verdreht. Dann nennst du den Buchstaben
+  des markierten Stickers (wohin er gehört), oder du tippst an, wo ein Sticker gerade liegt.
+  Unter **„Daten sichern und übertragen“** lädst du alle deine Daten als Datei herunter und liest sie woanders wieder ein.
+- **Algs**: CFOP mit allen 41 F2L-, 57 OLL- und 21 PLL-Fällen, mehreren Varianten pro Fall
+  und einer 3D-Animation zu jedem Algorithmus.
+- **Gespeichert**: Übungs-Scrambles mit Lösung. Schon drin sind 17 Übungen: Tracing (Kanten, Ecken),
+  Cycle Breaking (Kanten, Kanten + Ecken), Full Memorisation und zwei Kanten-Übungen aus Fotos. Zu jedem gibt es
+  die 3D-Animation, die Lösung mit Würfelnetz, ein Übungsfeld zum Prüfen und den Sprung in den Memo-Trainer.
+  Eigene Scrambles legst du mit „+ Neu“ an oder speicherst sie per Lesezeichen im Timer und im Memo-Tab.
+  Mit **„Aus Foto erkennen“** liest die App ein Scramble aus einem Foto oder Screenshot (auswählen, ins Feld
+  ziehen oder mit Strg+V einfügen). Die Texterkennung läuft komplett auf deinem Gerät, auch offline.
+  Das gibt es auch im Animations-Tab unter „Anderes Scramble eingeben“.
+- **Anleitung**: Blindlösen mit Old Pochmann, Schritt für Schritt: Halten, Memo, Kanten mit T-Perm,
+  Parität, Ecken mit Y-Perm. Dazu Setup-Tabellen in deinem Schema (jede Zeile in 3D ansehbar) und ein
+  Beispiel-Solve, den du komplett in 3D abspielen kannst.
+- **Animation**: Ein Scramble wird Zug für Zug in 3D vorgeführt, mit Erklärung auf Deutsch.
+
+## Starten
+
+Doppelklick auf **Blind-Cubing** auf dem Desktop. Die Verknüpfung öffnet `public/index.html` mit Microsoft Edge
+in einem eigenen App-Fenster. Eine Installation ist nicht nötig, und alles läuft offline.
+
+Ohne Verknüpfung: `public/index.html` im Browser öffnen.
+
+## Ordner
+
+```
+public/            die Website – genau dieser Ordner wird gehostet
+  index.html, sw.js, manifest.webmanifest, _headers, robots.txt
+  css/ js/ icons/ vendor/
+tools/             Prüf- und Erzeugungs-Skripte (Node), werden nicht hochgeladen
+netlify.toml       Einstellungen für Netlify
+.github/workflows/ automatisches Veröffentlichen auf GitHub Pages
+app-icon.ico       Icon der Desktop-Verknüpfung
+```
+
+## Im Web veröffentlichen
+
+Hochgeladen wird nur der Ordner **`public/`**. Es gibt keinen Build-Schritt. Vorher prüfen:
+
+```
+node tools/check-site.js
+```
+
+Drei einfache Wege:
+
+1. **Netlify Drop** (ohne Konto-Einrichtung, am schnellsten): auf app.netlify.com/drop den Ordner `public`
+   ins Browserfenster ziehen.
+2. **Netlify mit Git**: Projekt in ein Git-Repository legen und bei Netlify verbinden. `netlify.toml` sagt
+   Netlify, dass `public/` veröffentlicht und vorher geprüft wird.
+3. **GitHub Pages**: Projekt auf GitHub pushen (Branch `main`), dann unter *Settings → Pages → Source*
+   „GitHub Actions“ wählen. Der Workflow prüft und veröffentlicht `public/` bei jedem Push.
+
+Über https ist die App installierbar (PWA, „Zum Startbildschirm“) und läuft nach dem ersten Besuch offline.
+Die Texterkennung (ca. 8 MB) wird erst beim ersten Foto geladen.
+
+**Deine Daten:** Jede Adresse hat ihren eigenen Speicher. Die Zeiten aus der Desktop-App sind auf der Website
+also erst mal nicht da. Übertragen geht im Tab **Buchstaben → Daten sichern und übertragen**.
+
+Lokal testen:
+
+```
+npx serve public
+```
+
+## Mit Claude Code weiterarbeiten
+
+In `CLAUDE.md` stehen Aufbau, Konventionen und wie man Änderungen prüft.

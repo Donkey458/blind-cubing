@@ -1,0 +1,60 @@
+/* Blind-Cubing: App-Hülle (Tabs, Tastatur-Verteilung, Offline-Cache). Legt window.App an. */
+(function(G){
+'use strict';
+const TAB_STORE = 'bld-tools-tab-v1';
+const TABS = {timer:'pTi', memo:'pM', cycle:'pC', trainer:'pT', algs:'pA', saved:'pSv', guide:'pG', scramble:'pS'};
+const keyHandlers = {};   // tab -> {down, up}
+let modal = null;         // {down} solange ein Dialog offen ist
+
+const App = {
+  isTab: t => document.body.dataset.tab === t,
+  tab: () => document.body.dataset.tab,
+  /* Tastatur: Jeder Bereich meldet Handler an; sie laufen nur, wenn ihr Tab aktiv ist. */
+  onKeys(tab, h){ keyHandlers[tab] = h; },
+  setModal(h){ modal = h; },
+  show(tab, push){
+    if(!(tab in TABS)) tab = 'trainer';
+    document.body.dataset.tab = tab;
+    Object.entries(TABS).forEach(([t,id]) => { document.getElementById(id).hidden = t !== tab; });
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+    if(push && location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
+    try{ localStorage.setItem(TAB_STORE, tab); }catch(_){}
+    document.dispatchEvent(new CustomEvent('tabchange', {detail:tab}));
+  },
+  start(){
+    let t = location.hash.slice(1);
+    if(!(t in TABS)){ try{ t = localStorage.getItem(TAB_STORE) || 'trainer'; }catch(_){ t = 'trainer'; } }
+    App.show(t, false);
+  },
+  /* Buchstabenschema (wird vom Buchstaben-Trainer gesetzt) */
+  scheme: () => ({c:'ABCDEFGHIJKLMNOPQRSTUVWX', e:'ABCDEFGHIJKLMNOPQRSTUVWX'}),
+  /* Scramble in der Animation öffnen (wird vom Animations-Tab gesetzt) */
+  openScramble: () => {},
+  fmtSec: ms => (ms/1000).toFixed(1).replace('.', ','),
+};
+G.App = App;
+
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => App.show(b.dataset.tab, true)));
+G.addEventListener('hashchange', () => { const t = location.hash.slice(1); if(t in TABS) App.show(t, false); });
+
+const typing = e => e.target && e.target.matches && e.target.matches('input,select,textarea');
+document.addEventListener('keydown', e => {
+  if(modal){ if(!typing(e)) modal.down && modal.down(e); return; }
+  const h = keyHandlers[App.tab()];
+  if(h && h.down) h.down(e, typing(e));
+});
+document.addEventListener('keyup', e => {
+  if(modal) return;
+  const h = keyHandlers[App.tab()];
+  if(h && h.up) h.up(e, typing(e));
+});
+
+// Kleines Würfel-Logo
+const c = {W:'#f7f7f4',G:'#12a150',R:'#d9262c',Y:'#ffd500',B:'#1e5bd6',O:'#ff7a00'};
+document.getElementById('brandIcon').innerHTML = 'GYRWGBOGR'.split('').map(k => `<b style="background:${c[k]}"></b>`).join('');
+
+// Offline-Cache (nur wenn die App über http(s) läuft, nicht über file://)
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  G.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+})(window);

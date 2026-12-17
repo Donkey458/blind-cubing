@@ -1,0 +1,294 @@
+/* Blind-Cubing: Timer (#pTi)
+   Leertaste (oder Antippen) halten, bis die Zeit grün wird, loslassen = Start, beliebige Taste = Stopp.
+   Optional 15 s Inspection nach WCA (über 15 s: +2, über 17 s: DNF).
+   Averages wie bei der WCA: Bei aoN fallen je ceil(N/20) beste und schlechteste Zeiten weg; DNF zählt als schlechteste. */
+(()=>{
+const STORE = 'bld-timer-v1';
+const HOLD_MS = 300;
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const newSession = (name, event) => ({id:uid(), name, event:event||'333', solves:[]});
+
+let D = {v:1, cur:null, opts:{insp:false, hide:false, focus:true}, sessions:[]};
+try{
+  const j = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if(j && Array.isArray(j.sessions)) D = Object.assign(D, j, {opts:Object.assign(D.opts, j.opts||{})});
+}catch(_){}
+if(!D.sessions.length) D.sessions.push(newSession('Session 1'));
+if(!D.sessions.some(s => s.id === D.cur)) D.cur = D.sessions[0].id;
+const save = () => { try{ localStorage.setItem(STORE, JSON.stringify(D)); }catch(_){} };
+const sess = () => D.sessions.find(s => s.id === D.cur);
+const isBld = () => sess().event === '333bf';
+
+/* ---------- Zeiten ---------- */
+const val = s => s.p === -1 ? Infinity : s.t + s.p;
+function fmt(ms){
+  if(ms === null || ms === undefined) return '–';
+  if(ms === Infinity) return 'DNF';
+  const cs = Math.floor(ms / 10), m = Math.floor(cs / 6000), sec = (cs % 6000) / 100;
+  const s = sec.toFixed(2).replace('.', ',');
+  return m ? m + ':' + (sec < 10 ? '0' : '') + s : s;
+}
+const fmtSolve = s => s.p === -1 ? 'DNF' : fmt(s.t + s.p) + (s.p === 2000 ? '+' : '');
+function avgOf(vals){
+  const n = vals.length, trim = Math.ceil(n/20);
+  const sorted = vals.slice().sort((a,b)=>a-b).slice(trim, n - trim);
+  if(sorted.some(v => v === Infinity)) return Infinity;
+  return sorted.reduce((a,b)=>a+b, 0) / sorted.length;
+}
+function meanOf(vals){ if(vals.some(v => v === Infinity)) return Infinity; return vals.reduce((a,b)=>a+b,0)/vals.length; }
+function rolling(vals, n, f){
+  const out = [];
+  for(let i=n-1;i<vals.length;i++) out[i] = f(vals.slice(i-n+1, i+1));
+  return out;
+}
+const minOf = a => { let m = null; a.forEach(v => { if(v !== undefined && (m === null || v < m)) m = v; }); return m; };
+
+/* ---------- Scramble ---------- */
+let scr = '';
+function newScr(){
+  scr = Cube.randomScramble();
+  $('tiScr').textContent = scr;
+  const st = Cube.normalize(Cube.apply(Cube.solved(), scr));
+  $('tiPreview').innerHTML = Cube.netSVG(st);
+  renderBld();
+}
+
+/* ---------- Ablauf ---------- */
+let state = 'idle';  // idle | inspect | hold | ready | run
+let tStart = 0, inspStart = 0, holdTimer = null, raf = 0, holdFromInsp = false, ignoreUp = false;
+const disp = $('tiDisplay'), timeEl = $('tiTime'), hintEl = $('tiHint');
+
+function setState(s){
+  state = s;
+  disp.classList.toggle('hold', s === 'hold');
+  disp.classList.toggle('ready', s === 'ready');
+  disp.classList.toggle('insp', s === 'inspect' || (holdFromInsp && (s === 'hold' || s === 'ready')));
+  document.body.classList.toggle('focus', D.opts.focus && (s === 'run' || s === 'inspect' || ((s === 'hold' || s === 'ready') && holdFromInsp)));
+  if(s === 'idle') hintEl.textContent = D.opts.insp && !isBld() ? 'Antippen oder Leertaste: Inspection starten' : 'Leertaste halten und loslassen · oder hier antippen';
+  else if(s === 'inspect') hintEl.textContent = 'Inspection – halten zum Starten · Esc bricht ab';
+  else if(s === 'hold') hintEl.textContent = 'Halten …';
+  else if(s === 'ready') hintEl.textContent = 'Loslassen zum Starten';
+  else if(s === 'run') hintEl.textContent = 'Beliebige Taste oder Antippen stoppt';
+}
+function inspPenalty(){
+  if(!inspStart) return 0;
+  const e = performance.now() - inspStart;
+  return e > 17000 ? -1 : e > 15000 ? 2000 : 0;
+}
+function loop(){
+  cancelAnimationFrame(raf);
+  const tick = () => {
+    if(state === 'run') timeEl.textContent = D.opts.hide ? 'Lösen' : fmt(performance.now() - tStart).replace(/,(\d)\d$/, ',$1');
+    else if(state === 'inspect' || ((state === 'hold' || state === 'ready') && holdFromInsp)){
+      const e = (performance.now() - inspStart) / 1000;
+      timeEl.textContent = e < 15 ? String(Math.ceil(15 - e)) : e < 17 ? '+2' : 'DNF';
+    } else return;
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function down(){
+  if(state === 'run'){ stop(); ignoreUp = true; return; }
+  if(state === 'idle' && D.opts.insp && !isBld()) return; // Inspection startet beim Loslassen
+  if(state === 'idle' || state === 'inspect'){
+    holdFromInsp = state === 'inspect';
+    setState('hold');
+    if(!holdFromInsp) timeEl.textContent = fmt(0);
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => { if(state === 'hold') setState('ready'); }, HOLD_MS);
+  }
+}
+function up(){
+  if(ignoreUp){ ignoreUp = false; return; }
+  if(state === 'idle' && D.opts.insp && !isBld()){ inspStart = performance.now(); setState('inspect'); loop(); return; }
+  if(state === 'hold'){ clearTimeout(holdTimer); setState(holdFromInsp ? 'inspect' : 'idle'); if(!holdFromInsp) renderLast(); return; }
+  if(state === 'ready'){ tStart = performance.now(); setState('run'); loop(); }
+}
+function stop(){
+  const t = Math.round(performance.now() - tStart);
+  cancelAnimationFrame(raf);
+  const p = inspPenalty();
+  inspStart = 0; holdFromInsp = false;
+  const solve = {t, p, s:scr, d:Date.now()};
+  sess().solves.push(solve);
+  save();
+  setState('idle');
+  timeEl.textContent = fmtSolve(solve);
+  lastBld = isBld() ? scr : null;
+  newScr(); renderAll();
+}
+function cancel(){
+  clearTimeout(holdTimer); cancelAnimationFrame(raf);
+  inspStart = 0; holdFromInsp = false; setState('idle'); renderLast();
+}
+
+App.onKeys('timer', {
+  down(e, typing){
+    if(typing) return;
+    if(state === 'run'){ e.preventDefault(); down(); return; }
+    if(e.key === 'Escape'){ cancel(); return; }
+    if(e.key === ' ' || e.code === 'Space'){ e.preventDefault(); if(!e.repeat) down(); }
+  },
+  up(e, typing){
+    if(typing) return;
+    if(e.key === ' ' || e.code === 'Space'){ e.preventDefault(); up(); }
+    else if(ignoreUp && state === 'idle') ignoreUp = false;
+  },
+});
+disp.addEventListener('pointerdown', e => { e.preventDefault(); if(state !== 'run') down(); });
+disp.addEventListener('pointerup', e => { e.preventDefault(); up(); });
+disp.addEventListener('pointercancel', () => { if(state === 'hold' || state === 'ready') cancel(); });
+// Während des Lösens stoppt ein Tippen irgendwo
+document.addEventListener('pointerdown', e => { if(state === 'run' && App.isTab('timer')){ e.preventDefault(); e.stopPropagation(); down(); } }, true);
+document.addEventListener('tabchange', e => { if(e.detail !== 'timer' && state !== 'idle') cancel(); });
+
+/* ---------- Darstellung ---------- */
+let lastBld = null, bldOpen = false;
+function renderLast(){
+  const s = sess().solves, last = s[s.length-1];
+  if(state === 'idle') timeEl.textContent = last ? fmtSolve(last) : fmt(0);
+  const box = $('tiLast');
+  if(!last){ box.innerHTML = ''; return; }
+  box.innerHTML = `<button type="button" data-p="0" class="${last.p===0?'on':''}">OK</button>` +
+    `<button type="button" data-p="2000" class="${last.p===2000?'on':''}">+2</button>` +
+    `<button type="button" data-p="-1" class="${last.p===-1?'on':''}">DNF</button>` +
+    `<button type="button" data-del="1">Löschen</button>`;
+}
+$('tiLast').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const s = sess().solves; if(!s.length) return;
+  if(b.dataset.del){ if(confirm('Letzte Zeit löschen?')){ s.pop(); save(); renderAll(); } return; }
+  s[s.length-1].p = +b.dataset.p; save(); renderAll();
+});
+
+function renderBld(){
+  const box = $('tiBld');
+  box.hidden = !isBld();
+  if(!isBld()) return;
+  const show = lastBld || (bldOpen ? scr : null);
+  $('tiBldShow').textContent = lastBld ? 'Memo zum neuen Scramble' : (bldOpen ? 'Memo verbergen' : 'Memo anzeigen');
+  const body = $('tiBldBody');
+  body.hidden = !show;
+  if(show){
+    const m = Cube.memo(show, App.scheme(), 'op');
+    body.innerHTML = `<div class="note small">${lastBld ? 'Zum gerade gelösten Scramble' : 'Zum aktuellen Scramble'} (Buffer UBL / UR)</div>` + App.memoHTML(m, {legend:false});
+  }
+}
+$('tiBldShow').addEventListener('click', () => {
+  if(lastBld){ lastBld = null; bldOpen = true; } else bldOpen = !bldOpen;
+  renderBld();
+});
+
+function stat(k, v, b){ return `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div>${b!==undefined?`<div class="b">Beste ${b}</div>`:''}</div>`; }
+function renderStats(){
+  const solves = sess().solves, vals = solves.map(val), n = vals.length;
+  const cur = (k, f) => n >= k ? fmt(f(vals.slice(-k))) : '–';
+  const best = (k, f) => n >= k ? fmt(minOf(rolling(vals, k, f))) : '–';
+  const valid = vals.filter(v => v !== Infinity);
+  const mean = valid.length ? fmt(valid.reduce((a,b)=>a+b,0)/valid.length) : '–';
+  let html = stat('Single', n ? fmt(vals[n-1]) : '–', n ? fmt(minOf(vals)) : '–');
+  if(isBld()){
+    html += stat('mo3', cur(3, meanOf), best(3, meanOf));
+    html += stat('Erfolg', n ? Math.round(valid.length / n * 100) + ' %' : '–');
+    html += stat('ao5', cur(5, avgOf), best(5, avgOf));
+    html += stat('ao12', cur(12, avgOf), best(12, avgOf));
+  } else {
+    html += stat('ao5', cur(5, avgOf), best(5, avgOf));
+    html += stat('ao12', cur(12, avgOf), best(12, avgOf));
+    html += stat('ao50', cur(50, avgOf), best(50, avgOf));
+    html += stat('ao100', cur(100, avgOf), best(100, avgOf));
+  }
+  html += stat('Mittel', mean);
+  $('tiStats').innerHTML = html;
+  $('tiCount').textContent = `${valid.length}/${n} gelöst`;
+}
+let openIdx = -1;
+function renderList(){
+  const solves = sess().solves, vals = solves.map(val);
+  const ao5 = rolling(vals, 5, avgOf);
+  const bestV = minOf(vals);
+  const list = $('tiList');
+  if(!solves.length){ list.innerHTML = '<li class="ti-empty">Noch keine Zeiten in dieser Session.</li>'; return; }
+  const MAX = 300;
+  let html = '';
+  for(let i = solves.length-1; i >= Math.max(0, solves.length-MAX); i--){
+    const s = solves[i];
+    html += `<li><button type="button" class="ti-row${vals[i]===bestV&&bestV!==Infinity?' best':''}" data-i="${i}"><span class="n">${i+1}.</span><span class="t">${fmtSolve(s)}</span><span class="a">${ao5[i]!==undefined?'ao5 '+fmt(ao5[i]):''}</span></button>`;
+    if(i === openIdx){
+      const d = new Date(s.d);
+      html += `<div class="ti-det"><div>${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} · Zeit ${fmt(s.t)}</div>` +
+        `<div class="scr">${s.s}</div><div class="btns">` +
+        `<button type="button" data-p="0" class="${s.p===0?'on':''}">OK</button><button type="button" data-p="2000" class="${s.p===2000?'on':''}">+2</button><button type="button" data-p="-1" class="${s.p===-1?'on':''}">DNF</button>` +
+        `<button type="button" data-anim="1">Animation</button>${sess().event==='333bf'?'<button type="button" data-memo="1">Memo</button>':''}<button type="button" class="del" data-del="1">Löschen</button></div><div class="memo-in"></div></div>`;
+    }
+    html += '</li>';
+  }
+  if(solves.length > MAX) html += `<li class="ti-empty">… ${solves.length-MAX} ältere Zeiten (im Export enthalten)</li>`;
+  list.innerHTML = html;
+}
+$('tiList').addEventListener('click', e => {
+  const row = e.target.closest('.ti-row');
+  if(row){ const i = +row.dataset.i; openIdx = openIdx === i ? -1 : i; renderList(); return; }
+  const b = e.target.closest('.ti-det button'); if(!b || openIdx < 0) return;
+  const s = sess().solves[openIdx];
+  if(b.dataset.del){ if(confirm('Diese Zeit löschen?')){ sess().solves.splice(openIdx, 1); openIdx = -1; save(); renderAll(); } return; }
+  if(b.dataset.anim){ App.openScramble(s.s); return; }
+  if(b.dataset.memo){ b.closest('.ti-det').querySelector('.memo-in').innerHTML = App.memoHTML(Cube.memo(s.s, App.scheme(), 'op'), {legend:false}); return; }
+  s.p = +b.dataset.p; save(); renderAll();
+});
+
+function renderSessions(){
+  const sel = $('tiSession');
+  sel.innerHTML = D.sessions.map(s => `<option value="${s.id}">${s.name.replace(/</g,'&lt;')} (${s.solves.length})</option>`).join('');
+  sel.value = D.cur;
+  $('tiEvent').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === sess().event));
+}
+function renderAll(){ renderSessions(); renderStats(); renderList(); renderLast(); renderBld(); if(state === 'idle') setState('idle'); }
+
+$('tiSession').addEventListener('change', e => { D.cur = e.target.value; openIdx = -1; lastBld = null; save(); renderAll(); });
+$('tiEvent').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  sess().event = b.dataset.v; lastBld = null; bldOpen = false; save(); renderAll();
+});
+$('tiOptsBtn').addEventListener('click', () => {
+  const o = $('tiOpts'); o.hidden = !o.hidden; $('tiOptsBtn').setAttribute('aria-expanded', String(!o.hidden));
+});
+[['optInsp','insp'],['optHide','hide'],['optFocus','focus']].forEach(([id,k]) => {
+  const el = $(id); el.checked = !!D.opts[k];
+  el.addEventListener('change', () => { D.opts[k] = el.checked; save(); setState(state); });
+});
+$('sessNew').addEventListener('click', () => {
+  const name = prompt('Name der neuen Session:', 'Session ' + (D.sessions.length + 1));
+  if(!name) return;
+  const s = newSession(name.slice(0, 40), sess().event); D.sessions.push(s); D.cur = s.id; save(); renderAll();
+});
+$('sessRename').addEventListener('click', () => {
+  const name = prompt('Neuer Name:', sess().name); if(!name) return;
+  sess().name = name.slice(0, 40); save(); renderAll();
+});
+$('sessDel').addEventListener('click', () => {
+  if(!confirm(`Session „${sess().name}“ mit ${sess().solves.length} Zeiten löschen? Das kann nicht rückgängig gemacht werden.`)) return;
+  D.sessions = D.sessions.filter(s => s.id !== D.cur);
+  if(!D.sessions.length) D.sessions.push(newSession('Session 1'));
+  D.cur = D.sessions[0].id; save(); renderAll();
+});
+$('sessExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(D, null, 1)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cube-zeiten-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$('tiNewScr').addEventListener('click', () => { if(state === 'idle'){ lastBld = null; newScr(); } });
+$('tiAnimScr').addEventListener('click', () => App.openScramble(scr));
+$('tiSaveScr').addEventListener('click', () => App.saveScramble(scr));
+document.addEventListener('schemechange', renderBld);
+
+// Für Tests im Browser:
+window.__timer = {avgOf, meanOf, fmt, rolling};
+
+newScr();
+renderAll();
+})();

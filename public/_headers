@@ -1,0 +1,13 @@
+# Cache-Regeln für Netlify und Cloudflare Pages (andere Hoster ignorieren die Datei).
+# Der Service Worker und die Startseite werden immer neu geprüft, damit Updates sofort ankommen.
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/vendor/*
+  Cache-Control: public, max-age=604800
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

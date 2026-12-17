@@ -1,0 +1,151 @@
+# Blind-Cubing Tools
+
+Web-App zum Trainieren beim 3x3-Zauberwürfel: Timer, Blind-Lösen (3BLD) und CFOP-Algorithmen.
+Die Oberfläche ist auf Deutsch, Code und Kommentare dürfen Englisch oder Deutsch sein.
+
+## Aufbau
+
+Statische App ohne Build-Schritt. Nur klassische `<script>`-Dateien (keine ES-Module, kein `fetch`),
+damit alles auch über `file://` läuft (Desktop-Verknüpfung).
+
+**Ordner:** Alles, was ins Web gehört, liegt in `public/` (genau dieser Ordner wird gehostet). Außerhalb liegen
+nur Entwicklung und Doku: `tools/` (Node-Skripte), `app-icon.ico` (Desktop-Verknüpfung), `netlify.toml`,
+`.github/workflows/pages.yml` (GitHub Pages), `README.md`, `CLAUDE.md`/`AGENTS.md` (gleicher Inhalt, beide pflegen).
+Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` anlegen; `node tools/check-site.js` prüft das.
+
+- `index.html`: Markup aller Tabs. Navigation unten (Handy) bzw. oben (ab 760 px).
+  Tabs/Sections: `#timer`→`#pTi`, `#memo`→`#pM`, `#cycle`→`#pC`, `#trainer`→`#pT`, `#algs`→`#pA`,
+  `#saved`→`#pSv`, `#guide`→`#pG`, `#scramble`→`#pS`. Auf dem Handy ist die untere Leiste waagerecht scrollbar.
+- `js/quiz.js`: Zyklus-Quiz. Eigener CSS-3D-Würfel (nutzt die globalen Klassen `.cube/.face/.st`), Schritt-für-Schritt-
+  Verfolgung wie `Cube.trace`, aber mit freier Wahl beim Zyklus-Bruch. Zustände: `trace` → `bufclosed` (Buffer erreicht,
+  kein Buchstabe) → `choose` (Bruch oder Fertig) → `break` (endet mit dem Buchstaben, der wieder den Bruch-Stein trifft).
+  In `bufclosed` darf direkt ein Bruch-Buchstabe getippt werden (wie im YouTube-Tutorial „Beginner Rubik's Cube Blindfolded Tutorial Part 2“, aus dem die Übungs-Scrambles stammen);
+  „Buffer erreicht“ ist optional. Der Buffer-Buchstabe bleibt dort ein Fehler.
+  Hilfen: `onTip()` in 3 Stufen je Schritt (hinschauen → Farben + Ziel markiert → Buchstabe; bei Brüchen offene Steine
+  und Vorschlag), `reason(i)` erklärt jeden Schritt aus den Farben („Warum?“, abschaltbar über `O.explain`).
+  Aktionen laufen über `guarded(...)`, das Tipps beim Wechsel zum nächsten Schritt zurücksetzt.
+  „Perfekte“ Runde = ohne Fehler, ohne Tipp und ohne Easy-Modus.
+  Easy-Modus (`O.easy`, Knopf `#cqEasy`): `renderEasy()` setzt `data-ez` an jedem Sticker der gewählten Steinart
+  (`buf`, `ok` = von Anfang an gelöst `Q.solved`, `brk` = laufender Bruch-Stein, `done` = schon in einem Zyklus,
+  offen = kein Attribut) und füllt die Legende `#cqEasyLeg` mit Zählern. Erledigte Steine werden abgedunkelt,
+  nicht in einer Würfelfarbe getönt (Verwechslungsgefahr). Der Stein am aktuellen Platz (`Q.pos`, außer in `choose`)
+  bleibt unmarkiert, damit seine Farben lesbar sind; markiert wird er erst beim nächsten Schritt.
+  Test-Zugang `window.__quiz` (`setup`, `onLetter`, `onBuffer`, `onDone`, `state`). Gespeicherte Scrambles kommen über
+  `App.savedScrambles()`; `saved.js` feuert `savedchange` bei jeder Änderung.
+- `js/saved.js`: Gespeicherte Scrambles (Beispiele in `DEFAULTS`, eigene per Formular). Bietet `App.saveScramble(scr)`;
+  der Memo-Tab bietet `App.openMemo(scr)`.
+- `css/app.css`: ein Stylesheet für alles. Gleichnamige Klassen (z. B. `.row`) über die Section-ID trennen.
+- `js/cube.js` → `window.Cube`: Würfel-Kern ohne DOM (läuft auch in Node): Sticker-Modell, `MOVES`, `parse`,
+  `invert`, `apply`, `normalize`, `randomScramble`, Memo (`memo`, `trace`, `execMemo`) und SVG-Zeichnungen
+  (`netSVG`, `llSVG`, `isoSVG`).
+- `js/app.js` → `window.App`: Tabs (`App.show`, `App.isTab`), Tastatur-Verteilung (`App.onKeys(tab, {down, up})`,
+  `App.setModal` für Dialoge), Service-Worker-Registrierung. Beim Tab-Wechsel feuert ein `tabchange`-Event.
+- `js/player3d.js` → `CubePlayer.create(host, opts)`: three.js-Player mit Steuerung und Zugliste.
+  Wird im Animations-Tab und im Algorithmen-Dialog benutzt. `load(zuege, {pre, setup})`.
+- `js/trainer.js`, `js/memo.js`, `js/timer.js`, `js/algs.js`, `js/scramble.js`: je ein Tab, jeweils als IIFE.
+  Der Trainer setzt `App.scheme()` (Buchstabenschema für Memo und Timer) und feuert `schemechange`.
+- `js/alg-data.js`: **erzeugt** von `tools/gen-algs.js`, nicht von Hand bearbeiten.
+- `js/guide.js` + `js/op-data.js`: Anleitung Old Pochmann. `op-data.js` wird **erzeugt** von `tools/gen-op.js`
+  (Setup-Züge per Suche, Paritäts-Algorithmus und Position werden an 500 ganzen Solves geprüft).
+  Die Animation wird über `App.openSequence(zuege, setup)` im Animations-Tab gezeigt.
+- `manifest.webmanifest`, `sw.js`, `icons/`: PWA für die gehostete Version. Der Service Worker wird nur
+  über http(s) registriert. Bei Änderungen an Dateien `VERSION` in `sw.js` hochzählen und neue Dateien in `FILES` eintragen.
+  Er speichert nur erfolgreiche Antworten (`r.ok`).
+- `_headers` (Cache-Regeln für Netlify/Cloudflare Pages), `.nojekyll` (GitHub Pages), `robots.txt`.
+- `js/backup.js`: „Daten sichern und übertragen“ im Buchstaben-Tab (`#backup`). Export aller bekannten Keys
+  als JSON `{app:'blind-cubing', version:1, date, data:{key: rohwert}}`, Import nur bekannter Keys nach Rückfrage,
+  dann Neuladen. Neue localStorage-Keys dort in `KEYS` eintragen (reine Text-Werte zusätzlich in `RAW`).
+  Nötig, weil jede Adresse (file://, localhost, Domain) ihren eigenen Speicher hat.
+- `js/ocr.js` → `ScrambleOCR`: Scramble aus Foto (Tesseract als WebAssembly, **ohne Web-Worker**, damit es über
+  `file://` läuft). Lädt `vendor/ocr/*.js` erst beim ersten Foto per `<script>` (Engine mit eingebettetem WASM,
+  Sprachmodell als gzip+base64, entpackt mit `DecompressionStream`). Ablauf: 4 Bildvarianten × mit/ohne Whitelist,
+  Strich-Prüfung (`repairPrimes`: kleine Flecken oben in der Zeile über `GetBoxText`), dann Mehrheitsabstimmung.
+  Eingebunden über `<div class="ocr" data-ocr-target="ID">` (Datei, Ziehen, Strg+V). Test-Zugang: `ScrambleOCR._engine/_variants`.
+- `vendor/ocr/`: tesseract.js-core 6.1.2 (`tesseract-core-simd-lstm.wasm.js`) und eng.traineddata (4.0.0_best_int).
+  Herkunft und Lizenzen in `vendor/ocr/LICENSES.txt`. Nicht von Hand bearbeiten.
+- `vendor/`: three.js r128 (MIT, siehe `three-LICENSE.txt`). Nicht von Hand bearbeiten.
+
+Starten: Desktop-Verknüpfung „Blind-Cubing“ (Edge mit `--app=file:///…/blind-trainer/public/index.html`, eigenes Fenster),
+`public/index.html` direkt im Browser öffnen oder `npx serve public` ausführen (Vorschau-Konfiguration „blind-cubing“).
+Wird `public/` verschoben oder umbenannt, die Desktop-Verknüpfung anpassen.
+
+Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, GitHub Pages nutzt den Workflow
+(Settings → Pages → Source „GitHub Actions“). Beide prüfen vorher mit `tools/check-site.js`.
+
+## Konventionen
+
+- Orientierung: **Weiß oben (U), Grün vorne (F)**, Rot rechts, Orange links, Blau hinten, Gelb unten.
+  Ausnahme Algorithmen-Tab: Gelb oben, Grün vorne (CFOP mit weißem Kreuz unten), der Player startet mit `z2`.
+- Mobile first, ausgelegt auf ca. 380 px Breite; ab 760 px Desktop-Layout, Timer und Algorithmen nutzen die Breite.
+  Light- und Dark-Mode über CSS-Variablen (`--bg`, `--card`, `--ink`, …).
+- Gespeichert wird nur in `localStorage`, immer in `try/catch`.
+  - `bld-letter-trainer-v1`: Einstellungen und Statistik des Buchstaben-Trainers
+  - `scramble-anim-v1`: zuletzt eingegebenes Scramble der Animation
+  - `bld-tools-tab-v1`: zuletzt geöffneter Tab
+  - `bld-memo-v1`: Memo-Trainer (Buffer, Buchstaben anzeigen, Trefferquote)
+  - `bld-timer-v1`: Timer-Sessions `{sessions:[{id,name,event,solves:[{t,p,s,d}]}], cur, opts}`;
+    `p` ist 0, 2000 (+2) oder -1 (DNF), `event` ist `333` oder `333bf`
+  - `bld-algs-v1`: zuletzt gewähltes Set
+  - `bld-cycquiz-v1`: Zyklus-Quiz (Steinart, Buffer, Hilfe, Quelle, Spicken, Easy, Runden/fehlerfrei/Serie)
+  - `bld-saved-v1`: gespeicherte Scrambles `{items:[{id,name,type:'e'|'c'|'both',scr,solE,solC}], removed, filter}`;
+    fehlt der Key, gelten die Beispiele aus `DEFAULTS`. Neue Einträge in `DEFAULTS` (neue `id`) erscheinen
+    automatisch, außer ihre id steht in `removed` (vom Nutzer gelöscht). Altes Feld `sol` wird beim Laden umgezogen.
+    Vorgegebene Lösungen gelten als richtig, wenn `Cube.execMemo` sie akzeptiert (andere Zyklus-Brüche erlaubt).
+  - Wenn sich das Format ändert, alte Daten weiter einlesen können oder den Key hochzählen.
+
+## Buchstabenschema und Memo
+
+- Reihenfolge der Seiten: `FACES = U, L, F, R, B, D` (Speffz-Reihenfolge).
+- Sticker-Index `i = faceIndex*4 + k`, `k = 0..3` im Uhrzeigersinn:
+  bei Ecken ab oben links, bei Kanten ab oben.
+- Jede Seite wird in Netz-Ausrichtung betrachtet: U von oben (B ist oben), D von unten (F ist oben),
+  Seitenflächen mit U oben. Die CSS-Transforms der 3D-Flächen (`.fU` usw.) und `FD` in `cube.js` sind darauf abgestimmt.
+- Schema als 24-Zeichen-Strings `S.corners` / `S.edges`, Standard ist Speffz `A…X`.
+- Buffer (`BUFFERS` im Trainer, `MEMO_BUFFERS` in `cube.js`) und Farbfilter werden über Sticker-Indizes gefiltert, nicht über Buchstaben.
+- Gewichtung im Trainer: `stats.need[key]` steigt bei Fehlern um 3 und sinkt bei richtigen Antworten um 1.
+- Trainer-Option `S.cube = 'solved' | 'mixed'`: Gemischt wird vor jeder Frage ein Zufalls-Scramble angewendet (`mix`).
+  Fragen haben `loc` (markierter Platz) und `tgt` (Sticker dort, `content(t, loc)`); gefragt und gewichtet wird
+  nach `tgt`. Buffer und Farbfilter gelten für den Sticker, nicht für den Platz.
+- Memo (`Cube.trace`): Zyklus-Verfolgung ab Buffer; Zyklus-Bruch zum ungelösten Stein mit dem kleinsten Index.
+  Parität = ungerade Zahl Kanten-Buchstaben. Eingaben im Memo-Trainer zählen auch als richtig, wenn sie
+  einen anderen Zyklus-Bruch nehmen (`Cube.execMemo` führt sie abstrakt aus).
+
+## Züge
+
+- Koordinaten: x = rechts, y = oben, z = vorne. Würfelchen liegen auf ganzzahligen Positionen −1..1.
+- `MOVES` (in `cube.js`, von Modell und Player gemeinsam benutzt) legt Achse, Richtung und Auswahl fest.
+  Ein Zug im Uhrzeigersinn (Blick auf die Seite) ist eine Drehung um die Außennormale mit Vorzeichen −1.
+  Darum gilt: R/U/F haben `dir:-1`, L/D/B haben `dir:+1`. M folgt L, E folgt D, S folgt F.
+- Unterstützt: `R L U D F B`, Wide (`Rw` oder `r`), `M E S`, `x y z`, mit `'`, `2` und `2'`. Klammern werden ignoriert.
+- Player: Würfelchen an `pivot` hängen (`attach`), drehen, zurück an `root` hängen und
+  anschließend Position und Rotation runden (`snap`), damit sich keine Rundungsfehler aufsummieren.
+- Die Ansicht wird über die Rotation von `root` gesteuert. Das ändert nichts an den Zügen.
+- Zufalls-Scrambles sind zufällige Zugfolgen (21 Züge), keine Random-State-Scrambles wie bei der WCA.
+
+## Algorithmen
+
+- `tools/gen-algs.js` erzeugt `js/alg-data.js`: F2L per Suche (kürzeste Lösungen in `<R,U>` und `<R,U,F>`,
+  dazu `y'`-Varianten), OLL/PLL aus der Liste im Skript. Geprüft wird: F2L bleibt erhalten, PLL erhält die
+  Orientierung, alle Fälle sind verschieden, jede Variante löst denselben Fall (nötiger AUF wird vorangestellt).
+  Ausführen: `node tools/gen-algs.js` Fehler werden ausgegeben; nicht passende Varianten fallen weg.
+- Das Fallbild wird aus dem ersten Algorithmus berechnet (gelöster Würfel, Algorithmus rückwärts).
+
+## Prüfen
+
+Es gibt kein Test-Framework.
+
+Die Skripte finden `public/` selbst (optional Pfad als Argument, Projekt- oder Website-Ordner).
+
+- `node tools/test-core.js`: Zug-Tests, Inverse und Memo-Selbsttest (Buchstaben abstrakt ausgeführt lösen den Würfel).
+- `node tools/gen-op.js`: Old-Pochmann-Daten neu erzeugen und mit echten Algorithmen durchlösen.
+- `node tools/check-site.js`: vor dem Hochladen. Alle Verweise aus `index.html`, Manifest und `sw.js` existieren,
+  jede JS-Datei ist eingebunden und im Offline-Cache, keine Entwickler-Dateien in `public/`.
+- Hinweis: Nach Wide-Zügen können Mittelsteine im 3D-Player in sich verdreht sein. Das ist unsichtbar und kein Fehler;
+  beim Prüfen von Solves nur Positionen vergleichen oder das Modell (`Cube.apply`) nehmen.
+- Nach Änderungen am Player im Browser über `window.__test` (Animations-Tab):
+  1. Nach `R` muss das Würfelchen mit Startposition `[1,0,1]` (FR-Kante) bei `[1,1,0]` liegen.
+  2. Ein Scramble vorwärts und danach invertiert rückwärts anwenden: Alle Würfelchen müssen
+     wieder auf ihrer Startposition sein und eine Einheits-Rotation haben.
+- Timer-Rechnung über `window.__timer` (`avgOf`, `fmt`).
+
+Nach Änderungen an der Oberfläche Screenshots bei 390 × 844 px und bei 1280 × 800 px ansehen.

@@ -1,0 +1,5 @@
+# Zeilenenden einheitlich LF; Fremdbibliotheken und Bilder unverändert speichern
+* text=auto eol=lf
+public/vendor/** -text -diff
+*.png binary
+*.ico binary

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blind-Cubing</title>
+<meta name="description" content="Zauberwürfel-Trainer: Speedcubing-Timer mit Averages, Blind-Memo nach Old Pochmann, Buchstabenschema-Trainer und CFOP-Algorithmen (F2L, OLL, PLL) mit 3D-Animation.">
+<meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-tab="trainer">
+<div class="top">
+  <div class="brand"><i id="brandIcon"></i><span>Blind-Cubing</span></div>
+  <nav class="tabs" role="tablist" aria-label="Bereiche">
+    <button type="button" role="tab" data-tab="timer" aria-controls="pTi"><svg viewBox="0 0 24 24"><path d="M9 2h6v2H9zM12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm-1 2v4.4l3.3 2 1-1.7-2.3-1.4V10z"/></svg><span>Timer</span></button>
+    <button type="button" role="tab" data-tab="memo" aria-controls="pM"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/><path d="M3 21 21 3" stroke="currentColor" stroke-width="2"/></svg><span>Memo</span></button>
+    <button type="button" role="tab" data-tab="cycle" aria-controls="pC"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 7.7 5.8l1.9-.6A10 10 0 0 0 4 6.3V3H2v7h7V8H5.5A8 8 0 0 1 12 4zm7 10h-7v2h3.5A8 8 0 0 1 4.3 14.2l-1.9.6A10 10 0 0 0 20 17.7V21h2v-7z"/></svg><span>Quiz</span></button>
+    <button type="button" role="tab" data-tab="trainer" aria-controls="pT"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm11.6 0h2l2.9 7h-2l-.6-1.6h-2.6l-.6 1.6h-2zm1 2.4-.8 2h1.6z"/></svg><span>Buchstaben</span></button>
+    <button type="button" role="tab" data-tab="algs" aria-controls="pA"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 6h10v2H4zm0 6h16v2H4zm13-7 4 2-4 2z"/></svg><span>Algs</span></button>
+    <button type="button" role="tab" data-tab="saved" aria-controls="pSv"><svg viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1zm1 2v14.3l5-3.2 5 3.2V4z"/></svg><span>Gespeichert</span></button>
+    <button type="button" role="tab" data-tab="guide" aria-controls="pG"><svg viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v16h12V4zm2 2h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"/></svg><span>Anleitung</span></button>
+    <button type="button" role="tab" data-tab="scramble" aria-controls="pS"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8zM5 9.7l6 3.4v6.6l-6-3.4zm8 10v-6.6l6-3.4v6.6z"/></svg><span>Animation</span></button>
+  </nav>
+</div>
+
+<main class="app">
+
+  <!-- ===================== Timer ===================== -->
+  <section class="page wide" id="pTi" role="tabpanel" hidden>
+    <div class="ti-grid">
+      <div class="ti-main">
+        <div class="ti-bar ti-hide">
+          <select id="tiSession" aria-label="Session"></select>
+          <div class="seg" id="tiEvent"><button type="button" data-v="333">3x3</button><button type="button" data-v="333bf">3BLD</button></div>
+          <button type="button" class="icon-btn" id="tiOptsBtn" aria-label="Timer-Einstellungen" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+        </div>
+        <div class="ti-opts ti-hide" id="tiOpts" hidden>
+          <label><input type="checkbox" id="optInsp"> 15 s Inspection (WCA)</label>
+          <label><input type="checkbox" id="optHide"> Zeit beim Lösen ausblenden</label>
+          <label><input type="checkbox" id="optFocus" checked> Beim Lösen alles andere ausblenden</label>
+          <div class="ti-sessbtns">
+            <button type="button" id="sessNew">Neue Session</button>
+            <button type="button" id="sessRename">Umbenennen</button>
+            <button type="button" id="sessDel">Session löschen</button>
+            <button type="button" id="sessExport">Exportieren</button>
+          </div>
+        </div>
+        <div class="scr-box ti-hide">
+          <div class="scr-text" id="tiScr"></div>
+          <div class="scr-btns">
+            <button type="button" class="icon-btn" id="tiNewScr" aria-label="Neues Scramble" title="Neues Scramble"><svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg></button>
+            <button type="button" class="icon-btn" id="tiAnimScr" aria-label="Scramble animieren" title="In der Animation zeigen"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8z"/></svg></button>
+            <button type="button" class="icon-btn" id="tiSaveScr" aria-label="Scramble speichern" title="Scramble speichern"><svg viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1zm1 2v14.3l5-3.2 5 3.2V4z"/></svg></button>
+          </div>
+        </div>
+        <div class="ti-display" id="tiDisplay" tabindex="0" aria-live="off">
+          <div class="ti-time" id="tiTime">0,00</div>
+          <div class="ti-hint" id="tiHint">Leertaste halten und loslassen · oder hier antippen</div>
+        </div>
+        <div class="ti-last ti-hide" id="tiLast"></div>
+        <div class="bld ti-hide" id="tiBld" hidden>
+          <div class="bld-head"><b>Memo (Old Pochmann)</b><button type="button" id="tiBldShow">Memo anzeigen</button></div>
+          <div class="bld-body" id="tiBldBody" hidden></div>
+        </div>
+        <div class="ti-preview ti-hide" id="tiPreview"></div>
+      </div>
+      <div class="ti-side ti-hide">
+        <div class="ti-stats" id="tiStats"></div>
+        <div class="ti-listhead"><b>Zeiten</b><span id="tiCount"></span></div>
+        <ol class="ti-list" id="tiList" reversed></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Memo-Trainer ===================== -->
+  <section class="page" id="pM" role="tabpanel" hidden>
+    <h1>Memo-Trainer</h1>
+    <p class="sub">Zufalls-Scramble mit Weiß oben und Grün vorne. Merke dir die Buchstaben wie beim Blindlösen und prüfe sie.</p>
+    <div class="scr-box">
+      <div class="scr-text" id="mScr"></div>
+      <div class="scr-btns">
+        <button type="button" class="icon-btn" id="mNew" aria-label="Neues Scramble" title="Neues Scramble"><svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg></button>
+        <button type="button" class="icon-btn" id="mAnim" aria-label="Scramble animieren" title="In der Animation zeigen"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8z"/></svg></button>
+        <button type="button" class="icon-btn" id="mSave" aria-label="Scramble speichern" title="Scramble speichern"><svg viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1zm1 2v14.3l5-3.2 5 3.2V4z"/></svg></button>
+      </div>
+    </div>
+    <div class="card netcard">
+      <div class="netwrap" id="mNet"></div>
+      <div class="netopts">
+        <label><input type="checkbox" id="mLetters"> Buchstaben zeigen</label>
+        <span class="memo-clock" id="mClock">0,0 s</span>
+      </div>
+    </div>
+    <div class="card form">
+      <label class="frow"><span>Buffer</span><select id="mBuffer"></select></label>
+      <label class="frow"><span>Kanten</span><input type="text" id="mInE" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. AB CD EF"></label>
+      <label class="frow"><span>Ecken</span><input type="text" id="mInC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. GH IJ"></label>
+      <label class="frow"><span>Parität?</span><span class="seg" id="mPar"><button type="button" data-v="0">Nein</button><button type="button" data-v="1">Ja</button></span></label>
+      <div class="btnrow">
+        <button type="button" class="primary" id="mCheck">Prüfen</button>
+        <button type="button" id="mShow">Lösung zeigen</button>
+      </div>
+      <div class="memo-result" id="mResult"></div>
+    </div>
+    <div class="card memo-sol" id="mSol" hidden></div>
+    <div class="memo-score" id="mScore"></div>
+    <details>
+      <summary>Eigenes Scramble</summary>
+      <textarea id="mOwn" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="z. B. R U R' U'"></textarea>
+      <div class="btnrow"><button type="button" class="primary" id="mOwnApply">Übernehmen</button><span class="err" id="mErr"></span></div>
+    </details>
+    <details>
+      <summary>So entsteht die Buchstabenfolge</summary>
+      <div class="legend">
+        <p>Du startest beim <b>Buffer</b>. Der Sticker, der dort liegt, gehört an einen anderen Platz: Dessen Buchstabe ist der erste. Dann schaust du, welcher Sticker auf diesem Platz liegt, und so weiter.</p>
+        <p>Kommt der Buffer-Stein selbst wieder an die Reihe, ist ein Zyklus fertig. Gibt es noch ungelöste Steine, beginnt ein <b>Zyklus-Bruch</b>: Du schießt zu einem beliebigen ungelösten Stein (hier: dem mit dem kleinsten Buchstaben) und verfolgst von dort weiter, bis du wieder bei diesem Stein ankommst.</p>
+        <p>Gekippte Kanten und verdrehte Ecken, die schon am richtigen Platz sind, ergeben zwei Buchstaben desselben Steins.</p>
+        <p><b>Parität</b>: Ist die Zahl der Kanten-Buchstaben ungerade, brauchst du nach den Kanten den Paritäts-Algorithmus (bei Old Pochmann z. B. ein Ra-Perm).</p>
+        <p>Die Buchstaben kommen aus deinem Schema im Tab „Buchstaben“.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================== Zyklus-Quiz ===================== -->
+  <section class="page" id="pC" role="tabpanel" hidden>
+    <h1>Zyklus-Quiz</h1>
+    <p class="sub">Verfolge die Buchstaben Schritt für Schritt – mit Zyklus-Brüchen. Ziehe den Würfel zum Drehen.</p>
+    <div class="cq-bar">
+      <div class="seg" id="cqType"><button type="button" data-v="e">Kanten</button><button type="button" data-v="c">Ecken</button></div>
+      <select id="cqSrc" aria-label="Scramble-Quelle"></select>
+    </div>
+    <div class="scr-box">
+      <div class="scr-text" id="cqScr"></div>
+      <div class="scr-btns"><button type="button" class="icon-btn" id="cqNew" aria-label="Neues Scramble" title="Neues Scramble"><svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg></button></div>
+    </div>
+    <div class="stage" id="cqStage">
+      <div class="hint" id="cqHint">Weiß oben · Grün vorne · ziehen zum Drehen</div>
+      <button class="pill" id="cqPeek" type="button">Spicken</button>
+      <button class="pill p2" id="cqEasy" type="button" title="Easy-Modus: zeigt, welche Steine schon erledigt sind">Easy</button>
+      <div class="scene" id="cqScene"><div class="cube" id="cqCube"></div></div>
+      <div class="views" id="cqViews"></div>
+    </div>
+    <div class="cq-easy" id="cqEasyLeg" hidden></div>
+    <div class="cq-prompt" id="cqPrompt"></div>
+    <div class="cq-feedback" id="cqFb" aria-live="polite"></div>
+    <div class="cq-why" id="cqWhy" hidden></div>
+    <div class="cq-memo" id="cqMemo"></div>
+    <div class="keys" id="cqKeys"></div>
+    <div class="cq-actions">
+      <button type="button" id="cqBuf">Buffer erreicht<small>optional · kein Buchstabe · Enter</small></button>
+      <button type="button" id="cqDone">Fertig<small>alle Steine erledigt · Umschalt+Enter</small></button>
+      <button type="button" id="cqTip" class="tip">💡 Tipp<small id="cqTipLvl">Stufe 1 von 3 · Taste ?</small></button>
+    </div>
+    <div class="cq-score" id="cqScore"></div>
+    <details>
+      <summary>Einstellungen</summary>
+      <div class="form">
+        <label class="frow"><span>Buffer</span><select id="cqBuffer"></select></label>
+        <label class="frow"><span>Markierung zeigen, wo du hinschauen musst</span><input type="checkbox" id="cqHelp"></label>
+        <label class="frow"><span>Nur Scrambles mit Zyklus-Bruch</span><input type="checkbox" id="cqNeedBreak"></label>
+        <label class="frow"><span>Begründung nach jedem Schritt zeigen</span><input type="checkbox" id="cqExplain"></label>
+      </div>
+    </details>
+    <details>
+      <summary>Die Regeln</summary>
+      <div class="legend">
+        <p><b>Verfolgen:</b> Schau auf den Sticker im Buffer. Wohin gehört er? Dessen Buchstabe kommt als Nächstes. Dann schaust du auf diesen Platz – und so weiter.</p>
+        <p><b>Buffer erreicht:</b> Triffst du auf einen Sticker des Buffer-Steins, ist der erste Zyklus zu. Dafür schreibst du <b>keinen</b> Buchstaben. Im Quiz kannst du das mit „Buffer erreicht“ bestätigen oder – wie im Video – gleich den Buchstaben für den Zyklus-Bruch tippen.</p>
+        <p><b>Zyklus-Bruch:</b> Sind noch Steine falsch, wähle einen beliebigen davon und schreib einen seiner Buchstaben. Verfolge weiter, bis du wieder bei diesem Stein ankommst – <b>diesen letzten Buchstaben schreibst du immer</b> (kommt der Stein gedreht zurück, ist es der andere Sticker).</p>
+        <p><b>Buffer liegt schon richtig:</b> Dann ist der erste Zyklus leer – sofort „Buffer erreicht“, und schon der erste geschriebene Zyklus ist ein Bruch (mit End-Buchstabe).</p>
+        <p><b>Easy-Modus</b> (Knopf am Würfel): Steine, die schon in einem Zyklus sind, werden abgedunkelt (✓) – der Stein, auf den du gerade schaust, erst beim nächsten Schritt –, schon gelöste bekommen einen grünen Rahmen, der Bruch-Stein einen orangen. Hell bleibt nur, was noch offen ist. Runden mit Easy zählen nicht als „perfekt“.</p>
+        <p><b>Ecken kommen oft gedreht zurück:</b> Der End-Buchstabe eines Bruchs ist dann ein anderer Buchstabe derselben Ecke (z. B. Bruch zu B, Ende mit Q – beides die Ecke oben hinten rechts).</p>
+        <p><b>Fertig:</b> wenn kein Stein mehr übrig ist. Richtig liegende Steine lässt du aus.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================== Buchstaben-Trainer ===================== -->
+  <section class="page" id="pT" role="tabpanel" hidden>
+    <h1>Buchstabenschema</h1>
+    <p class="sub">Welcher Buchstabe gehört zur markierten Stelle?</p>
+
+    <div class="stage" id="stage">
+      <div class="hint" id="hint">Weiß oben · Grün vorne</div>
+      <button class="pill" id="peek" type="button">Spicken</button>
+      <div class="scene" id="scene"><div class="cube" id="cube"></div></div>
+      <div class="net" id="net"></div>
+      <div class="views" id="views"></div>
+    </div>
+
+    <div class="prompt" id="prompt"></div>
+    <div class="keys" id="keys"></div>
+
+    <div class="stats">
+      <div class="stat"><div class="v" id="sOk">0</div><div class="k">Richtig</div></div>
+      <div class="stat"><div class="v" id="sBad">0</div><div class="k">Falsch</div></div>
+      <div class="stat"><div class="v" id="sStreak">0</div><div class="k">Serie (Best <span id="sBest">0</span>)</div></div>
+      <div class="stat"><div class="v" id="sTime">–</div><div class="k">Ø Zeit</div></div>
+    </div>
+    <div class="weak" id="weak"></div>
+
+    <details id="settings">
+      <summary>Einstellungen</summary>
+      <div class="row"><span>Würfel</span>
+        <div class="seg" data-k="cube"><button data-v="solved">Gelöst</button><button data-v="mixed">Gemischt</button></div></div>
+      <p class="small mixnote">Gemischt: Der Würfel wird vor jeder Frage verdreht. Gefragt ist der Buchstabe des markierten <b>Stickers</b> (wohin er gehört), nicht der Platz. Beim Tippen suchst du, wo der Sticker gerade liegt. Die Farben-Auswahl filtert nach der Farbe des Stickers.</p>
+      <div class="row"><span>Steine</span>
+        <div class="seg" data-k="pieces"><button data-v="c">Ecken</button><button data-v="e">Kanten</button><button data-v="both">Beide</button></div></div>
+      <div class="row colrow"><span>Farben</span>
+        <div class="colors" id="colors"></div></div>
+      <div class="row"><span>Modus</span>
+        <div class="seg" data-k="mode"><button data-v="name">Buchstabe nennen</button><button data-v="find">Stelle tippen</button></div></div>
+      <div class="row"><span>Ansicht</span>
+        <div class="seg" data-k="view"><button data-v="3d">3D</button><button data-v="net">Netz</button></div></div>
+      <div class="row"><span>Buffer auslassen</span>
+        <select id="buffer"></select></div>
+      <div class="schema">
+        <label for="schC">Ecken-Buchstaben (24)</label>
+        <input type="text" id="schC" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="msg" id="msgC"></div>
+        <label for="schE">Kanten-Buchstaben (24)</label>
+        <input type="text" id="schE" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="msg" id="msgE"></div>
+        <p class="small">Reihenfolge: Oben, Links, Vorne, Rechts, Hinten, Unten. Pro Seite 4 Stellen im Uhrzeigersinn: Ecken ab oben links, Kanten ab oben. Oben wird von oben gesehen (Hinten ist oben), Unten von unten gesehen (Vorne ist oben). Voreinstellung: Speffz. Das Schema gilt auch für den Memo-Trainer und den Timer.</p>
+      </div>
+      <div class="btnline">
+        <button type="button" id="resetSchema">Speffz wiederherstellen</button>
+        <button type="button" id="resetStats">Statistik zurücksetzen</button>
+      </div>
+    </details>
+    <details id="backup">
+      <summary>Daten sichern und übertragen</summary>
+      <p class="small">Alle Daten (Timer-Zeiten, Schema, Statistik, gespeicherte Scrambles, Einstellungen) liegen nur in diesem Browser.
+        Mit einer Sicherung nimmst du sie mit, z. B. von der Desktop-App auf die Website oder aufs Handy.</p>
+      <div class="btnline">
+        <button type="button" id="bkExport">Sicherung herunterladen</button>
+        <button type="button" id="bkImport">Sicherung einlesen</button>
+      </div>
+      <input type="file" id="bkFile" accept="application/json,.json" hidden>
+      <div class="msg" id="bkMsg" aria-live="polite"></div>
+    </details>
+  </section>
+
+  <!-- ===================== Algorithmen ===================== -->
+  <section class="page wide" id="pA" role="tabpanel" hidden>
+    <h1>Algorithmen (CFOP)</h1>
+    <p class="sub">Gelb oben, Grün vorne (weißes Kreuz unten). Tippe einen Fall an, um ihn in 3D zu sehen.</p>
+    <div class="alg-bar">
+      <div class="seg" id="algSet"><button type="button" data-v="F2L">F2L</button><button type="button" data-v="OLL">OLL</button><button type="button" data-v="PLL">PLL</button></div>
+      <input type="search" id="algSearch" placeholder="Suchen, z. B. T, 27, Fisch" aria-label="Algorithmen suchen">
+    </div>
+    <p class="small" id="algNote"></p>
+    <div id="algList"></div>
+  </section>
+
+  <!-- ===================== Gespeicherte Scrambles ===================== -->
+  <section class="page" id="pSv" role="tabpanel" hidden>
+    <h1>Gespeicherte Scrambles</h1>
+    <p class="sub">Übungs-Scrambles mit Lösung. Halte den Würfel nach dem Scramble mit Weiß oben und Grün vorne.</p>
+    <div class="sv-bar">
+      <div class="seg" id="svFilter"><button type="button" data-v="all">Alle</button><button type="button" data-v="e">Kanten</button><button type="button" data-v="c">Ecken</button><button type="button" data-v="both">Beides</button></div>
+      <button type="button" class="sv-add" id="svAddBtn">+ Neu</button>
+    </div>
+    <form class="card sv-form" id="svForm" hidden>
+      <label class="frow"><span>Name</span><input type="text" id="svName" maxlength="60" placeholder="z. B. Tracing Edges Practice 4"></label>
+      <label class="frow col"><span>Scramble</span><textarea id="svScr" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="R U R' U' … oder Foto erkennen lassen"></textarea></label>
+      <div class="ocr" data-ocr-target="svScr"></div>
+      <p class="small">Foto wählen, hierher ziehen oder einen Screenshot mit Strg+V einfügen. Das Bild bleibt auf deinem Gerät.</p>
+      <label class="frow"><span>Übt</span><span class="seg" id="svType"><button type="button" data-v="e">Kanten</button><button type="button" data-v="c">Ecken</button><button type="button" data-v="both">Beides</button></span></label>
+      <label class="frow" id="svSolERow"><span>Lösung Kanten</span><input type="text" id="svSolE" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="leer = wird berechnet"></label>
+      <label class="frow" id="svSolCRow"><span>Lösung Ecken</span><input type="text" id="svSolC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="leer = wird berechnet"></label>
+      <div class="btnrow"><button type="submit" class="primary">Speichern</button><button type="button" id="svCancel">Abbrechen</button><span class="err" id="svErr"></span></div>
+    </form>
+    <div id="svList"></div>
+    <div class="btnline sv-foot"><button type="button" id="svRestore">Beispiel-Scrambles wiederherstellen</button></div>
+  </section>
+
+  <!-- ===================== Anleitung Blindlösen ===================== -->
+  <section class="page guide" id="pG" role="tabpanel" hidden>
+    <h1>Blind lösen mit Old Pochmann</h1>
+    <p class="sub">Die einfachste Methode zum Blindlösen. Du brauchst nur drei Algorithmen und ein paar kurze Setup-Züge.</p>
+
+    <nav class="g-toc" aria-label="Inhalt">
+      <a href="#g1">1. Idee</a><a href="#g2">2. Halten</a><a href="#g3">3. Buchstaben</a><a href="#g4">4. Memo</a>
+      <a href="#g5">5. Kanten</a><a href="#g6">6. Parität</a><a href="#g7">7. Ecken</a><a href="#g8">8. Beispiel</a><a href="#g9">9. Üben</a>
+    </nav>
+
+    <div class="card g-sec" id="g1">
+      <h2>1. Die Idee</h2>
+      <p>Du schaust dir den Würfel einmal an, merkst dir eine Folge von Buchstaben, setzt die Augenbinde auf und löst nur aus dem Gedächtnis.</p>
+      <p>Old Pochmann löst <b>einen Stein nach dem anderen</b>. Es gibt einen festen Startplatz, den <b>Buffer</b>. Mit einem Tausch-Algorithmus bringst du den Stein, der im Buffer liegt, an seinen richtigen Platz. Dabei kommt ein neuer Stein in den Buffer – und so weiter.</p>
+      <ol class="g-steps">
+        <li><b>Halten:</b> Weiß oben, Grün vorne.</li>
+        <li><b>Memo:</b> Buchstabenfolge für Kanten und Ecken merken.</li>
+        <li><b>Augen zu.</b></li>
+        <li><b>Kanten lösen:</b> pro Buchstabe Setup-Züge, T-Perm, Setup zurück.</li>
+        <li><b>Parität</b> (nur bei ungerader Zahl Kanten-Buchstaben).</li>
+        <li><b>Ecken lösen:</b> pro Buchstabe Setup-Züge, Y-Perm, Setup zurück.</li>
+        <li><b>Augen auf.</b> Fertig!</li>
+      </ol>
+    </div>
+
+    <div class="card g-sec" id="g2">
+      <h2>2. Halten</h2>
+      <p>Halte den Würfel immer mit <b>Weiß oben und Grün vorne</b> (Rot rechts). Diese Haltung änderst du während des ganzen Solves nicht – keine Rotationen wie x, y oder z.</p>
+      <p>Steht im Scramble am Ende ein Wide-Zug (z. B. <code>Rw'</code>), drehst du den Würfel vor dem Memo zurück in diese Haltung.</p>
+    </div>
+
+    <div class="card g-sec" id="g3">
+      <h2>3. Das Buchstabenschema</h2>
+      <p>Jeder Sticker (außer den Mitten) bekommt einen Buchstaben. Ecken und Kanten haben je 24 Sticker, darum reicht A bis X zweimal. Üblich ist <b>Speffz</b>: Pro Seite im Uhrzeigersinn, Seiten in der Reihenfolge Oben, Links, Vorne, Rechts, Hinten, Unten.</p>
+      <div class="g-net" id="gNet"></div>
+      <p class="small">Die Buchstaben oben sind dein aktuelles Schema. Lernen kannst du es im Tab <a href="#trainer">Buchstaben</a> – am besten auch mit „Würfel: Gemischt“.</p>
+    </div>
+
+    <div class="card g-sec" id="g4">
+      <h2>4. Memo: die Buchstabenfolge finden</h2>
+      <p>Kanten und Ecken merkst du dir getrennt, zuerst die Kanten. So gehst du vor:</p>
+      <ol class="g-steps">
+        <li>Schau auf den <b>Buffer</b> (Kanten: oben rechts, Sticker <b id="gBufE"></b>; Ecken: oben hinten links, Sticker <b id="gBufC"></b>).</li>
+        <li>Welche Farben hat der Sticker dort? Er gehört an einen bestimmten Platz. <b>Dessen Buchstabe</b> ist dein erster Buchstabe.</li>
+        <li>Schau jetzt auf diesen Platz: Welcher Sticker liegt dort? Wohin gehört er? Das ist der nächste Buchstabe.</li>
+        <li>Weiter so, bis du auf einen Sticker des Buffer-Steins triffst. Dann ist der Zyklus zu.</li>
+        <li>Sind noch Steine falsch, beginnst du einen <b>Zyklus-Bruch</b>: Nimm einen beliebigen falschen Stein, schreib seinen Buchstaben auf und verfolge von dort weiter, bis du wieder bei diesem Stein ankommst (er kommt dann ein zweites Mal vor).</li>
+        <li>Steine am richtigen Platz und richtig gedreht lässt du aus. Ein Stein am richtigen Platz, aber gekippt, ergibt zwei Buchstaben desselben Steins.</li>
+      </ol>
+      <p><b>Kurz gesagt:</b> Im <b>ersten</b> Zyklus (ab dem Buffer) schreibst du den End-Buchstaben <b>nicht</b> – das wäre ja der Buffer. Bei <b>jedem Zyklus-Bruch</b> schreibst du den End-Buchstaben <b>immer</b>, z. B. <code>D R A D</code>.</p>
+      <p><b>Sonderfälle:</b></p>
+      <ul class="g-steps">
+        <li><b>Buffer liegt schon am Platz</b> (gelöst oder gedreht): Der erste Zyklus ist sofort zu. Du startest direkt mit einem Zyklus-Bruch.</li>
+        <li><b>Bruch-Stein kommt gedreht zurück:</b> Notiere den Sticker, auf dem du landest – das kann ein anderer Buchstabe desselben Steins sein (z. B. Bruch zu A, Ende mit Q).</li>
+        <li><b>Verdrehte Ecke am Platz:</b> Achte darauf, auf welcher Seite die Farbe sitzt. Beispiel: Bruch zu O, der Sticker dort ist gelb, also geht es auf die gelbe Seite: W. Ergebnis <code>O W</code>.</li>
+      </ul>
+      <p><b>Merken:</b> Fasse die Buchstaben zu Paaren zusammen und mach aus jedem Paar ein Wort oder Bild (z. B. „BR“ = Brot, „KL“ = Klavier). Die Bilder verbindest du zu einer kleinen Geschichte. Kanten sind oft 10–14 Buchstaben, Ecken 6–9.</p>
+      <p class="small">Üben kannst du das im Tab <a href="#memo">Memo</a>. Dort wird deine Folge geprüft.</p>
+    </div>
+
+    <div class="card g-sec" id="g5">
+      <h2>5. Kanten lösen</h2>
+      <p>Buffer: <b>oben rechts</b> (Sticker <b class="gBufE2"></b>). Der T-Perm tauscht den Buffer mit dem Platz <b>oben links</b> (Sticker <b id="gSwapE"></b>):</p>
+      <div class="g-alg"><code id="gEdgeAlg"></code><button type="button" class="g-play" data-play="edge">▶ ansehen</button></div>
+      <p>Für jeden Buchstaben:</p>
+      <ol class="g-steps">
+        <li><b>Setup-Züge</b> aus der Tabelle: Sie bringen den Ziel-Platz nach oben links, ohne den Buffer zu bewegen.</li>
+        <li><b>T-Perm</b>.</li>
+        <li><b>Setup rückwärts</b> (umgekehrte Reihenfolge, jede Richtung umgedreht).</li>
+      </ol>
+      <p class="small">Buchstaben des Buffer-Steins kommen im Memo nie vor. Tippe auf eine Zeile, um den ganzen Ablauf in 3D zu sehen.</p>
+      <div class="g-tbl" id="gEdgeTbl"></div>
+    </div>
+
+    <div class="card g-sec" id="g6">
+      <h2>6. Parität</h2>
+      <p>Jeder T-Perm vertauscht nebenbei auch zwei Ecken oben rechts. Bei einer geraden Zahl Kanten-Buchstaben hebt sich das auf. Hat dein Kanten-Memo eine <b>ungerade</b> Zahl Buchstaben, bleiben diese zwei Ecken vertauscht. Dann machst du <b>nach den Kanten und vor den Ecken</b> diesen Algorithmus:</p>
+      <div class="g-alg"><code id="gParAlg"></code><button type="button" class="g-play" data-play="parity">▶ ansehen</button></div>
+      <p>Das ist ein Ra-Perm mit einem U' am Ende. Das Ecken-Memo bleibt dabei genau so, wie du es dir gemerkt hast.</p>
+    </div>
+
+    <div class="card g-sec" id="g7">
+      <h2>7. Ecken lösen</h2>
+      <p>Buffer: <b>oben hinten links</b> (Sticker <b class="gBufC2"></b>). Dieser abgewandelte Y-Perm (ohne das F am Anfang und das F' am Ende) tauscht den Buffer mit dem Platz <b>rechts unten vorne</b> (Sticker <b id="gSwapC"></b>):</p>
+      <div class="g-alg"><code id="gCornerAlg"></code><button type="button" class="g-play" data-play="corner">▶ ansehen</button></div>
+      <p>Für jeden Buchstaben: Setup, Y-Perm, Setup rückwärts – genau wie bei den Kanten.</p>
+      <div class="g-tbl" id="gCornerTbl"></div>
+    </div>
+
+    <div class="card g-sec" id="g8">
+      <h2>8. Beispiel-Solve</h2>
+      <p>Ein Zufalls-Scramble, durchgerechnet mit deinem Schema.</p>
+      <div class="scr-box"><div class="scr-text" id="gExScr"></div>
+        <div class="scr-btns"><button type="button" class="icon-btn" id="gExNew" aria-label="Neues Beispiel" title="Neues Beispiel"><svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg></button></div></div>
+      <div class="g-net" id="gExNet"></div>
+      <div id="gExMemo"></div>
+      <ol class="g-exsteps" id="gExSteps"></ol>
+      <div class="btnrow"><button type="button" class="primary" id="gExPlay">Ganzen Solve in 3D abspielen</button><button type="button" id="gExScrAnim">Nur Scramble zeigen</button></div>
+    </div>
+
+    <div class="card g-sec" id="g9">
+      <h2>9. So übst du am besten</h2>
+      <ol class="g-steps">
+        <li><b>T-Perm, Y-Perm und Parität</b> auswendig und flüssig können (Tab <a href="#algs">Algs</a>).</li>
+        <li><b>Schema lernen</b>, bis du jeden Sticker sofort benennen kannst – auch am gemischten Würfel (Tab <a href="#trainer">Buchstaben</a>).</li>
+        <li><b>Memo üben</b> ohne zu lösen (Tab <a href="#memo">Memo</a>).</li>
+        <li><b>Mit offenen Augen</b> nach Memo lösen: Buchstabe für Buchstabe, Setup – Algorithmus – Setup zurück.</li>
+        <li><b>Blind</b>: im <a href="#timer">Timer</a> den Modus 3BLD wählen. Nach dem Solve siehst du dort das richtige Memo und kannst Fehler finden.</li>
+      </ol>
+      <p><b>Typische Fehler:</b> Setup nicht richtig zurückgedreht, Würfel während des Solves gekippt, ein Buchstabe vergessen oder doppelt ausgeführt, Parität vergessen. Sag die Buchstaben beim Lösen leise mit und zähle die Paare.</p>
+    </div>
+  </section>
+
+  <!-- ===================== Scramble-Animation ===================== -->
+  <section class="page" id="pS" role="tabpanel" hidden>
+    <h1>Scramble-Animation</h1>
+    <p class="sub">Halte den Würfel mit Weiß oben und Grün vorne, dann mach jeden Zug mit.</p>
+    <div id="animPlayer"></div>
+    <details>
+      <summary>Anderes Scramble eingeben</summary>
+      <textarea id="scr" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="ocr" data-ocr-target="scr"></div>
+      <div class="btnrow">
+        <button type="button" class="primary" id="apply">Übernehmen</button>
+        <button type="button" id="rnd">Zufalls-Scramble</button>
+        <button type="button" id="def">Scramble aus dem Bild</button>
+        <span class="err" id="err"></span>
+      </div>
+    </details>
+    <details>
+      <summary>Was bedeuten die Zeichen?</summary>
+      <div class="legend">
+        <p><b>R</b> rechts · <b>L</b> links · <b>U</b> oben · <b>D</b> unten · <b>F</b> vorne · <b>B</b> hinten</p>
+        <p><b>R</b> ohne Zusatz: Diese Seite eine Vierteldrehung im Uhrzeigersinn, so als würdest du direkt auf diese Seite schauen.</p>
+        <p><b>R'</b> mit Strich: gegen den Uhrzeigersinn.</p>
+        <p><b>R2</b> eine halbe Drehung (180°), die Richtung ist egal.</p>
+        <p><b>Rw</b> oder <b>r</b>: zwei Schichten zusammen, die Seite plus die mittlere Scheibe daneben.</p>
+        <p><b>M</b>, <b>E</b>, <b>S</b>: nur die mittlere Scheibe (M wie L, E wie D, S wie F).</p>
+        <p><b>x</b>, <b>y</b>, <b>z</b>: den ganzen Würfel drehen (wie R, U, F).</p>
+        <p>Die Wide-Züge am Ende (wie <b>Rw'</b> und <b>Uw2</b>) sind bei Blind-Scrambles normal. Sie drehen den ganzen Würfel in eine zufällige Lage. Danach ist Weiß also nicht mehr unbedingt oben.</p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<dialog id="algDlg" aria-labelledby="algDlgTitle">
+  <div class="dlg-head">
+    <div class="dlg-case" id="algDlgCase"></div>
+    <div class="dlg-title"><h2 id="algDlgTitle"></h2><span id="algDlgGroup"></span></div>
+    <button type="button" class="icon-btn" id="algDlgClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+  </div>
+  <div class="dlg-body">
+    <div id="algPlayer"></div>
+    <div class="dlg-algs"><b>Varianten</b><ol id="algDlgList"></ol>
+      <p class="small">Die Animation startet beim abgebildeten Fall. Varianten mit vorangestelltem U-Zug lösen denselben Fall aus einem anderen Blickwinkel.</p></div>
+  </div>
+</dialog>
+
+<script src="js/cube.js"></script>
+<script src="js/app.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="js/player3d.js"></script>
+<script src="js/trainer.js"></script>
+<script src="js/memo.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/alg-data.js"></script>
+<script src="js/algs.js"></script>
+<script src="js/scramble.js"></script>
+<script src="js/op-data.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/saved.js"></script>
+<script src="js/ocr.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/backup.js"></script>
+<script>App.start();</script>
+</body>
+</html>

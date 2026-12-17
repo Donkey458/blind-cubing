@@ -1,0 +1,4 @@
+# Netlify: veröffentlicht nur den Website-Ordner. Kein Build-Schritt nötig.
+[build]
+  publish = "public"
+  command = "node tools/check-site.js"

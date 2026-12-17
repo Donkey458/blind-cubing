@@ -1,0 +1,26 @@
+﻿/* Offline-Cache für die gehostete Version (https). Bei Änderungen an Dateien VERSION hochzählen.
+   tools/check-site.js prüft, dass jede Datei hier existiert und jede Seite/JS-Datei hier steht. */
+const VERSION = 'bc-v15';
+const FILES = [
+  './', 'index.html', 'css/app.css', 'manifest.webmanifest',
+  'js/cube.js', 'js/app.js', 'js/player3d.js', 'js/trainer.js', 'js/memo.js', 'js/timer.js',
+  'js/alg-data.js', 'js/algs.js', 'js/scramble.js', 'js/op-data.js', 'js/guide.js', 'js/saved.js', 'js/ocr.js', 'js/quiz.js',
+  'js/backup.js',
+  'vendor/three.min.js',
+  'icons/icon-192.png', 'icons/icon-512.png',
+  // vendor/ocr (ca. 8 MB) wird nicht vorab geladen, sondern beim ersten Foto über den fetch-Handler zwischengespeichert
+];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// Netz zuerst (damit Änderungen sofort ankommen), sonst aus dem Cache. Nur erfolgreiche Antworten speichern.
+self.addEventListener('fetch', e => {
+  if(e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(e.request).then(r => { if(r.ok){ const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); } return r; })
+      .catch(() => caches.match(e.request, {ignoreSearch:true}).then(r => r || caches.match('index.html')))
+  );
+});
