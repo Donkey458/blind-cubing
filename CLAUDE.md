@@ -59,6 +59,18 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
 - `js/profile.js`: Profil-Dashboard (`#pP`). Liest beim Öffnen des Tabs alle Keys (nur lesen) und rechnet Kacheln,
   Aktivitäts-Kalender (18 Wochen) und Karten je Bereich aus. Timer-Werte über `window.__timer` (`rolling`, `avgOf`, `fmt`).
   Aktivität: `App.track(kind)` zählt je Tag (`tracing`, `letters`, `memo`); Timer-Solves kommen aus ihrem Datum `d`.
+- `js/sync.js`: Konto und Abgleich (Bereich `#pfAccount` im Profil). Direkt nach `app.js` laden: umhüllt
+  `localStorage.setItem` und merkt Änderungen an `KEYS` als dirty (Zeitpunkt). Abgleich 3 s nach einer Änderung (nur senden),
+  beim Start, beim Zurückkehren zur Seite und per Knopf; kommen dabei fremde Daten, werden sie gespeichert und die Seite lädt neu
+  (die Bereiche lesen ihre Daten nur beim Laden – ohne Neuladen würden sie sie beim nächsten Speichern überschreiben).
+  Nur aktiv, wenn `api/health` antwortet (also auf dem eigenen Server, nicht über file:// oder GitHub Pages).
+  Neue localStorage-Keys in `KEYS` hier **und** in `SYNC_KEYS` in `server/server.js` eintragen.
+- `../server/server.js`: Node 24 ohne Pakete (`node:sqlite`, scrypt). Konten (Benutzername + Passwort, keine E-Mail),
+  Session-Cookie `bc_session` (HttpOnly, Secure, SameSite=Lax), schreibende Anfragen brauchen Header `X-BC: 1`,
+  Bremse nach Fehlversuchen. `/api/sync` je Key mit rev; bei gleichzeitigen Änderungen werden Timer (Sessions nach id,
+  Solves nach d), Aktivität (Maximum je Tag) und Sammlung vereint, sonst gewinnt die neuere mtime. Liefert auch `public/` aus.
+  Lokal testen: Vorschau „blind-cubing-server“ (`node server/server.js --dev`, Port 5180, Testdaten in `server/data-dev`).
+  Mit zwei Origins (`localhost:5180` und `127.0.0.1:5180`) lassen sich zwei Geräte nachstellen.
 - `js/backup.js`: „Daten sichern und übertragen“ im Buchstaben-Tab (`#backup`). Export aller bekannten Keys
   als JSON `{app:'blind-cubing', version:1, date, data:{key: rohwert}}`, Import nur bekannter Keys nach Rückfrage,
   dann Neuladen. Neue localStorage-Keys dort in `KEYS` eintragen (reine Text-Werte zusätzlich in `RAW`).
@@ -76,7 +88,10 @@ Starten: Desktop-Verknüpfung „Blind-Cubing“ (Edge mit `--app=file:///…/bl
 `public/index.html` direkt im Browser öffnen oder `npx serve public` ausführen (Vorschau-Konfiguration „blind-cubing“).
 Wird `public/` verschoben oder umbenannt, die Desktop-Verknüpfung anpassen.
 
-Live: https://donkey458.github.io/blind-cubing/ (Repo `Donkey458/blind-cubing`, jeder Push auf `main` veröffentlicht).
+**Haupt-Adresse (mit Konto und Sync): https://blind-cubing.duckdns.org/** – eigener Server (Docker, Container `cube-api`
+aus `server/`, davor ein Caddy für https). Zugang, IP und Betriebsdetails stehen **nur lokal** in `SERVER-LOCAL.md`
+(in .gitignore; das Repo ist öffentlich, darum keine IPs, Schlüsselpfade oder Infos zu anderen Projekten committen).
+Zusätzlich ohne Konto: https://donkey458.github.io/blind-cubing/ (GitHub Pages, jeder Push auf `main`). Repo `Donkey458/blind-cubing`.
 Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, Vercel liest `vercel.json` (Header dort doppelt zu `_headers` pflegen), GitHub Pages nutzt den Workflow
 (Settings → Pages → Source „GitHub Actions“). Beide prüfen vorher mit `tools/check-site.js`.
 
@@ -103,6 +118,7 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   - `bld-algs-v1`: zuletzt gewähltes Set
   - `bld-cycquiz-v1`: Tracing (Steinart, Buffer, Hilfe, Quelle, Spicken, Easy, Serie, `st` = Statistik je Steinart;
     alte Gesamtzähler `rounds`/`perfect` werden beim ersten Laden als Kanten übernommen)
+  - `bld-sync-v1`: Konto-Zustand dieses Geräts `{user, rev, dirty:{key:mtime}, last}` (wird nicht synchronisiert)
   - `bld-activity-v1`: Aktivität je Tag `{days:{'JJJJ-MM-TT':{tracing, letters, memo}}}` (über `App.track`)
   - `bld-saved-v1`: gespeicherte Scrambles `{items:[{id,name,type:'e'|'c'|'both',scr,solE,solC}], removed, filter}`;
     fehlt der Key, gelten die Beispiele aus `DEFAULTS`. Neue Einträge in `DEFAULTS` (neue `id`) erscheinen

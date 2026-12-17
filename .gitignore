@@ -4,3 +4,6 @@ Thumbs.db
 *.log
 # lokale Claude-Einstellungen
 .claude/settings.local.json
+
+# lokale Server-Notizen (IP, Zugang) – nie hochladen
+SERVER-LOCAL.md

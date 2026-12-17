@@ -9,7 +9,7 @@ Lokal testen (http, darum ohne Secure-Cookie):
 COOKIE_SECURE=0 PORT=5180 node server/server.js
 ```
 
-Auf dem Oracle-Server (neben friend republic, Caddy dort leitet `blind-cubing.duckdns.org` an `cube-api:3000`):
+Auf dem Server (ein Caddy davor leitet `blind-cubing.duckdns.org` an `cube-api:3000`):
 
 ```
 cd ~/blind-cubing && git pull && cd server && sudo docker compose up -d --build

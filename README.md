@@ -1,6 +1,8 @@
 # Blind-Cubing
 
-Eine Web-App zum Zauberwürfel-Training: **https://donkey458.github.io/blind-cubing/**
+Eine Web-App zum Zauberwürfel-Training: **https://blind-cubing.duckdns.org/** (mit Konto: gleiche Daten auf iPad, Handy und PC)
+
+Ohne Konto auch auf https://donkey458.github.io/blind-cubing/
 
 Sie läuft auf dem Handy und am PC: Auf großen Bildschirmen steht der Würfel links und die Bedienung rechts
 daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
@@ -37,7 +39,7 @@ daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
   Parität, Ecken mit Y-Perm. Dazu Setup-Tabellen in deinem Schema (jede Zeile in 3D ansehbar) und ein
   Beispiel-Solve, den du komplett in 3D abspielen kannst.
 - **Animation**: Ein Scramble wird Zug für Zug in 3D vorgeführt, mit Erklärung auf Deutsch.
-- **Profil**: dein Dashboard. Gestoppte Solves, aktive Tage, Tage in Folge, ein Aktivitäts-Kalender der letzten
+- **Profil**: oben **Konto & Sync** (Benutzername und Passwort, keine E-Mail). Darunter dein Dashboard. Gestoppte Solves, aktive Tage, Tage in Folge, ein Aktivitäts-Kalender der letzten
   18 Wochen und je Bereich die wichtigsten Werte (Bestzeit, bester ao5/ao12, Blind-Quote, Tracing-Bestzeiten, Trefferquoten).
 
 ## Starten
