@@ -35,7 +35,7 @@ try{
 }catch(e){}
 function save(){ try{ localStorage.setItem(STORE, JSON.stringify({S, stats})); }catch(e){} }
 
-// Schema für Memo-Trainer und Timer
+// Schema für Tracing, Timer und Anleitung
 App.scheme = () => ({c:S.corners.toUpperCase(), e:S.edges.toUpperCase()});
 
 const $ = id => document.getElementById(id);

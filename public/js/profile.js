@@ -100,7 +100,7 @@ function render(){
       tile(num(t3.n + tb.n), 'Solves gestoppt', `${num(t3.n)} × 3x3 · ${num(tb.n)} × blind`) +
       tile(num(active.length), 'aktive Tage') +
       tile(num(streak(total)), 'Tage in Folge', streak(total) ? 'weiter so!' : '') +
-      tile(num(trainings), 'Trainings-Runden', 'Tracing, Buchstaben, Memo') +
+      tile(num(trainings), 'Trainings-Runden', 'Tracing und Buchstaben') +
     `</div>` +
     `<div class="card pf-card pf-wide"><div class="pf-ch"><h2>Aktivität</h2><span class="small">letzte 18 Wochen</span></div>${heatmap(days, total)}</div>` +
     `<div class="pf-cards">` +
@@ -118,9 +118,6 @@ function render(){
         ['Antworten', num((Lt.ok || 0) + (Lt.bad || 0))], ['Trefferquote', pct(Lt.ok || 0, (Lt.ok || 0) + (Lt.bad || 0))],
         ['Beste Serie', num(Lt.best || 0)], ['Ø Antwortzeit', ltAvg === null ? '–' : sec(ltAvg)]],
         (Lt.ok || Lt.bad) ? '' : 'Noch nichts geübt.') +
-      card('Memo-Trainer', 'memo', [
-        ['Geprüft', num(Mm.tries || 0)], ['Richtig', `${num(Mm.ok || 0)} (${pct(Mm.ok || 0, Mm.tries || 0)})`], ['Beste Serie', num(Mm.best || Mm.streak || 0)]],
-        Mm.tries ? '' : 'Noch kein Memo geprüft.') +
       card('Sammlung', 'saved', [['Gespeicherte Scrambles', num(saved)]]) +
     `</div>` +
     `<p class="small pf-note">Die Daten liegen nur in diesem Browser. Auf ein anderes Gerät bringst du sie im Tab <a href="#trainer" data-go="trainer">Buchstaben → Daten sichern und übertragen</a>.</p>`;

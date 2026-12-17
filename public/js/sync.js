@@ -139,7 +139,8 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('tabchange', e => { if(e.detail === 'profile') render(); });
 
 async function start(){
-  if(!/^https?:$/.test(location.protocol)){ avail = false; render(); return; }
+  // file:// und GitHub Pages haben keine Konto-API: gar nicht erst fragen (spart einen 404 in der Konsole)
+  if(!/^https?:$/.test(location.protocol) || /\.github\.io$/.test(location.hostname)){ avail = false; render(); return; }
   try{ await call('health'); avail = true; }catch(_){ avail = false; render(); return; }
   if(S.user){
     try{ const me = await call('me'); S.user = me.username; saveS(); }

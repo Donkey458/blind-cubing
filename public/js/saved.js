@@ -116,7 +116,7 @@ function render(){
         <button type="button" class="primary" data-a="anim">▶ Animation</button>
         <button type="button" data-a="sol" class="${open[it.id]==='sol'?'on':''}">Lösung</button>
         <button type="button" data-a="try" class="${open[it.id]==='try'?'on':''}">Üben</button>
-        <button type="button" data-a="memo">Im Memo-Trainer</button>
+        <button type="button" data-a="memo">Im Tracing</button>
         <button type="button" data-a="del" class="del" aria-label="Löschen">Löschen</button>
       </div>
       <div class="sv-out">${open[it.id]==='sol' ? solHTML(it) : open[it.id]==='try' ? tryHTML(it) : ''}</div>
@@ -128,7 +128,7 @@ $('svList').addEventListener('click', e => {
   const card = b.closest('.sv-item'), it = D.items.find(x => x.id === card.dataset.id); if(!it) return;
   const a = b.dataset.a;
   if(a === 'anim') App.openScramble(it.scr);
-  else if(a === 'memo') App.openMemo(it.scr);
+  else if(a === 'memo') App.openTracing(it.scr, it.type);
   else if(a === 'del'){
     if(confirm(`„${it.name}“ löschen?`)){
       D.items = D.items.filter(x => x !== it);

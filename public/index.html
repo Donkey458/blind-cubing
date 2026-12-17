@@ -18,7 +18,6 @@
   <div class="brand"><i id="brandIcon"></i><span>Blind-Cubing</span></div>
   <nav class="tabs" role="tablist" aria-label="Bereiche">
     <button type="button" role="tab" data-tab="timer" aria-controls="pTi"><svg viewBox="0 0 24 24"><path d="M9 2h6v2H9zM12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm-1 2v4.4l3.3 2 1-1.7-2.3-1.4V10z"/></svg><span>Timer</span></button>
-    <button type="button" role="tab" data-tab="memo" aria-controls="pM"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/><path d="M3 21 21 3" stroke="currentColor" stroke-width="2"/></svg><span>Memo</span></button>
     <button type="button" role="tab" data-tab="cycle" aria-controls="pC"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 7.7 5.8l1.9-.6A10 10 0 0 0 4 6.3V3H2v7h7V8H5.5A8 8 0 0 1 12 4zm7 10h-7v2h3.5A8 8 0 0 1 4.3 14.2l-1.9.6A10 10 0 0 0 20 17.7V21h2v-7z"/></svg><span>Tracing</span></button>
     <button type="button" role="tab" data-tab="trainer" aria-controls="pT"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm11.6 0h2l2.9 7h-2l-.6-1.6h-2.6l-.6 1.6h-2zm1 2.4-.8 2h1.6z"/></svg><span>Buchstaben</span></button>
     <button type="button" role="tab" data-tab="algs" aria-controls="pA"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 6h10v2H4zm0 6h16v2H4zm13-7 4 2-4 2z"/></svg><span>Algs</span></button>
@@ -76,58 +75,6 @@
         <ol class="ti-list" id="tiList" reversed></ol>
       </div>
     </div>
-  </section>
-
-  <!-- ===================== Memo-Trainer ===================== -->
-  <section class="page split" id="pM" role="tabpanel" hidden>
-    <h1>Memo-Trainer</h1>
-    <p class="sub">Zufalls-Scramble mit Weiß oben und Grün vorne. Merke dir die Buchstaben wie beim Blindlösen und prüfe sie.</p>
-    <div class="cols"><div class="col-a">
-    <div class="scr-box">
-      <div class="scr-text" id="mScr"></div>
-      <div class="scr-btns">
-        <button type="button" class="icon-btn" id="mNew" aria-label="Neues Scramble" title="Neues Scramble"><svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg></button>
-        <button type="button" class="icon-btn" id="mAnim" aria-label="Scramble animieren" title="In der Animation zeigen"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8z"/></svg></button>
-        <button type="button" class="icon-btn" id="mSave" aria-label="Scramble speichern" title="Scramble speichern"><svg viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4.5L5 22V3a1 1 0 0 1 1-1zm1 2v14.3l5-3.2 5 3.2V4z"/></svg></button>
-      </div>
-    </div>
-    <div class="card netcard">
-      <div class="netwrap" id="mNet"></div>
-      <div class="netopts">
-        <label><input type="checkbox" id="mLetters"> Buchstaben zeigen</label>
-        <span class="memo-clock" id="mClock">0,0 s</span>
-      </div>
-    </div>
-    </div><div class="col-b">
-    <div class="card form">
-      <label class="frow"><span>Buffer</span><select id="mBuffer"></select></label>
-      <label class="frow"><span>Kanten</span><input type="text" id="mInE" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. AB CD EF"></label>
-      <label class="frow"><span>Ecken</span><input type="text" id="mInC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. GH IJ"></label>
-      <label class="frow"><span>Parität?</span><span class="seg" id="mPar"><button type="button" data-v="0">Nein</button><button type="button" data-v="1">Ja</button></span></label>
-      <div class="btnrow">
-        <button type="button" class="primary" id="mCheck">Prüfen</button>
-        <button type="button" id="mShow">Lösung zeigen</button>
-      </div>
-      <div class="memo-result" id="mResult"></div>
-    </div>
-    <div class="card memo-sol" id="mSol" hidden></div>
-    <div class="memo-score" id="mScore"></div>
-    <details>
-      <summary>Eigenes Scramble</summary>
-      <textarea id="mOwn" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="z. B. R U R' U'"></textarea>
-      <div class="btnrow"><button type="button" class="primary" id="mOwnApply">Übernehmen</button><span class="err" id="mErr"></span></div>
-    </details>
-    <details>
-      <summary>So entsteht die Buchstabenfolge</summary>
-      <div class="legend">
-        <p>Du startest beim <b>Buffer</b>. Der Sticker, der dort liegt, gehört an einen anderen Platz: Dessen Buchstabe ist der erste. Dann schaust du, welcher Sticker auf diesem Platz liegt, und so weiter.</p>
-        <p>Kommt der Buffer-Stein selbst wieder an die Reihe, ist ein Zyklus fertig. Gibt es noch ungelöste Steine, beginnt ein <b>Zyklus-Bruch</b>: Du schießt zu einem beliebigen ungelösten Stein (hier: dem mit dem kleinsten Buchstaben) und verfolgst von dort weiter, bis du wieder bei diesem Stein ankommst.</p>
-        <p>Gekippte Kanten und verdrehte Ecken, die schon am richtigen Platz sind, ergeben zwei Buchstaben desselben Steins.</p>
-        <p><b>Parität</b>: Ist die Zahl der Kanten-Buchstaben ungerade, brauchst du nach den Kanten den Paritäts-Algorithmus (bei Old Pochmann z. B. ein Ra-Perm).</p>
-        <p>Die Buchstaben kommen aus deinem Schema im Tab „Buchstaben“.</p>
-      </div>
-    </details>
-    </div></div>
   </section>
 
   <!-- ===================== Tracing (früher Zyklus-Quiz) ===================== -->
@@ -242,7 +189,7 @@
         <label for="schE">Kanten-Buchstaben (24)</label>
         <input type="text" id="schE" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <div class="msg" id="msgE"></div>
-        <p class="small">Reihenfolge: Oben, Links, Vorne, Rechts, Hinten, Unten. Pro Seite 4 Stellen im Uhrzeigersinn: Ecken ab oben links, Kanten ab oben. Oben wird von oben gesehen (Hinten ist oben), Unten von unten gesehen (Vorne ist oben). Voreinstellung: Speffz. Das Schema gilt auch für den Memo-Trainer und den Timer.</p>
+        <p class="small">Reihenfolge: Oben, Links, Vorne, Rechts, Hinten, Unten. Pro Seite 4 Stellen im Uhrzeigersinn: Ecken ab oben links, Kanten ab oben. Oben wird von oben gesehen (Hinten ist oben), Unten von unten gesehen (Vorne ist oben). Voreinstellung: Speffz. Das Schema gilt auch für das Tracing und den Timer.</p>
       </div>
       <div class="btnline">
         <button type="button" id="resetSchema">Speffz wiederherstellen</button>
@@ -354,7 +301,7 @@
         <li><b>Verdrehte Ecke am Platz:</b> Achte darauf, auf welcher Seite die Farbe sitzt. Beispiel: Bruch zu O, der Sticker dort ist gelb, also geht es auf die gelbe Seite: W. Ergebnis <code>O W</code>.</li>
       </ul>
       <p><b>Merken:</b> Fasse die Buchstaben zu Paaren zusammen und mach aus jedem Paar ein Wort oder Bild (z. B. „BR“ = Brot, „KL“ = Klavier). Die Bilder verbindest du zu einer kleinen Geschichte. Kanten sind oft 10–14 Buchstaben, Ecken 6–9.</p>
-      <p class="small">Üben kannst du das im Tab <a href="#memo">Memo</a>. Dort wird deine Folge geprüft.</p>
+      <p class="small">Üben kannst du das im Tab <a href="#cycle">Tracing</a>: Schritt für Schritt, mit Erklärungen, Tipps und Bestzeit.</p>
     </div>
 
     <div class="card g-sec" id="g5">
@@ -402,7 +349,7 @@
       <ol class="g-steps">
         <li><b>T-Perm, Y-Perm und Parität</b> auswendig und flüssig können (Tab <a href="#algs">Algs</a>).</li>
         <li><b>Schema lernen</b>, bis du jeden Sticker sofort benennen kannst – auch am gemischten Würfel (Tab <a href="#trainer">Buchstaben</a>).</li>
-        <li><b>Memo üben</b> ohne zu lösen (Tab <a href="#memo">Memo</a>).</li>
+        <li><b>Memo üben</b> ohne zu lösen (Tab <a href="#cycle">Tracing</a>, später ohne Markierung und ohne Tipps).</li>
         <li><b>Mit offenen Augen</b> nach Memo lösen: Buchstabe für Buchstabe, Setup – Algorithmus – Setup zurück.</li>
         <li><b>Blind</b>: im <a href="#timer">Timer</a> den Modus 3BLD wählen. Nach dem Solve siehst du dort das richtige Memo und kannst Fehler finden.</li>
       </ol>

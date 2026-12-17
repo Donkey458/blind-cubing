@@ -14,7 +14,7 @@ nur Entwicklung und Doku: `tools/` (Node-Skripte), `app-icon.ico` (Desktop-Verkn
 Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` anlegen; `node tools/check-site.js` prüft das.
 
 - `index.html`: Markup aller Tabs. Navigation unten (Handy) bzw. oben (ab 760 px).
-  Tabs/Sections: `#timer`→`#pTi`, `#memo`→`#pM`, `#cycle`→`#pC`, `#trainer`→`#pT`, `#algs`→`#pA`,
+  Tabs/Sections: `#timer`→`#pTi`, `#cycle`→`#pC`, `#trainer`→`#pT`, `#algs`→`#pA`,
   `#saved`→`#pSv`, `#guide`→`#pG`, `#scramble`→`#pS`, `#profile`→`#pP`. Auf dem Handy ist die untere Leiste waagerecht scrollbar.
 - `js/quiz.js`: **Tracing-Training** (Tab „Tracing“, hieß früher „Zyklus-Quiz“; Tab-ID `cycle` und Key bleiben). Eigener CSS-3D-Würfel (nutzt die globalen Klassen `.cube/.face/.st`), Schritt-für-Schritt-
   Verfolgung wie `Cube.trace`, aber mit freier Wahl beim Zyklus-Bruch. Zustände: `trace` → `bufclosed` (Buffer erreicht,
@@ -39,7 +39,9 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   Test-Zugang `window.__quiz` (`setup`, `onLetter`, `onBuffer`, `onDone`, `state`). Gespeicherte Scrambles kommen über
   `App.savedScrambles()`; `saved.js` feuert `savedchange` bei jeder Änderung.
 - `js/saved.js`: Gespeicherte Scrambles (Beispiele in `DEFAULTS`, eigene per Formular). Bietet `App.saveScramble(scr)`;
-  der Memo-Tab bietet `App.openMemo(scr)`.
+  „Im Tracing“ ruft `App.openTracing(scr, type)` aus `quiz.js` auf.
+- `js/memo.js`: nur noch `App.memoHTML` (Memo-Lösung als HTML für Timer 3BLD und Anleitung). Den Memo-Tab gibt es nicht
+  mehr (durch Tracing ersetzt); ein gespeicherter Tab `memo` fällt in `App.show` auf `trainer` zurück.
 - `css/app.css`: ein Stylesheet für alles. Gleichnamige Klassen (z. B. `.row`) über die Section-ID trennen.
 - `js/cube.js` → `window.Cube`: Würfel-Kern ohne DOM (läuft auch in Node): Sticker-Modell, `MOVES`, `parse`,
   `invert`, `apply`, `normalize`, `randomScramble`, Memo (`memo`, `trace`, `execMemo`) und SVG-Zeichnungen
@@ -48,7 +50,7 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   `App.setModal` für Dialoge), Service-Worker-Registrierung. Beim Tab-Wechsel feuert ein `tabchange`-Event.
 - `js/player3d.js` → `CubePlayer.create(host, opts)`: three.js-Player mit Steuerung und Zugliste.
   Wird im Animations-Tab und im Algorithmen-Dialog benutzt. `load(zuege, {pre, setup})`.
-- `js/trainer.js`, `js/memo.js`, `js/timer.js`, `js/algs.js`, `js/scramble.js`: je ein Tab, jeweils als IIFE.
+- `js/trainer.js`, `js/timer.js`, `js/algs.js`, `js/scramble.js`: je ein Tab, jeweils als IIFE.
   Der Trainer setzt `App.scheme()` (Buchstabenschema für Memo und Timer) und feuert `schemechange`.
 - `js/alg-data.js`: **erzeugt** von `tools/gen-algs.js`, nicht von Hand bearbeiten.
 - `js/guide.js` + `js/op-data.js`: Anleitung Old Pochmann. `op-data.js` wird **erzeugt** von `tools/gen-op.js`
@@ -103,7 +105,7 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   Ausnahme Algorithmen-Tab: Gelb oben, Grün vorne (CFOP mit weißem Kreuz unten), der Player startet mit `z2`.
 - Mobile first, ausgelegt auf ca. 380 px Breite; ab 760 px Navigation oben, Timer und Algorithmen nutzen die Breite.
   **PC-Layout ab 1000 px**: Sections mit Klasse `split` nutzen die volle Breite (`.app` bis 1280 px, ab 1500 px 1400 px).
-  Quiz, Buchstaben und Memo haben `<div class="cols"><div class="col-a">…</div><div class="col-b">…</div></div>`:
+  Tracing und Buchstaben haben `<div class="cols"><div class="col-a">…</div><div class="col-b">…</div></div>`:
   links Würfel/Netz (bleibt ab 760 px Höhe beim Scrollen stehen), rechts Bedienung. Unter 1000 px sind die Wrapper
   normale Blöcke, auf dem Handy ändert sich nichts. Gespeichert: Karten zweispaltig. Anleitung: Inhaltsverzeichnis als
   Seitenleiste (aktiver Abschnitt per IntersectionObserver in `guide.js`). Animation: Player per Grid (Canvas links).
@@ -114,7 +116,7 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   - `bld-letter-trainer-v1`: Einstellungen und Statistik des Buchstaben-Trainers
   - `scramble-anim-v1`: zuletzt eingegebenes Scramble der Animation
   - `bld-tools-tab-v1`: zuletzt geöffneter Tab
-  - `bld-memo-v1`: Memo-Trainer (Buffer, Buchstaben anzeigen, Trefferquote, `best` = beste Serie)
+  - `bld-memo-v1`: alter Memo-Trainer (nur noch gelesen: frühere Versuche zählen im Profil mit)
   - `bld-timer-v1`: Timer-Sessions `{sessions:[{id,name,event,solves:[{t,p,s,d}]}], cur, opts}`;
     `p` ist 0, 2000 (+2) oder -1 (DNF), `event` ist `333` oder `333bf`
   - `bld-algs-v1`: zuletzt gewähltes Set
@@ -142,7 +144,7 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   Fragen haben `loc` (markierter Platz) und `tgt` (Sticker dort, `content(t, loc)`); gefragt und gewichtet wird
   nach `tgt`. Buffer und Farbfilter gelten für den Sticker, nicht für den Platz.
 - Memo (`Cube.trace`): Zyklus-Verfolgung ab Buffer; Zyklus-Bruch zum ungelösten Stein mit dem kleinsten Index.
-  Parität = ungerade Zahl Kanten-Buchstaben. Eingaben im Memo-Trainer zählen auch als richtig, wenn sie
+  Parität = ungerade Zahl Kanten-Buchstaben. Eingaben (Übungsfeld in „Gespeichert“) zählen auch als richtig, wenn sie
   einen anderen Zyklus-Bruch nehmen (`Cube.execMemo` führt sie abstrakt aus).
 
 ## Züge

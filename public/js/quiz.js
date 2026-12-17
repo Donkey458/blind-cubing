@@ -464,6 +464,12 @@ document.addEventListener('savedchange', fillSrc);
 document.addEventListener('schemechange', () => { if(Q){ paint(); render(); } });
 
 // Für Tests im Browser
+/* Aus „Gespeichert“: Scramble direkt im Tracing üben (type 'e' | 'c' | 'both' – bei both bleibt die Steinart) */
+App.openTracing = (scr, type) => {
+  if(type === 'e' || type === 'c'){ O.type = type; save(); fillSrc(); }
+  App.show('cycle', true); window.scrollTo(0, 0);
+  setup(Cube.join(Cube.parse(scr).out));
+};
 window.__quiz = {state: () => Q, setup, onLetter: doLetter, onBuffer: doBuffer, onDone: doDone, onTip};
 
 fillSrc();
