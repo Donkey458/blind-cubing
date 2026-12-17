@@ -16,14 +16,15 @@ const tfmt = ms => ms === null ? '–' : T().fmt(ms);
 
 function timerStats(){
   const D = read('bld-timer-v1'), out = {'333':{n:0, dnf:0, best:null, ao5:null, ao12:null, mean:null}, '333bf':{n:0, ok:0, best:null}};
-  const days = {};
-  if(!D || !Array.isArray(D.sessions)) return {out, days};
+  const days = {}, list333 = [];
+  if(!D || !Array.isArray(D.sessions)) return {out, days, list333};
   const all333 = [];
   D.sessions.forEach(s => {
     const ev = s.event === '333bf' ? '333bf' : '333', vals = (s.solves || []).map(val);
     (s.solves || []).forEach(x => { if(x.d){ const k = App.day(x.d); days[k] = (days[k] || 0) + 1; } });
     if(ev === '333'){
       all333.push(...vals);
+      (s.solves || []).forEach(x => { if(x.d) list333.push({d:x.d, v:val(x)}); });
       if(vals.length >= 5){ const b = minFin(T().rolling(vals, 5, T().avgOf)); if(b !== null && (out['333'].ao5 === null || b < out['333'].ao5)) out['333'].ao5 = b; }
       if(vals.length >= 12){ const b = minFin(T().rolling(vals, 12, T().avgOf)); if(b !== null && (out['333'].ao12 === null || b < out['333'].ao12)) out['333'].ao12 = b; }
     } else {
@@ -35,7 +36,7 @@ function timerStats(){
   const o = out['333'], fin = all333.filter(v => v !== Infinity);
   o.n = all333.length; o.dnf = all333.length - fin.length; o.best = minFin(all333);
   o.mean = fin.length ? fin.reduce((a, b) => a + b, 0) / fin.length : null;
-  return {out, days};
+  return {out, days, list333};
 }
 
 /* Tage mit Aktivität: Timer-Solves + Aktivitäts-Log */
@@ -53,8 +54,9 @@ function streak(total){
   return n;
 }
 /* Kalender der letzten 18 Wochen (Spalten = Wochen, Mo oben) */
-function heatmap(days, total){
-  const WEEKS = 18, today = new Date(); today.setHours(12, 0, 0, 0);
+function heatmap(days, total, WEEKS){
+  WEEKS = WEEKS || 18;
+  const today = new Date(); today.setHours(12, 0, 0, 0);
   const start = new Date(today); const wd = (today.getDay() + 6) % 7;   // 0 = Montag
   start.setDate(today.getDate() - wd - (WEEKS - 1) * 7);
   const vals = [];
@@ -73,7 +75,7 @@ function heatmap(days, total){
   const cells = vals.map(x => x.v < 0 ? '<i class="fut"></i>' : `<i class="l${lvl(x.v)}" title="${esc(label(x))}"></i>`).join('');
   const months = [];
   for(let w = 0; w < WEEKS; w++){ const d = vals[w * 7].d; if(w === 0 || d.getDate() <= 7) months.push(`<span style="grid-column:${w + 1}">${d.toLocaleDateString('de-DE', {month:'short'})}</span>`); }
-  return `<div class="pf-heat"><div class="pf-months">${months.join('')}</div><div class="pf-grid">${cells}</div>
+  return `<div class="pf-heat" style="--wk:${WEEKS}"><div class="pf-months">${months.join('')}</div><div class="pf-grid">${cells}</div>
     <div class="pf-legend">weniger <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> mehr</div></div>`;
 }
 
@@ -81,50 +83,111 @@ const tile = (v, k, sub) => `<div class="pf-tile"><div class="v">${v}</div><div 
 const card = (title, tab, rows, empty) => `<div class="card pf-card"><div class="pf-ch"><h2>${title}</h2><a href="#${tab}" data-go="${tab}">öffnen →</a></div>` +
   (empty ? `<p class="pf-empty">${empty}</p>` : `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`) + '</div>';
 
+/* Wochen (Montag) der letzten n Wochen, älteste zuerst */
+function weeks(n){
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  const out = []; for(let k = n - 1; k >= 0; k--){ const w = new Date(d); w.setDate(d.getDate() - 7 * k); out.push(w); }
+  return out;
+}
+const weekOf = t => { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return App.day(d); };
+const wLabel = w => w.toLocaleDateString('de-DE', {day:'numeric', month:'numeric'});
+const chartCard = (title, sub, id, extra) => `<div class="card pf-card"><div class="pf-ch"><h2>${title}</h2><span class="small">${sub}</span></div>${extra || ''}<div id="${id}"></div></div>`;
+
 function render(){
   if(!T()) return;
-  const {out, days: tDays} = timerStats(), t3 = out['333'], tb = out['333bf'];
+  const {out, days: tDays, list333} = timerStats(), t3 = out['333'], tb = out['333bf'];
   const {days, total} = activityDays(tDays);
   const Qz = read('bld-cycquiz-v1') || {}, st = Qz.st || {e:{n:Qz.rounds || 0, clean:Qz.perfect || 0, best:null}, c:{n:0, clean:0, best:null}};
-  const Lt = (read('bld-letter-trainer-v1') || {}).stats || {ok:0, bad:0, best:0, times:[]};
+  const sb = st.b || {n:0, clean:0, best:null, times:[]};
+  const LtAll = read('bld-letter-trainer-v1') || {}, Lt = LtAll.stats || {ok:0, bad:0, best:0, times:[]};
   const Mm = read('bld-memo-v1') || {tries:0, ok:0};
   const saved = App.savedScrambles ? App.savedScrambles().length : 0;
   const active = Object.keys(days).filter(d => total(d) > 0).sort();
-  const trainings = (st.e.n || 0) + (st.c.n || 0) + ((st.b || {}).n || 0) + (Lt.ok || 0) + (Lt.bad || 0) + (Mm.tries || 0);
+  const trainings = (st.e.n || 0) + (st.c.n || 0) + (sb.n || 0) + (Lt.ok || 0) + (Lt.bad || 0) + (Mm.tries || 0);
   const last = active.length ? new Date(active[active.length - 1] + 'T12:00').toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long'}) : null;
   const lt = Lt.times || [], ltAvg = lt.length ? lt.reduce((a, b) => a + b, 0) / lt.length : null;
+  const ser = k => getComputedStyle($('pfGrid')).getPropertyValue(k).trim();
+  const HW = innerWidth >= 1000 ? 30 : 18;   // am PC mehr Wochen im Kalender
 
   $('pfSub').textContent = last ? `Zuletzt aktiv: ${last}` : 'Noch keine Aktivität – leg im Timer oder im Training los.';
-  $('pfBody').innerHTML =
-    `<div class="pf-tiles">` +
+  /* ---- Widgets (Reihenfolge, Größe und Sichtbarkeit stellt der Nutzer über „Anpassen“ ein) ---- */
+  const err = Object.entries(Lt.err || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const parts = [
+    ['tiles', `<div class="pf-tiles">` +
       tile(num(t3.n + tb.n), 'Solves gestoppt', `${num(t3.n)} × 3x3 · ${num(tb.n)} × blind`) +
       tile(num(active.length), 'aktive Tage') +
       tile(num(streak(total)), 'Tage in Folge', streak(total) ? 'weiter so!' : '') +
-      tile(num(trainings), 'Trainings-Runden', 'Tracing und Buchstaben') +
-    `</div>` +
-    `<div class="card pf-card pf-wide"><div class="pf-ch"><h2>Aktivität</h2><span class="small">letzte 18 Wochen</span></div>${heatmap(days, total)}</div>` +
-    `<div class="pf-cards">` +
-      card('3x3 (Timer)', 'timer', [
-        ['Solves', num(t3.n)], ['Bestzeit', tfmt(t3.best)], ['Bester ao5', tfmt(t3.ao5)], ['Bester ao12', tfmt(t3.ao12)],
-        ['Mittel aller Solves', tfmt(t3.mean)], ['DNF', num(t3.dnf)]], t3.n ? '' : 'Noch keine 3x3-Solves. Im Timer: Leertaste halten und loslassen.') +
-      card('Blind (3BLD)', 'timer', [
-        ['Versuche', num(tb.n)], ['Erfolge', `${num(tb.ok)} (${pct(tb.ok, tb.n)})`], ['Bestzeit', tfmt(tb.best)]],
-        tb.n ? '' : 'Noch keine Blind-Solves. Im Timer oben auf „3BLD“ umstellen.') +
-      card('Tracing', 'cycle', [
-        ['Runden Kanten', `${num(st.e.n || 0)} · ${num(st.e.clean || 0)} perfekt`], ['Bestzeit Kanten', sec(st.e.best)],
-        ['Runden Ecken', `${num(st.c.n || 0)} · ${num(st.c.clean || 0)} perfekt`], ['Bestzeit Ecken', sec(st.c.best)],
-        ['Runden Kanten + Ecken', `${num((st.b || {}).n || 0)} · ${num((st.b || {}).clean || 0)} perfekt`], ['Bestzeit Kanten + Ecken', sec((st.b || {}).best)],
-        ['Beste Serie (aktuell)', num(Qz.streak || 0)]], (st.e.n || st.c.n || (st.b || {}).n) ? '' : 'Noch keine Runde. Im Tab „Tracing“ verfolgst du die Buchstaben Schritt für Schritt.') +
-      card('Buchstabenschema', 'trainer', [
-        ['Antworten', num((Lt.ok || 0) + (Lt.bad || 0))], ['Trefferquote', pct(Lt.ok || 0, (Lt.ok || 0) + (Lt.bad || 0))],
-        ['Beste Serie', num(Lt.best || 0)], ['Ø Antwortzeit', ltAvg === null ? '–' : sec(ltAvg)]],
-        (Lt.ok || Lt.bad) ? '' : 'Noch nichts geübt.') +
-      card('Sammlung', 'saved', [['Gespeicherte Scrambles', num(saved)]]) +
-    `</div>` +
-    `<p class="small pf-note">Die Daten liegen nur in diesem Browser. Auf ein anderes Gerät bringst du sie im Tab <a href="#trainer" data-go="trainer">Buchstaben → Daten sichern und übertragen</a>.</p>`;
+      tile(num(trainings), 'Trainings-Runden', 'Tracing und Buchstaben') + `</div>`],
+    ['activity', `<div class="card pf-card"><div class="pf-ch"><h2>Aktivität</h2><span class="small">letzte ${HW} Wochen · Maus drüber für Details</span></div>${heatmap(days, total, HW)}
+      <div class="pf-mini"><div><h3>Solves pro Woche</h3><div id="pfWkSolves"></div></div><div><h3>Tracing-Runden pro Woche</h3><div id="pfWkTracing"></div></div><div><h3>Buchstaben pro Woche</h3><div id="pfWkLetters"></div></div></div></div>`],
+    ['progress', chartCard('3x3-Fortschritt', 'Mittel und Bestzeit je Woche, alle Sessions', 'pfProg')],
+    ['traceProg', chartCard('Tracing-Fortschritt', 'Zeiten deiner letzten perfekten Runden', 'pfTrace')],
+    ['c333', card('3x3 (Timer)', 'timer', [
+      ['Solves', num(t3.n)], ['Bestzeit', tfmt(t3.best)], ['Bester ao5', tfmt(t3.ao5)], ['Bester ao12', tfmt(t3.ao12)],
+      ['Mittel aller Solves', tfmt(t3.mean)], ['DNF', num(t3.dnf)]], t3.n ? '' : 'Noch keine 3x3-Solves. Im Timer: Leertaste halten und loslassen.')],
+    ['blind', card('Blind (3BLD)', 'timer', [
+      ['Versuche', num(tb.n)], ['Erfolge', `${num(tb.ok)} (${pct(tb.ok, tb.n)})`], ['Bestzeit', tfmt(tb.best)]],
+      tb.n ? '' : 'Noch keine Blind-Solves. Im Timer oben auf „3BLD“ umstellen.')],
+    ['tracing', card('Tracing', 'cycle', [
+      ['Kanten', `${num(st.e.n || 0)} Runden · ${num(st.e.clean || 0)} perfekt`], ['Bestzeit Kanten', sec(st.e.best)],
+      ['Ecken', `${num(st.c.n || 0)} Runden · ${num(st.c.clean || 0)} perfekt`], ['Bestzeit Ecken', sec(st.c.best)],
+      ['Kanten + Ecken', `${num(sb.n || 0)} Runden · ${num(sb.clean || 0)} perfekt`], ['Bestzeit Kanten + Ecken', sec(sb.best)],
+      ['Serie perfekter Runden', num(Qz.streak || 0)]], (st.e.n || st.c.n || sb.n) ? '' : 'Noch keine Runde. Im Tab „Tracing“ verfolgst du die Buchstaben Schritt für Schritt.')],
+    ['letters', card('Buchstabenschema', 'trainer', [
+      ['Antworten', num((Lt.ok || 0) + (Lt.bad || 0))], ['Trefferquote', pct(Lt.ok || 0, (Lt.ok || 0) + (Lt.bad || 0))],
+      ['Beste Serie', num(Lt.best || 0)], ['Ø Antwortzeit', ltAvg === null ? '–' : sec(ltAvg)]],
+      (Lt.ok || Lt.bad) ? '' : 'Noch nichts geübt.')],
+    ['errors', `<div class="card pf-card"><div class="pf-ch"><h2>Deine Fehler-Buchstaben</h2><a href="#trainer" data-go="trainer">üben →</a></div>` +
+      (err.length ? '<div id="pfErr"></div>' : '<p class="pf-empty">Noch keine Fehler im Buchstaben-Training.</p>') + '</div>'],
+    ['collection', card('Sammlung', 'saved', [['Gespeicherte Scrambles', num(saved)]])],
+  ];
+  const grid = $('pfGrid'), acc = $('pfAccount');
+  [...grid.children].forEach(c => { if(c !== acc) c.remove(); });
+  parts.forEach(([id, html]) => { const t = document.createElement('template'); t.innerHTML = html.trim(); const el = t.content.firstElementChild; el.dataset.w = id; grid.appendChild(el); });
+  W_.apply();
+
+  /* ---- Diagramme ---- */
+  const W = weeks(12), wk = W.map(w => App.day(w));   // W = Wochen (nicht das Widget-Layout W_)
+  const sumWeek = kind => wk.map(k => Object.entries(days).filter(([d]) => weekOf(d + 'T12:00') === k).reduce((a, [, o]) => a + (o[kind] || 0), 0));
+  const mini = (id, kind, name) => { const v = sumWeek(kind); Charts.bars($(id), {labels:W.map(wLabel), values:v, color:'--series-1', height:120, xEvery:4, label:name + ' pro Woche',
+    empty:'noch nichts', yFmt:x => num(Math.round(x)), title:i => 'Woche ab ' + W[i].toLocaleDateString('de-DE', {day:'numeric', month:'long'}), tip:i => [[num(v[i]), name]]}); };
+  mini('pfWkSolves', 'timer', 'Solves'); mini('pfWkTracing', 'tracing', 'Tracing-Runden'); mini('pfWkLetters', 'letters', 'Antworten');
+  // 3x3: Mittel und Beste je Woche (nur Wochen mit Solves)
+  const byW = new Map(); list333.forEach(x => { const k = weekOf(x.d); if(!byW.has(k)) byW.set(k, []); byW.get(k).push(x.v); });
+  const pk = [...byW.keys()].sort().slice(-26);
+  const pMean = pk.map(k => { const f = byW.get(k).filter(Number.isFinite); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : NaN; });
+  const pBest = pk.map(k => { const f = byW.get(k).filter(Number.isFinite); return f.length ? Math.min(...f) : NaN; });
+  const secF = ms => ms / 1000 >= 60 ? T().fmt(ms).replace(/,\d+$/, '') : Math.round(ms / 1000) + ' s';
+  Charts.line($('pfProg'), {n:pk.length, height:230, label:'3x3-Fortschritt je Woche', empty:'Ab 2 Wochen mit 3x3-Solves siehst du hier deinen Fortschritt.',
+    series:[{name:'Mittel', color:'--series-1', kind:'line', values:pMean}, {name:'Beste', color:'--series-2', kind:'dot', values:pBest}],
+    refs: Number.isFinite(t3.ao5) ? [{value:t3.ao5, label:'bester ao5'}] : [],
+    yFmt:secF, xLabel:i => new Date(pk[i] + 'T12:00').toLocaleDateString('de-DE', {day:'numeric', month:'numeric'}),
+    title:i => 'Woche ab ' + new Date(pk[i] + 'T12:00').toLocaleDateString('de-DE', {day:'numeric', month:'long'}),
+    tip:i => [[Number.isFinite(pMean[i]) ? T().fmt(pMean[i]) : 'DNF', 'Mittel', ser('--series-1')], [Number.isFinite(pBest[i]) ? T().fmt(pBest[i]) : '–', 'Beste', ser('--series-2')], [num(byW.get(pk[i]).length), 'Solves']]});
+  // Tracing: kleine Vielfache je Art (eigene Runden, eigene Zeitachse)
+  const kinds = [['e', 'Kanten'], ['c', 'Ecken'], ['b', 'Kanten + Ecken']].map(([k, n]) => [k, n, ((k === 'b' ? sb : st[k]) || {}).times || []]).filter(([, , t]) => t.length >= 2);
+  const tr = $('pfTrace');
+  if(!kinds.length){ tr.innerHTML = '<p class="ch-empty">Ab 2 perfekten Runden (ohne Fehler, Tipp und Easy) siehst du hier, wie du schneller wirst.</p>'; }
+  else {
+    tr.innerHTML = '<div class="pf-mini">' + kinds.map(([k, n]) => `<div><h3>${n}</h3><div id="pfTr_${k}"></div></div>`).join('') + '</div>';
+    kinds.forEach(([k, n, t]) => Charts.line($('pfTr_' + k), {n:t.length, height:150, label:'Tracing ' + n,
+      series:[{name:n, color:'--series-1', kind:'line', values:t}], yFmt:ms => Math.round(ms / 1000) + ' s', xLabel:i => String(i + 1),
+      refs: [{value:Math.min(...t), label:'Best'}],
+      title:i => `Perfekte Runde ${i + 1} von ${t.length}`, tip:i => [[App.fmtSec(t[i]) + ' s', n, ser('--series-1')]]}));
+  }
+  // Fehler-Buchstaben (häufigste Fehler im Buchstaben-Training)
+  if(err.length){
+    const sch = App.scheme(), lab = ([k]) => { const [t, i] = k.split(':'); return (sch[t] || '')[+i] + (t === 'e' ? ' (K)' : ' (E)'); };
+    Charts.bars($('pfErr'), {labels:err.map(lab), values:err.map(([, n]) => n), color:'--series-1', height:150, xEvery:1, label:'Häufigste Fehler',
+      yFmt:x => num(Math.round(x)), title:i => (err[i][0][0] === 'e' ? 'Kante ' : 'Ecke ') + lab(err[i]).split(' ')[0], tip:i => [[num(err[i][1]), err[i][1] === 1 ? 'Fehler' : 'Fehler']]});
+  }
 }
 
-$('pfBody').addEventListener('click', e => {
+const W_ = Widgets.init($('pfGrid'), 'profile',
+  {tiles:'l', account:'s', activity:'l', c333:'s', progress:'l', blind:'s', traceProg:'l', tracing:'s', letters:'s', errors:'s', collection:'s'},
+  $('pfCtrl'), {tiles:'Überblick', account:'Konto & Sync', activity:'Aktivität', progress:'3x3-Fortschritt', traceProg:'Tracing-Fortschritt',
+  c333:'3x3', blind:'Blind', tracing:'Tracing', letters:'Buchstaben', errors:'Fehler-Buchstaben', collection:'Sammlung'});
+$('pP').addEventListener('click', e => {
   const a = e.target.closest('[data-go]'); if(!a) return;
   e.preventDefault(); App.show(a.dataset.go, true); scrollTo(0, 0);
 });

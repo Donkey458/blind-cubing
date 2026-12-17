@@ -7,7 +7,7 @@
    ihre Daten nur beim Laden). Bei einem Abgleich im Hintergrund wird nie neu geladen. */
 (()=>{
 const KEYS = ['bld-letter-trainer-v1', 'scramble-anim-v1', 'bld-memo-v1', 'bld-timer-v1', 'bld-algs-v1',
-              'bld-saved-v1', 'bld-cycquiz-v1', 'bld-activity-v1'];   // wie SYNC_KEYS im Server
+              'bld-saved-v1', 'bld-cycquiz-v1', 'bld-activity-v1', 'bld-layout-v1'];   // wie SYNC_KEYS im Server
 const STATE = 'bld-sync-v1';                                          // {user, rev, dirty:{key:mtime}, last}
 const HOME = 'https://blind-cubing.duckdns.org/';                     // Adresse mit Konto-Funktion
 const LS = window.localStorage, setRaw = Storage.prototype.setItem;

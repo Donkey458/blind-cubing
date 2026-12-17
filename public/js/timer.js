@@ -309,6 +309,9 @@ function renderCharts(){
     yFmt:secF, xLabel:i => fmtDate(keys[i] + 'T12:00'), title:i => new Date(keys[i] + 'T12:00').toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long'}),
     tip:i => [[Number.isFinite(dMean[i]) ? fmt(dMean[i]) : 'DNF', 'Mittel', col('--series-1')], [Number.isFinite(dBest[i]) ? fmt(dBest[i]) : '–', 'Beste', col('--series-2')], [String(days.get(keys[i]).length), 'Solves']]});
 }
+// Persönliches Layout: Kacheln und Diagramme verschieben, vergrößern, ausblenden (widgets.js)
+Widgets.init($('tiCharts'), 'timer', {stats:'xl', line:'xl', dist:'m', day:'m'}, $('tiCtrl'),
+  {stats:'Kennzahlen', line:'Verlauf', dist:'Verteilung', day:'Pro Tag'});
 // Hell/Dunkel gewechselt: Diagramme mit den passenden Farben neu zeichnen
 try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderCharts()); }catch(_){}
 $('tiRange').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; D.opts.range = +b.dataset.v; save(); renderCharts(); });

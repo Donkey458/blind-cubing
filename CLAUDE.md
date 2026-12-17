@@ -59,6 +59,14 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
 - Timer-Dashboard (`renderCharts` in `timer.js`): Zeitraum-Filter `D.opts.range` (25/100/alle) gilt für alle drei Diagramme:
   Verlauf (Zeiten als Punkte, ao5/ao12 bzw. mo3, Ø-Linie; Ausreißer über `cap` als ▲ am Rand, DNF als ×), Verteilung
   (Klassenbreite automatisch), Pro Tag (Mittel und Beste). Zeiten-Liste: × löscht direkt, „Rückgängig“ 8 s lang (`#tiUndo`).
+- `js/widgets.js` → `Widgets.init(box, key, defaults, controls, names)`: persönliches Layout. Kinder von `box` mit `data-w`
+  sind Widgets; Knopf „Anpassen“ zeigt je Widget eine Leiste (ziehen ⠿, ← →, Größe S/M/L/Voll = 4/6/8/12 von 12 Spalten
+  ab 1000 px, aus-/einblenden), „Zurücksetzen“ löscht das eigene Layout. Gespeichert in `bld-layout-v1` (wird synchronisiert).
+  Nach jedem Neuaufbau der Widgets `apply()` aufrufen. Benutzt in Profil (`#pfGrid`, alle Karten inkl. Konto) und Timer
+  (`#tiCharts`: Kennzahlen, Verlauf, Verteilung, Pro Tag). Neue Karte = neues Element mit `data-w` + Eintrag in `defaults`.
+- Profil (`profile.js`): baut bei jedem Öffnen alle Widgets neu (`#pfAccount` bleibt, `sync.js` füllt es), dann Diagramme:
+  Aktivität (Kalender, am PC 30 Wochen, dazu Solves/Tracing/Buchstaben pro Woche), 3x3-Fortschritt je Woche, Tracing-Fortschritt
+  (kleine Vielfache je Steinart), Fehler-Buchstaben aus `stats.err` des Buchstaben-Trainers.
 - `js/scrdlg.js`: `App.showScramble(scr, {title})` zeigt ein Scramble als 3D-Animation im Fenster `#scrDlg` (eigener Player),
   ohne den Tab zu wechseln. Benutzt von Tracing (Knopf neben „Neues Scramble“), Timer, Buchstaben (gemischt, `mixScr`),
   Gespeichert und Anleitung. „Im Tab öffnen“ springt per `App.openScramble` in den Animations-Tab.
@@ -141,6 +149,7 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   - `bld-algs-v1`: zuletzt gewähltes Set
   - `bld-cycquiz-v1`: Tracing (Steinart, Buffer, Hilfe, Quelle, Spicken, Easy, Serie, `st` = Statistik je Steinart;
     alte Gesamtzähler `rounds`/`perfect` werden beim ersten Laden als Kanten übernommen)
+  - `bld-layout-v1`: eigenes Layout je Seite `{profile|timer: {order, size, hidden}}` (widgets.js)
   - `bld-sync-v1`: Konto-Zustand dieses Geräts `{user, rev, dirty:{key:mtime}, last}` (wird nicht synchronisiert)
   - `bld-activity-v1`: Aktivität je Tag `{days:{'JJJJ-MM-TT':{tracing, letters, memo}}}` (über `App.track`)
   - `bld-saved-v1`: gespeicherte Scrambles `{items:[{id,name,type:'e'|'c'|'both',scr,solE,solC}], removed, filter}`;

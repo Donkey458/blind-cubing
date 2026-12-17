@@ -438,7 +438,7 @@ dialog#algDlg::backdrop,dialog#scrDlg::backdrop{background:rgba(0,0,0,.45)}
 .pf-note{margin-top:14px}
 .pf-note a{color:var(--accent)}
 .pf-heat{margin-top:10px;overflow-x:auto}
-.pf-months,.pf-grid{display:grid;grid-template-columns:repeat(18,minmax(12px,20px));gap:3px;justify-content:start}
+.pf-months,.pf-grid{display:grid;grid-template-columns:repeat(var(--wk,18),minmax(11px,22px));gap:3px;justify-content:start}
 .pf-months{font-size:11px;color:var(--muted);height:16px}
 .pf-months span{white-space:nowrap}
 .pf-grid{grid-auto-flow:column;grid-template-rows:repeat(7,auto)}
@@ -505,9 +505,10 @@ dialog#scrDlg{width:min(760px,calc(100vw - 16px))}
 .ch-tip-r span{color:var(--muted)}
 
 /* ---------- Timer-Dashboard ---------- */
-.ti-stats.ti-hide{margin-top:14px}
-.ti-charts{display:grid;gap:12px;margin-top:14px}
-.ti-ch-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ti-charts{margin-top:12px}
+#tiStats{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.ti-ch-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ti-ch-filter .w-ctrl{margin-left:auto}
 .ti-ch-filter .seg button{font-size:13px}
 .ti-chart{margin-top:0;padding:12px 14px}
 .ti-ch-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -517,13 +518,57 @@ dialog#scrDlg{width:min(760px,calc(100vw - 16px))}
 .ti-prevcard .ti-preview{margin:6px auto 0;max-width:300px}
 .ti-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;background:color-mix(in srgb,var(--bad) 8%,var(--card));border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 6px;font-size:13px}
 .ti-undo button{font:650 13px system-ui;border:0;background:none;color:var(--accent);cursor:pointer;padding:4px}
-@media (min-width:760px){ .ti-stats.ti-hide{grid-template-columns:repeat(6,minmax(0,1fr))} }
 @media (min-width:1000px){
   #pTi.page.wide{max-width:none}
   .ti-grid{grid-template-columns:minmax(0,1fr) 360px}
   .ti-display{min-height:250px}
-  .ti-charts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ti-ch-filter,.ti-ch-wide{grid-column:1 / -1}
   .ti-list{max-height:calc(100vh - 470px);min-height:240px}
 }
 .ch-ref-bg,.ch-end{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+/* ---------- Profil: Aufbau (Handy: Konto, Überblick, Bereiche untereinander; PC: Überblick links, Konto + Bereiche rechts) ---------- */
+.pf-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 18px;align-items:start}
+.pf-side .pf-card,.pf-main .pf-card{margin-top:12px}
+.pf-mini{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 18px;margin-top:12px}
+.pf-mini h3{font:650 12px system-ui;color:var(--muted);margin:0 0 2px}
+@media (min-width:760px){ .pf-mini{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (min-width:1000px){
+  #pP{max-width:none}
+  .pf-layout{grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"main acc" "main side"}
+  .pf-main{grid-area:main}
+  .pf-acc{grid-area:acc}
+  .pf-side{grid-area:side}
+  .pf-acc .ac{margin-top:12px}
+}
+
+/* ---------- Widgets (widgets.js): eigenes Layout ---------- */
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.wgrid>[data-w]{margin-top:0;min-width:0;position:relative}
+.wgrid>[data-w]>.card,.wgrid>[data-w].card{margin-top:0}
+@media (min-width:760px) and (max-width:999px){
+  .wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wgrid>[data-size=l],.wgrid>[data-size=xl]{grid-column:span 2}
+}
+@media (min-width:1000px){
+  .wgrid{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .wgrid>[data-size=s]{grid-column:span 4}
+  .wgrid>[data-size=m]{grid-column:span 6}
+  .wgrid>[data-size=l]{grid-column:span 8}
+  .wgrid>[data-size=xl]{grid-column:span 12}
+}
+.w-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.w-ctrl{display:flex;gap:6px;flex-wrap:wrap}
+.w-btn{font:600 13px system-ui;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.w-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.wgrid.editing>[data-w]{outline:2px dashed color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:3px;border-radius:14px}
+.wgrid.editing>[data-w].w-off{opacity:.45}
+.wgrid>[data-w].w-drag{opacity:.6;outline-style:solid}
+.w-bar{grid-column:1 / -1;flex-basis:100%;display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:var(--accent);color:#fff;border-radius:10px;padding:4px 6px;margin-bottom:6px;font-size:12px}
+.w-bar button{font:650 12px system-ui;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:7px;padding:4px 8px;cursor:pointer}
+.w-bar button:hover{background:rgba(255,255,255,.3)}
+.w-bar button.on{background:#fff;color:var(--accent)}
+.w-bar .w-grip{cursor:grab;touch-action:none;font-size:15px;padding:2px 8px;background:transparent}
+.w-bar .w-name{font-weight:700;margin-right:auto;padding:0 4px}
+.w-bar .w-sz{display:inline-flex;gap:2px}
+#pfGrid{margin-top:12px}
+@media (min-width:760px){ .pf-tiles{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))} }
+@media (max-width:759px){ .w-bar .w-sz{display:none} }

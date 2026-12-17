@@ -101,7 +101,8 @@ function drawLine(host, o){
   });
   // Namen an den Linienenden (nur wenn sie nicht kollidieren; sonst trägt die Legende)
   endLabels.sort((a, b) => a.y - b.y);
-  endLabels.forEach((e, k) => { if(k && e.y - endLabels[k - 1].y < 13) return; txt(e.name, {x:e.x + 8, y:e.y + 4, class:'ch-end'}, svg); });
+  // eine einzige Reihe braucht keinen Namen (der Titel sagt es)
+  if(o.series.length > 1) endLabels.forEach((e, k) => { if(k && e.y - endLabels[k - 1].y < 13) return; txt(e.name, {x:e.x + 8, y:e.y + 4, class:'ch-end'}, svg); });
   // Hover: Fadenkreuz rastet auf den nächsten Index
   const cross = el('line', {x1:0, x2:0, y1:M.t, y2:M.t + ph, class:'ch-cross', visibility:'hidden'}, svg);
   const hit = el('rect', {x:M.l - 6, y:M.t, width:pw + 12, height:ph, fill:'transparent', tabindex:0, class:'ch-hit'}, svg);

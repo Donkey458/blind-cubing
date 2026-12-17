@@ -41,7 +41,10 @@ daneben, sodass du nicht scrollen musst. Sie hat diese Bereiche:
   Beispiel-Solve, den du komplett in 3D abspielen kannst.
 - **Animation**: Ein Scramble wird Zug für Zug in 3D vorgeführt, mit Erklärung auf Deutsch. Über den Würfel-Knopf neben
   „Neues Scramble“ (Tracing, Timer) bzw. „Scramble“ (Buchstaben, gemischt) geht das auch als Fenster, ohne den Tab zu verlassen.
-- **Profil**: oben **Konto & Sync** (Benutzername und Passwort, keine E-Mail). Darunter dein Dashboard. Gestoppte Solves, aktive Tage, Tage in Folge, ein Aktivitäts-Kalender der letzten
+- **Profil**: oben **Konto & Sync** (Benutzername und Passwort, keine E-Mail). Darunter dein Dashboard.
+  Mit Diagrammen zu Aktivität, 3x3-Fortschritt, Tracing-Fortschritt und deinen Fehler-Buchstaben.
+  Über **⚙ Anpassen** (Profil und Timer) verschiebst, vergrößerst und blendest du jede Karte aus – das Layout
+  wird mit deinem Konto auf alle Geräte übernommen. Gestoppte Solves, aktive Tage, Tage in Folge, ein Aktivitäts-Kalender der letzten
   18 Wochen und je Bereich die wichtigsten Werte (Bestzeit, bester ao5/ao12, Blind-Quote, Tracing-Bestzeiten, Trefferquoten).
 
 ## Starten
