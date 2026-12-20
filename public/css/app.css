@@ -397,8 +397,9 @@ dialog#algDlg::backdrop,dialog#scrDlg::backdrop{background:rgba(0,0,0,.45)}
 /* ---------- PC-Layout (ab 1000 px): Würfel/Bild links (bleibt beim Scrollen stehen), Bedienung rechts ---------- */
 .cols,.col-a,.col-b{min-width:0}
 @media (min-width:1000px){
-  .top,.app{max-width:1280px}
-  .page.split{max-width:none}
+  /* Am PC die ganze Fensterbreite nutzen (keine leeren Seitenränder), nur mit etwas Innenabstand */
+  .top,.app{max-width:none;padding-left:clamp(16px,2.2vw,44px);padding-right:clamp(16px,2.2vw,44px)}
+  .page.split,.page.wide{max-width:none}
   .cols{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:28px;align-items:start}
   .col-b>:first-child{margin-top:12px}
   .col-b .cq-prompt,.col-b .prompt{font-size:19px}
@@ -423,7 +424,6 @@ dialog#algDlg::backdrop,dialog#scrDlg::backdrop{background:rgba(0,0,0,.45)}
 }
 /* Linke Spalte bleibt nur stehen, wenn der Bildschirm hoch genug ist (sonst wäre ihr unteres Ende nicht erreichbar) */
 @media (min-width:1000px) and (min-height:760px){ .col-a{position:sticky;top:70px} }
-@media (min-width:1500px){ .top,.app{max-width:1400px} }
 /* Obere Leiste bei mittlerer Breite: 8 Tabs passen nur ohne Symbole */
 @media (min-width:760px) and (max-width:1299px){ .tabs{gap:2px} .tabs button{padding:8px 9px} .tabs svg{display:none} }
 @media (min-width:760px) and (max-width:939px){ .brand span{display:none} .tabs button{padding:8px 6px;font-size:13px} }
@@ -535,6 +535,7 @@ dialog#scrDlg{width:min(760px,calc(100vw - 16px))}
   .ti-display{min-height:250px}
   .ti-list{max-height:calc(100vh - 470px);min-height:240px}
 }
+@media (min-width:1500px){ .ti-grid{grid-template-columns:minmax(0,1fr) 420px} }
 .ch-ref-bg,.ch-end{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
 /* ---------- Profil: Aufbau (Handy: Konto, Überblick, Bereiche untereinander; PC: Überblick links, Konto + Bereiche rechts) ---------- */
 .pf-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 18px;align-items:start}

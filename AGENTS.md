@@ -172,7 +172,8 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
 - Orientierung: **Weiß oben (U), Grün vorne (F)**, Rot rechts, Orange links, Blau hinten, Gelb unten.
   Ausnahme Algorithmen-Tab: Gelb oben, Grün vorne (CFOP mit weißem Kreuz unten), der Player startet mit `z2`.
 - Mobile first, ausgelegt auf ca. 380 px Breite; ab 760 px Navigation oben, Timer und Algorithmen nutzen die Breite.
-  **PC-Layout ab 1000 px**: Sections mit Klasse `split` nutzen die volle Breite (`.app` bis 1280 px, ab 1500 px 1400 px).
+  **PC-Layout ab 1000 px**: Kopf und Inhalt nutzen die ganze Fensterbreite (keine Seitenränder, Innenabstand `clamp(16px, 2.2vw, 44px)`);
+  nur die Anleitung bleibt für bessere Lesbarkeit bei 1160 px. Timer-Seitenleiste ab 1500 px 420 px breit.
   Tracing und Buchstaben haben `<div class="cols"><div class="col-a">…</div><div class="col-b">…</div></div>`:
   links Würfel/Netz (bleibt ab 760 px Höhe beim Scrollen stehen), rechts Bedienung. Unter 1000 px sind die Wrapper
   normale Blöcke, auf dem Handy ändert sich nichts. Gespeichert: Karten zweispaltig. Anleitung: Inhaltsverzeichnis als

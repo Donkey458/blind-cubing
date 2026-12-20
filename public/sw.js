@@ -1,6 +1,6 @@
 ﻿/* Offline-Cache für die gehostete Version (https). Bei Änderungen an Dateien VERSION hochzählen.
    tools/check-site.js prüft, dass jede Datei hier existiert und jede Seite/JS-Datei hier steht. */
-const VERSION = 'bc-v35';
+const VERSION = 'bc-v36';
 const FILES = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/lang-en.js', 'js/i18n.js', 'js/cube.js', 'js/puzzles.js', 'js/solver.js', 'js/smartcube.js', 'js/app.js', 'js/sync.js', 'js/player3d.js', 'js/trainer.js', 'js/memo.js', 'js/charts.js', 'js/widgets.js', 'js/timer.js',
