@@ -57,6 +57,7 @@ function newScr(){
   $('tiPreview').closest('.card').hidden = !c3;
   $('tiAnimScr').hidden = $('tiSaveScr').hidden = !c3;
   renderBld();
+  if(window.SmartCube && SmartCube.connected()) smartCheck();
 }
 
 /* ---------- Ablauf ---------- */
@@ -376,13 +377,98 @@ $('sessExport').addEventListener('click', () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
+/* ---------- Import (csTimer oder eigener Export) und CSV-Export ---------- */
+const CS_EV = [[/^333(oh)$/, '333oh'], [/^333(ni|bf|bld)/, '333bf'], [/^222/, '222'], [/^444/, '444'], [/^555/, '555'], [/^666/, '666'], [/^777/, '777'],
+  [/^pyr/, 'pyram'], [/^skb|^skewb/, 'skewb'], [/^mgm|^minx/, 'minx']];
+const csEvent = t => { t = String(t || '333'); const m = CS_EV.find(([re]) => re.test(t)); return m ? m[1] : '333'; };
+function importTimes(text){
+  let j; try{ j = JSON.parse(text); }catch(_){ throw new Error(T('Die Datei ist kein gültiges JSON.')); }
+  const add = [];
+  if(j && Array.isArray(j.sessions)){   // eigener Export (Exportieren)
+    j.sessions.forEach(s => { if(s && Array.isArray(s.solves) && s.solves.length) add.push(newSessionFrom(s.name || 'Import', s.event || '333', s.solves.filter(x => x && Number.isFinite(x.t)).map(x => ({t:x.t, p:x.p === 2000 || x.p === -1 ? x.p : 0, s:String(x.s || ''), d:x.d || 0})))); });
+  } else if(j && Object.keys(j).some(k => /^session\d+$/.test(k))){   // csTimer: session1 … = [[[strafe, ms], scramble, kommentar, sekunden], …]
+    let meta = {}; try{ meta = JSON.parse((j.properties && j.properties.sessionData) || '{}'); }catch(_){}
+    Object.keys(j).filter(k => /^session\d+$/.test(k)).sort((a, b) => a.slice(7) - b.slice(7)).forEach(k => {
+      const n = k.slice(7), info = meta[n] || {}, rows = Array.isArray(j[k]) ? j[k] : [];
+      const solves = rows.filter(r => Array.isArray(r) && Array.isArray(r[0]) && Number.isFinite(r[0][1])).map(r => ({
+        t:Math.round(r[0][1]), p:r[0][0] === -1 ? -1 : r[0][0] === 2000 ? 2000 : 0, s:String(r[1] || ''), d:r[3] ? r[3] * 1000 : 0}));
+      if(solves.length) add.push(newSessionFrom('csTimer: ' + (info.name || n), csEvent(info.opt && info.opt.scrType), solves));
+    });
+  } else throw new Error(T('Unbekanntes Format. Erwartet wird ein Export aus csTimer oder aus diesem Timer.'));
+  if(!add.length) throw new Error(T('In der Datei sind keine Zeiten.'));
+  return add;
+}
+function newSessionFrom(name, ev, solves){ const s = newSession(String(name).slice(0, 40), Puzzles.EVENTS.some(e => e.id === ev) ? ev : '333'); s.solves = solves; return s; }
+$('sessImport').addEventListener('click', () => $('sessFile').click());
+$('sessFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try{
+    const add = importTimes(await f.text()), n = add.reduce((a, s) => a + s.solves.length, 0);
+    if(!confirm(T('{0} Sessions mit {1} Zeiten importieren? Sie kommen als neue Sessions dazu, nichts wird überschrieben.', add.length, n))) return;
+    D.sessions.push(...add); D.cur = add[0].id; openIdx = -1; save(); newScr(); renderAll();
+  }catch(err){ alert(err.message); }
+});
+$('sessCsv').addEventListener('click', () => {
+  const de = !I18N.en, sep = de ? ';' : ',', num = ms => ms === Infinity ? 'DNF' : (ms / 1000).toFixed(2).replace('.', de ? ',' : '.');
+  const q = v => '"' + String(v).replace(/"/g, '""').replace(/\n/g, ' ') + '"';
+  const head = [T('Nr.'), T('Zeit'), T('Strafe'), T('Ergebnis'), 'Scramble', T('Datum')].join(sep);
+  const rows = sess().solves.map((x, i) => [i + 1, num(x.t), x.p === -1 ? 'DNF' : x.p === 2000 ? '+2' : '', num(val(x)), q(x.s), x.d ? new Date(x.d).toISOString() : ''].join(sep));
+  const blob = new Blob(['\ufeff' + [head, ...rows].join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'cube-zeiten-' + sess().name.replace(/[^\w-]+/g, '_') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
 $('tiNewScr').addEventListener('click', () => { if(state === 'idle'){ lastBld = null; newScr(); } });
 $('tiAnimScr').addEventListener('click', () => App.showScramble(scr));
 $('tiSaveScr').addEventListener('click', () => App.saveScramble(scr));
 document.addEventListener('schemechange', renderBld);
 
+/* ---------- Smartcube (smartcube.js): Zeit startet beim ersten Zug nach dem Scramble, stoppt, wenn der Würfel gelöst ist ---------- */
+const SM = {state:null, ready:false, moves:0, info:'', battery:null, name:''};
+function smartBar(){
+  const bar = $('tiSmartBar');
+  bar.hidden = !SmartCube.connected();
+  if(bar.hidden) return;
+  const msg = !SM.state ? T('Warte auf den Zustand des Würfels …')
+    : state === 'run' ? T('Läuft · Züge: {0}', SM.moves)
+    : !is333() ? T('Smartcube geht nur mit 3x3-Disziplinen.')
+    : SM.ready ? T('Scramble stimmt – der erste Zug startet die Zeit.')
+    : Solver.isSolvedState(SM.state) ? T('Würfel ist gelöst. Dreh das Scramble oben.') : T('Dreh das Scramble oben, bis der Würfel passt.');
+  bar.textContent = `${SM.name}${SM.battery !== null ? ' · ' + T('Akku {0} %', SM.battery) : ''} · ${msg}`;
+}
+function smartCheck(){
+  SM.ready = !!SM.state && state === 'idle' && is333() && !Solver.isSolvedState(SM.state) && Solver.sameState(SM.state, Solver.fromMoves(scr.replace(/\s+/g, ' ')));
+  if(SM.ready && D.opts.insp && !isBld()){ inspStart = performance.now(); setState('inspect'); loop(); }
+  smartBar();
+}
+if(window.SmartCube){
+  SmartCube.on('status', s => { $('smartInfo').textContent = s; });
+  SmartCube.on('connect', c => { SM.name = c.name; $('smartBtn').textContent = T('Trennen'); $('smartReset').hidden = false; $('smartInfo').textContent = T('Verbunden: {0} ({1})', c.name, c.gen); smartBar(); });
+  SmartCube.on('disconnect', () => { SM.state = null; SM.ready = false; $('smartBtn').textContent = T('Smartcube verbinden'); $('smartReset').hidden = true; $('smartInfo').textContent = T('Getrennt.'); smartBar(); });
+  SmartCube.on('battery', b => { SM.battery = b; smartBar(); });
+  SmartCube.on('facelets', f => { SM.state = f; smartCheck(); });
+  SmartCube.on('move', mv => {
+    if(!SM.state) return;
+    SM.state = Solver.apply(SM.state, mv);
+    if(!App.isTab('timer') || !is333()) return smartBar();
+    if(state === 'run'){ SM.moves++; if(Solver.isSolvedState(SM.state)) stop(); smartBar(); return; }
+    if(SM.ready || state === 'inspect'){   // erster Zug nach dem Scramble: Start
+      SM.ready = false; SM.moves = 1; holdFromInsp = false; tStart = performance.now(); setState('run'); loop(); smartBar(); return;
+    }
+    smartCheck();
+  });
+  $('smartBtn').addEventListener('click', async () => {
+    if(SmartCube.connected()){ SmartCube.disconnect(); return; }
+    try{ await SmartCube.connect(); }catch(e){ if(e && e.name !== 'NotFoundError') $('smartInfo').textContent = T('Fehler: {0}', e.message || e); }
+  });
+  $('smartReset').addEventListener('click', () => { if(confirm(T('Den Würfel jetzt als gelöst setzen? Nur tun, wenn er wirklich gelöst ist.'))) SmartCube.resetSolved(); });
+  if(!SmartCube.supported()) $('smartBtn').disabled = true, $('smartInfo').textContent = T('Dieser Browser kann kein Bluetooth (Safari auf iPad/iPhone). Nimm Chrome oder Edge am PC oder unter Android.');
+}
+// Sobald WCA-Scrambles gehen, das (noch aus Zufallszügen bestehende) Scramble ersetzen, solange nichts läuft
+document.addEventListener('solverready', () => { if(state === 'idle' && is333() && !lastBld) newScr(); });
+
 // Für Tests im Browser:
-window.__timer = {avgOf, meanOf, fmt, rolling};
+window.__timer = {avgOf, meanOf, fmt, rolling, importTimes, csEvent};
 
 newScr();
 renderAll();

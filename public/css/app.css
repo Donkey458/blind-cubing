@@ -653,3 +653,12 @@ dialog#solDlg::backdrop{background:rgba(0,0,0,.45)}
 .w-bar .w-grip{cursor:grab;font-size:15px;padding:2px 6px}
 @media (prefers-reduced-motion:reduce){ .wgrid.free>[data-w],.w-ph{transition:none} }
 .wgrid.editing .w-bar{touch-action:none}
+
+/* Speicher-Warnung (app.js) */
+.store-warn{background:color-mix(in srgb,var(--warn) 16%,var(--card));border:1px solid var(--warn);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.45}
+.store-warn button{margin-left:6px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.su-table{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 10px}.su-table td{padding:4px 6px;border-top:1px solid var(--line)}.su-table td.lt{font-weight:700;width:2em}#suTable h3{font-size:14px;margin:12px 0 4px}
+#pSu .cq-bar{display:flex;gap:8px;flex-wrap:wrap}
+.ti-smart{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.ti-smart .small{flex-basis:100%;color:var(--muted)}
+.ti-smartbar{text-align:center;margin:4px 0 0;font-weight:600}

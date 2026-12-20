@@ -1,10 +1,10 @@
 ﻿/* Offline-Cache für die gehostete Version (https). Bei Änderungen an Dateien VERSION hochzählen.
    tools/check-site.js prüft, dass jede Datei hier existiert und jede Seite/JS-Datei hier steht. */
-const VERSION = 'bc-v33';
+const VERSION = 'bc-v34';
 const FILES = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
-  'js/lang-en.js', 'js/i18n.js', 'js/cube.js', 'js/puzzles.js', 'js/app.js', 'js/sync.js', 'js/player3d.js', 'js/trainer.js', 'js/memo.js', 'js/charts.js', 'js/widgets.js', 'js/timer.js',
-  'js/alg-data.js', 'js/algs.js', 'js/scramble.js', 'js/scrdlg.js', 'js/op-data.js', 'js/guide.js', 'js/saved.js', 'js/ocr.js', 'js/quiz.js', 'js/setups.js',
+  'js/lang-en.js', 'js/i18n.js', 'js/cube.js', 'js/puzzles.js', 'js/solver.js', 'js/smartcube.js', 'js/app.js', 'js/sync.js', 'js/player3d.js', 'js/trainer.js', 'js/memo.js', 'js/charts.js', 'js/widgets.js', 'js/timer.js',
+  'js/alg-data.js', 'js/algs.js', 'js/scramble.js', 'js/scrdlg.js', 'js/op-data.js', 'js/m2-data.js', 'js/guide.js', 'js/saved.js', 'js/ocr.js', 'js/quiz.js', 'js/setups.js',
   'js/backup.js', 'js/profile.js',
   'vendor/three.min.js',
   'icons/icon-192.png', 'icons/icon-512.png',

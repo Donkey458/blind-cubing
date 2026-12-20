@@ -8,12 +8,13 @@ Sie läuft auf dem Handy und am PC: Auf großen Bildschirmen steht der Würfel l
 daneben, sodass du nicht scrollen musst. Die App gibt es auf **Deutsch und Englisch**: Sie richtet sich nach der Sprache
 des Browsers, oben rechts schaltest du mit **DE/EN** um. Sie hat diese Bereiche:
 
-- **Timer**: Disziplinen 2x2 bis 7x7, 3x3 One-Handed, 3BLD, Pyraminx, Skewb und Megaminx, jede mit eigenen Sessions. Für 3x3-Scrambles wählst du, ob sie Parität haben sollen. Leertaste halten und loslassen (oder antippen). Dazu gibt es eine optionale 15-s-Inspection
+- **Timer**: Disziplinen 2x2 bis 7x7, 3x3 One-Handed, 3BLD, Pyraminx, Skewb und Megaminx, jede mit eigenen Sessions. 3x3-Scrambles kommen wie bei der WCA aus einem zufälligen Würfelzustand (eigener Zwei-Phasen-Löser); du wählst, ob sie Parität haben sollen. Import aus csTimer, Export als CSV. Mit einem GAN-Smartcube (Bluetooth, Chrome/Edge) startet und stoppt die Zeit von selbst. Leertaste halten und loslassen (oder antippen). Dazu gibt es eine optionale 15-s-Inspection
   nach WCA, Strafen mit +2 und DNF sowie die Werte Single, ao5, ao12, ao50, ao100 und das Mittel.
   Du kannst mehrere Sessions anlegen und alle Zeiten exportieren. Darunter siehst du Diagramme: deinen **Verlauf** (jede Zeit plus ao5/ao12),
   die **Verteilung** deiner Zeiten und dein Mittel **pro Tag** – für die letzten 25, 100 oder alle Solves.
   Einzelne Zeiten löschst du direkt mit dem **×** in der Liste (mit „Rückgängig“). Im **3BLD-Modus** zeigt der Timer
   zum Scramble direkt die Buchstabenfolge nach Old Pochmann, mit Parität. Dazu kommen mo3 und die Erfolgsquote.
+- **Setups**: auch mit **M2** für Kanten (Buffer DF), mit Tabelle aller Setups. Lange nicht geübte Buchstaben kommen öfter dran (auch im Buchstaben-Trainer).
 - **Zähler**: Buchstaben, Tracing, Setups und Timer zeigen, wie oft du heute, in 7 Tagen und insgesamt geübt bzw. gelöst hast.
 - **Tracing** (früher „Zyklus-Quiz“): Zufalls-Scrambles wahlweise nur mit oder ohne Parität. Ein gemischter Würfel in 3D zum Drehen. Du verfolgst die Buchstaben Schritt für Schritt,
   meldest „Buffer erreicht“, wählst Zyklus-Brüche und sagst „Fertig“. Die App prüft jeden Schritt und erklärt Fehler,

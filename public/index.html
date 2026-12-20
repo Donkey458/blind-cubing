@@ -45,11 +45,15 @@
           <label><input type="checkbox" id="optHide"> Zeit beim Lösen ausblenden</label>
           <label><input type="checkbox" id="optFocus" checked> Beim Lösen alles andere ausblenden</label>
           <label id="optParRow">Parität <select id="optPar"><option value="any">egal</option><option value="yes">nur mit Parität</option><option value="no">nur ohne Parität</option></select></label>
+          <div class="ti-smart" id="tiSmart"><button type="button" id="smartBtn">Smartcube verbinden</button><button type="button" id="smartReset" hidden>Würfel als gelöst setzen</button><span class="small" id="smartInfo">GAN-Würfel per Bluetooth (Chrome/Edge am PC oder Android). Startet und stoppt die Zeit selbst.</span></div>
           <div class="ti-sessbtns">
             <button type="button" id="sessNew">Neue Session</button>
             <button type="button" id="sessRename">Umbenennen</button>
             <button type="button" id="sessDel">Session löschen</button>
             <button type="button" id="sessExport">Exportieren</button>
+            <button type="button" id="sessImport">Importieren (csTimer)</button>
+            <button type="button" id="sessCsv">CSV</button>
+            <input type="file" id="sessFile" accept=".json,.txt,application/json,text/plain" hidden>
           </div>
         </div>
         <div class="scr-box ti-hide">
@@ -66,6 +70,7 @@
         </div>
         <div class="ti-last ti-hide" id="tiLast"></div>
         <p class="small ti-total ti-hide" id="tiTotal"></p>
+        <p class="small ti-smartbar" id="tiSmartBar" hidden></p>
         <div class="bld ti-hide" id="tiBld" hidden>
           <div class="bld-head"><b>Memo (Old Pochmann)</b><button type="button" id="tiBldShow">Memo anzeigen</button></div>
           <div class="bld-body" id="tiBldBody" hidden></div>
@@ -238,6 +243,7 @@
     <div class="cols"><div class="col-a">
     <div class="cq-bar">
       <div class="seg" id="suTypeSeg"><button type="button" data-v="e">Kanten</button><button type="button" data-v="c">Ecken</button><button type="button" data-v="both">Beide</button></div>
+      <div class="seg" id="suMethod" title="Methode für die Kanten"><button type="button" data-v="op">Old Pochmann</button><button type="button" data-v="m2">M2</button></div>
     </div>
     <div class="card su-card" id="suCard" tabindex="0">
       <div class="su-top"><span class="su-type" id="suType">Bereit</span><span class="su-run small" id="suRun"></span></div>
@@ -256,8 +262,12 @@
       <div class="form">
         <label class="frow"><span>Setup-Züge immer anzeigen</span><input type="checkbox" id="suShow"></label>
       </div>
-      <p class="small">Tauschplätze wie bei Old Pochmann: Kanten oben links (UL), Ecken rechts unten vorne (RDF). Buchstaben, deren Zeit lang ist, kommen öfter dran.</p>
+      <p class="small">Tauschplätze wie bei Old Pochmann: Kanten oben links (UL), Ecken rechts unten vorne (RDF). Mit M2 (nach Old Pochmann der nächste Schritt für Kanten): Buffer DF, Tauschplatz UB, getauscht wird mit M2. Langsame und lange nicht geübte Buchstaben kommen öfter dran.</p>
       <div class="btnline"><button type="button" id="suReset">Alle Zeiten löschen</button></div>
+    </details>
+    <details>
+      <summary>Alle Setups</summary>
+      <div id="suTable"></div>
     </details>
     </div><div class="col-b">
     <div class="stats">
@@ -501,6 +511,8 @@
 <script src="js/i18n.js"></script>
 <script src="js/cube.js"></script>
 <script src="js/puzzles.js"></script>
+<script src="js/solver.js"></script>
+<script src="js/smartcube.js"></script>
 <script src="js/app.js"></script>
 <script src="js/sync.js"></script>
 <script src="vendor/three.min.js"></script>
@@ -515,6 +527,7 @@
 <script src="js/scramble.js"></script>
 <script src="js/scrdlg.js"></script>
 <script src="js/op-data.js"></script>
+<script src="js/m2-data.js"></script>
 <script src="js/guide.js"></script>
 <script src="js/saved.js"></script>
 <script src="js/ocr.js"></script>

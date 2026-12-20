@@ -90,8 +90,19 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   (oben über dem Würfel und in den Einstellungen) und bleibt synchron.
 - `js/trainer.js`, `js/timer.js`, `js/algs.js`, `js/scramble.js`: je ein Tab, jeweils als IIFE.
   Buchstaben-Modus `S.mode`: `name`, `piece` (Einzelstein: nur der gefragte Stein + Mittelsteine farbig, Rest Klasse `X` = grau) oder `find`.
+- `js/solver.js` → `Solver`: Zwei-Phasen-Löser (Kociemba) für WCA-artige 3x3-Scrambles aus Zufallszuständen (Ø ~20 Züge, höchstens 22).
+  Tabellen (~1 s) baut `app.js` nach dem Laden im Hintergrund, dann Event `solverready`; bis dahin nimmt `Cube.parityScramble` Zufallszüge.
+  Würfelchen-Modell `{cp, co, ep, eo}` in Kociemba-Reihenfolge (auch für den Smartcube: `apply`, `isSolvedState`, `sameState`). Test: `node tools/test-solver.js`.
+- `js/smartcube.js` → `SmartCube`: GAN-Smartcubes (Gen2/3/4, MoYu AI 2023) per Web Bluetooth, nach dem Protokoll der MIT-Bibliothek
+  gan-web-bluetooth nachgebaut, **ohne echten Würfel getestet** (nur mit nachgespielten Ereignissen, `SmartCube._test.fake/emit`).
+  AES über Web Crypto (Padding-Trick in `makeCipher`). Nur Chrome/Edge (PC, Android), nicht Safari. Timer: Scramble erkannt → erster Zug startet,
+  gelöster Würfel stoppt. MAC-Adresse je Gerät in `bld-smartcube-mac-v1` (nur dieses Gerät).
 - `js/puzzles.js` → `Puzzles` (`EVENTS`, `is333`, `name`, `scramble(id, par)`): Disziplinen des Timers. Beim Wechsel der Disziplin geht der Timer
   zur letzten Session dieser Disziplin (oder legt eine an), damit sich Zeiten nie mischen. Vorschau, Animation, Speichern und Memo nur bei 3x3.
+- Wiederholen nach Plan: `App.ageBonus(ts)` (0–6, nie geübt = 3) zusätzlich zum Gewicht im Buchstaben-Trainer (`stats.seen`) und im
+  Setup-Training (`D.seen`, halbes Gewicht); `App.staleCount` zählt, was seit 3+ Tagen nicht dran war.
+- Speicher-Warnung (`app.js`): ab 3,5 MB localStorage oder wenn `setItem` am Kontingent scheitert, Hinweis `#storeWarn` mit Weg zur Datensicherung.
+- Timer: Import (`importTimes`: csTimer-Export `session1…` + `properties.sessionData` oder eigener Export) als neue Sessions, CSV-Export der Session.
 - Zähler-Zeilen (`App.countLine(kind, unit, total)`, Aktivität heute / 7 Tage / insgesamt) in Buchstaben, Tracing und Setups; der Timer zählt je Disziplin selbst (`#tiTotal`).
   Der Trainer setzt `App.scheme()` (Buchstabenschema für Memo und Timer) und feuert `schemechange`.
 - `js/alg-data.js`: **erzeugt** von `tools/gen-algs.js`, nicht von Hand bearbeiten.
@@ -148,6 +159,8 @@ aus `server/`, davor ein Caddy für https). Zugang, IP und Betriebsdetails stehe
 Updates auf dem Server laufen automatisch: `server/update.sh` (cron, alle 5 Minuten) holt `main` von GitHub;
 Website-Änderungen sind sofort live, bei Änderungen an `server.js`/`Dockerfile`/`compose.yaml` wird der Container neu gebaut.
 Also: committen und pushen genügt, nach spätestens 5 Minuten ist es auch auf dem Server.
+Sicherung: `server/backup.sh` (cron nachts 3:30) kopiert die Datenbank per `VACUUM INTO` nach `~/blind-cubing-backups/` (14 Stück);
+der PC des Nutzers holt die neueste Kopie per geplanter Aufgabe (Details nur in `SERVER-LOCAL.md`).
 Zusätzlich ohne Konto: https://donkey458.github.io/blind-cubing/ (GitHub Pages, jeder Push auf `main`). Repo `Donkey458/blind-cubing`.
 Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, Vercel liest `vercel.json` (Header dort doppelt zu `_headers` pflegen), GitHub Pages nutzt den Workflow
 (Settings → Pages → Source „GitHub Actions“). Beide prüfen vorher mit `tools/check-site.js`.
@@ -177,7 +190,9 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   - `bld-cycquiz-v1`: Tracing (Steinart, Buffer, Hilfe, Quelle, Spicken, Easy, Serie, `st` = Statistik je Steinart;
     alte Gesamtzähler `rounds`/`perfect` werden beim ersten Laden als Kanten übernommen)
   - `bld-layout-v1`: eigenes Layout je Seite `{profile|timer: {pos:{id:{x, y, w, h}}, hidden}}` (widgets.js; alt: `{order, size, h}`)
-  - `bld-setup-v1`: Setup-Training `{type, showSetup, times:{e:{idx:[ms]}, c:{…}}, hist:[{t, i, ms, d}]}`
+  - `bld-setup-v1`: Setup-Training `{type, method:'op'|'m2', showSetup, times:{e:{idx:[ms]}, c:{…}, m:{…}}, hist:[{t, i, ms, d}], seen:{'t:i':ms}}`;
+    `t` = `e` (Kante OP), `m` (Kante M2), `c` (Ecke)
+  - `bld-smartcube-mac-v1`: MAC-Adressen der Smartcubes je Bluetooth-Geräte-ID (nur dieses Gerät)
   - `bld-lang-v1`: Sprache `de` | `en` (nur dieses Gerät, wird nicht synchronisiert)
   - `bld-sync-v1`: Konto-Zustand dieses Geräts `{user, rev, dirty:{key:mtime}, last}` (wird nicht synchronisiert)
   - `bld-activity-v1`: Aktivität je Tag `{days:{'JJJJ-MM-TT':{tracing, letters, memo}}}` (über `App.track`)
@@ -233,6 +248,9 @@ Die Skripte finden `public/` selbst (optional Pfad als Argument, Projekt- oder W
 
 - `node tools/test-core.js`: Zug-Tests, Inverse und Memo-Selbsttest (Buchstaben abstrakt ausgeführt lösen den Würfel).
 - `node tools/gen-op.js`: Old-Pochmann-Daten neu erzeugen und mit echten Algorithmen durchlösen.
+- `node tools/test-solver.js`: Zwei-Phasen-Löser gegen das Würfel-Modell (Zugfolgen lösen, Zufallszustände, Längen, Zeit).
+- `node tools/gen-m2.js`: M2-Daten (`js/m2-data.js`, nicht von Hand bearbeiten) neu erzeugen und an 500 Solves prüfen.
+- `node tools/check-i18n.js`: alle festen `T('…')`-Texte haben eine englische Übersetzung (Exit-Code 1 sonst).
 - `node tools/check-site.js`: vor dem Hochladen. Alle Verweise aus `index.html`, Manifest und `sw.js` existieren,
   jede JS-Datei ist eingebunden und im Offline-Cache, keine Entwickler-Dateien in `public/`.
 - Hinweis: Nach Wide-Zügen können Mittelsteine im 3D-Player in sich verdreht sein. Das ist unsichtbar und kein Fehler;

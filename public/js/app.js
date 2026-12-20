@@ -51,6 +51,10 @@ const App = {
     const td = (A[today] && A[today][kind]) || 0;
     return T('{0}: heute {1} · 7 Tage {2} · insgesamt {3}', unit, td, w, Math.max(all, total || 0));
   },
+  /* Wiederholen nach Plan: Zusatz-Gewicht für etwas, das lange nicht dran war (0 = gerade eben … 6 = 6+ Tage, nie geübt = 3) */
+  ageBonus(ts){ return ts ? Math.min(6, Math.max(0, (Date.now() - ts) / 864e5)) : 3; },
+  /* Wie viele davon sind seit mindestens 3 Tagen nicht dran gewesen (nur schon einmal geübte) */
+  staleCount(stamps){ const lim = Date.now() - 3 * 864e5; return stamps.filter(ts => ts && ts < lim).length; },
   activity(){ try{ return (JSON.parse(localStorage.getItem(ACT_STORE) || 'null') || {days:{}}).days; }catch(_){ return {}; } },
 };
 G.App = App;
@@ -69,6 +73,43 @@ document.addEventListener('keyup', e => {
   const h = keyHandlers[App.tab()];
   if(h && h.up) h.up(e, typing(e));
 });
+
+/* Speicher-Warnung: localStorage fasst je Adresse etwa 5 MB. Ab 3,5 MB (oder wenn Speichern scheitert) erscheint ein Hinweis
+   mit dem Weg zur Datensicherung. Die Größe wird beim Start und bei jedem Tab-Wechsel neu gezählt. */
+const LIMIT = 5 * 1024 * 1024, WARN = 3.5 * 1024 * 1024;
+App.storageUsed = () => { let n = 0; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); n += (k.length + (localStorage.getItem(k) || '').length) * 2; } }catch(_){} return n; };
+let warnHidden = false;
+function storeWarn(failed){
+  const used = App.storageUsed();
+  let el = document.getElementById('storeWarn');
+  if(!failed && (used < WARN || warnHidden)){ if(el) el.hidden = true; return; }
+  if(!el){
+    el = document.createElement('div'); el.id = 'storeWarn'; el.className = 'store-warn'; el.setAttribute('role', 'alert');
+    document.querySelector('main.app').prepend(el);
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.go){ App.show('trainer', true); const d = document.getElementById('backup'); if(d){ d.open = true; d.scrollIntoView({block:'start'}); } }
+      else { warnHidden = true; el.hidden = true; }
+    });
+  }
+  const mb = I18N.dec((used / 1048576).toFixed(1));
+  el.innerHTML = (failed ? T('<b>Speichern fehlgeschlagen:</b> Der Speicher dieser Seite ist voll ({0} von ca. 5 MB). Neue Daten gehen sonst verloren.', mb)
+    : T('<b>Speicher fast voll:</b> {0} von ca. 5 MB belegt.', mb)) + ' ' + T('Sichere deine Daten und lösche alte Timer-Sessions.') +
+    ` <button type="button" data-go="1">${T('Daten sichern')}</button> <button type="button" aria-label="${T('Hinweis schließen')}">×</button>`;
+  el.hidden = false;
+}
+try{
+  const set = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = (k, v) => { try{ set(k, v); }catch(e){ if(/quota/i.test(e.name + e.message)) storeWarn(true); throw e; } };
+}catch(_){}
+document.addEventListener('tabchange', () => storeWarn(false));
+App.storeWarn = storeWarn;
+
+// WCA-Scrambles: Tabellen des Zwei-Phasen-Lösers im Hintergrund bauen (~1 s), danach feuert 'solverready'
+if(G.Solver){
+  const go = () => { try{ G.Solver.init(); document.dispatchEvent(new CustomEvent('solverready')); }catch(_){} };
+  G.addEventListener('load', () => setTimeout(() => (G.requestIdleCallback ? G.requestIdleCallback(go, {timeout:4000}) : go()), 800));
+}
 
 // Kleines Würfel-Logo
 const c = {W:'#f7f7f4',G:'#12a150',R:'#d9262c',Y:'#ffd500',B:'#1e5bd6',O:'#ff7a00'};

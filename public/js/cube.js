@@ -233,9 +233,11 @@ function trace(s, t, buf){
 /* Zufalls-Scramble mit gewünschter Parität: par = 'yes' (ungerade Zahl Kanten-Buchstaben), 'no' oder sonst egal.
    Etwa jedes zweite Scramble hat Parität, darum reichen wenige Versuche. */
 function parityScramble(par){
-  let s = randomScramble();
+  // Sobald der Zwei-Phasen-Löser (solver.js) bereit ist: WCA-artig aus einem Zufallszustand, sonst Zufallszüge
+  const gen = () => (G.Solver && G.Solver.ready()) ? G.Solver.scramble() : randomScramble();
+  let s = gen();
   if(par !== 'yes' && par !== 'no') return s;
-  for(let k = 0; k < 60 && memo(s, null, 'op').parity !== (par === 'yes'); k++) s = randomScramble();
+  for(let k = 0; k < 60 && memo(s, null, 'op').parity !== (par === 'yes'); k++) s = gen();
   return s;
 }
 function memo(scr, scheme, buffer){

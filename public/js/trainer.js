@@ -26,7 +26,7 @@ const STORE = 'bld-letter-trainer-v1';
 
 let S = Object.assign({}, DEF);
 let stats = freshStats();
-function freshStats(){ return {ok:0, bad:0, streak:0, best:0, times:[], err:{}, need:{}}; }
+function freshStats(){ return {ok:0, bad:0, streak:0, best:0, times:[], err:{}, need:{}, seen:{}}; }   // seen: key -> letzte Abfrage (ms)
 try{
   const j = JSON.parse(localStorage.getItem(STORE) || 'null');
   if(j && j.S) S = Object.assign({}, DEF, j.S);
@@ -173,7 +173,8 @@ function pick(){
   let p = pool();
   if(!p.length){ S.faces = [true,true,true,true,true,true]; p = pool(); }
   if(p.length > 1) p = p.filter(q => keyOf(q.t,q.tgt) !== lastKey);
-  const w = p.map(q => 1 + Math.min(8, stats.need[keyOf(q.t,q.tgt)] || 0));
+  // Gewicht: Fehler (need) plus Wiederholen nach Plan – lange nicht gefragte Sticker kommen wieder öfter
+  const w = p.map(q => 1 + Math.min(8, stats.need[keyOf(q.t,q.tgt)] || 0) + App.ageBonus(stats.seen[keyOf(q.t,q.tgt)]));
   let r = Math.random() * w.reduce((a,b)=>a+b, 0);
   for(let k=0;k<p.length;k++){ r -= w[k]; if(r <= 0) return p[k]; }
   return p[p.length-1];
@@ -203,6 +204,7 @@ function next(){
 
 function record(ok){
   const k = keyOf(cur.t, cur.tgt);
+  stats.seen = stats.seen || {}; stats.seen[k] = Date.now();
   if(ok){
     stats.ok++; stats.streak++; stats.best = Math.max(stats.best, stats.streak);
     stats.times.push(Math.round(performance.now() - cur.start));
@@ -285,7 +287,8 @@ function renderStats(){
   $('sBad').textContent = stats.bad;
   $('sStreak').textContent = stats.streak;
   $('sBest').textContent = stats.best;
-  $('tCount').textContent = App.countLine('letters', T('Antworten'), stats.ok + stats.bad);
+  const stale = App.staleCount(pool().map(q => stats.seen[keyOf(q.t, q.tgt)]));
+  $('tCount').textContent = App.countLine('letters', T('Antworten'), stats.ok + stats.bad) + (stale ? T(' · {0} seit 3+ Tagen nicht geübt (kommen öfter)', stale) : '');
   const t = stats.times;
   $('sTime').textContent = t.length ? I18N.dec((t.reduce((a,b)=>a+b,0)/t.length/1000).toFixed(1)) + ' s' : '–';
   const weak = Object.entries(stats.err).sort((a,b)=>b[1]-a[1]).slice(0,8);
