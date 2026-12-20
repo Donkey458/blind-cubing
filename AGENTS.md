@@ -68,6 +68,8 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
 - Timer-Dashboard (`renderCharts` in `timer.js`): Zeitraum-Filter `D.opts.range` (25/100/alle) gilt für alle drei Diagramme:
   Verlauf (Zeiten als Punkte, ao5/ao12 bzw. mo3, Ø-Linie; Ausreißer über `cap` als ▲ am Rand, DNF als ×), Verteilung
   (Klassenbreite automatisch), Pro Tag (Mittel und Beste). Zeiten-Liste: × löscht direkt, „Rückgängig“ 8 s lang (`#tiUndo`).
+  Vollbild beim Lösen: Klasse `body.focus` (ab „bereit“, beim Lösen, in der Inspection; Option `D.opts.focus`) macht `#tiDisplay` zu einer
+  festen Fläche über den ganzen Bildschirm (`position:fixed; inset:0`), Zeit in großer Schrift.
 - `js/widgets.js` → `Widgets.init(box, key, defaults, controls, names)`: persönliches Layout. Kinder von `box` mit `data-w`
   sind Widgets. **Ab 1000 px freies Raster** (Klasse `.free`, Karten absolut): 12 Spalten, Zeilen à 10 px, je Karte
   `{x, y, w, h}` (h = px oder null = Inhaltshöhe). `pack()` schiebt alles nach oben und lässt Karten einander ausweichen

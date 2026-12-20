@@ -70,7 +70,8 @@ function setState(s){
   disp.classList.toggle('hold', s === 'hold');
   disp.classList.toggle('ready', s === 'ready');
   disp.classList.toggle('insp', s === 'inspect' || (holdFromInsp && (s === 'hold' || s === 'ready')));
-  document.body.classList.toggle('focus', D.opts.focus && (s === 'run' || s === 'inspect' || ((s === 'hold' || s === 'ready') && holdFromInsp)));
+  // Vollbild-Ansicht (Zeit über den ganzen Bildschirm): ab „bereit“ (grün), beim Lösen und in der Inspection
+  document.body.classList.toggle('focus', D.opts.focus && (s === 'run' || s === 'inspect' || s === 'ready' || (s === 'hold' && holdFromInsp)));
   if(s === 'idle') hintEl.textContent = D.opts.insp && !isBld() ? T('Antippen oder Leertaste: Inspection starten') : T('Leertaste halten und loslassen · oder hier antippen');
   else if(s === 'inspect') hintEl.textContent = T('Inspection – halten zum Starten · Esc bricht ab');
   else if(s === 'hold') hintEl.textContent = T('Halten …');

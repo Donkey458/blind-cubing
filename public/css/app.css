@@ -211,8 +211,13 @@ textarea{width:100%;font:16px ui-monospace,SFMono-Regular,Menlo,monospace;backgr
 .ti-display.hold .ti-time{color:var(--bad)}
 .ti-display.ready .ti-time{color:var(--ok)}
 .ti-display.insp .ti-time{color:var(--warn)}
-body.focus .ti-hide{visibility:hidden}
-body.focus .top{visibility:hidden}
+/* Vollbild beim Lösen: die Zeit-Fläche deckt den ganzen Bildschirm (auch Kopf- und Tab-Leiste) */
+body.focus{overflow:hidden}
+body.focus .ti-display{position:fixed;inset:0;z-index:1000;margin:0;min-height:0;border:0;border-radius:0;background:var(--bg);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+body.focus .ti-time{font-size:clamp(88px,24vw,340px)}
+body.focus .ti-hint{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:0;right:0;text-align:center}
+body.focus .ti-smartbar{position:fixed;z-index:1001;top:calc(14px + env(safe-area-inset-top));left:0;right:0}
+body.focus #tiSmartBar[hidden]{display:none}
 @media (min-width:760px){ .ti-display{min-height:300px} }
 .ti-last{display:flex;gap:6px;justify-content:center;margin-top:10px;min-height:38px;flex-wrap:wrap}
 .ti-last button{font:650 14px system-ui;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
