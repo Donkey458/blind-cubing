@@ -23,6 +23,7 @@ const mqPC = matchMedia('(min-width:1000px)'), mqMid = matchMedia('(min-width:76
 const t = s => (window.T ? T(s) : s);
 
 function init(box, key, defaults, controls, names){
+  const nameOf = id => { const c = L && L.custom.find(x => x.id === id); return c ? (c.title || (window.CustomW ? t(CustomW.METRICS[c.metric].name) : id)) : (names && names[id]) || ''; };
   box.classList.add('wgrid');
   let edit = false, L = null, act = null, raf = 0;
   const items = () => [...box.children].filter(e => e.dataset && e.dataset.w);
@@ -31,17 +32,19 @@ function init(box, key, defaults, controls, names){
   /* ---------- Speicher ---------- */
   function load(){
     const S = read()[key] || {};
-    const out = {pos:Object.assign({}, S.pos || {}), hidden:(S.hidden || []).slice()};
-    const ids = [...(S.order || []), ...Object.keys(defaults)].filter((id, k, a) => a.indexOf(id) === k);
+    const out = {pos:Object.assign({}, S.pos || {}), hidden:(S.hidden || []).slice(), custom:(S.custom || []).filter(c => c && c.id)};
+    const ids = [...(S.order || []), ...Object.keys(defaults), ...out.custom.map(c => c.id)].filter((id, k, a) => a.indexOf(id) === k);
     // neue Karten (oder alte Form ohne pos): in Reihenfolge unten anfügen
     Object.entries(out.pos).forEach(([id, p]) => { if(p.fresh) p.y = 1e6 + Math.max(0, ids.indexOf(id)); });   // neue Karten in Standard-Reihenfolge
-    ids.forEach(id => { if(!out.pos[id]) out.pos[id] = {x:0, y:1e6 + ids.indexOf(id), w:colsOf((S.size || {})[id] || defaults[id]), h:(S.h || {})[id] || null, fresh:true}; });
+    ids.forEach(id => { if(!out.pos[id]) out.pos[id] = {x:0, y:1e6 + ids.indexOf(id), w:colsOf((S.size || {})[id] || defaults[id] || 'm'), h:(S.h || {})[id] || null, fresh:true}; });
+    // Plätze gelöschter eigener Widgets vergessen
+    Object.keys(out.pos).forEach(id => { if(/^c_/.test(id) && !out.custom.some(c => c.id === id)) delete out.pos[id]; });
     return out;
   }
   const save = () => {
     const all = read(), pos = {};
     Object.entries(L.pos).forEach(([id, p]) => { pos[id] = {x:p.x, y:p.y, w:p.w, h:p.h || null}; if(p.fresh) pos[id].fresh = true; });   // fresh = noch nie platziert
-    all[key] = {pos, hidden:L.hidden}; write(all);
+    all[key] = {pos, hidden:L.hidden, custom:L.custom}; write(all);
   };
 
   /* ---------- Raster ---------- */
@@ -122,7 +125,11 @@ function init(box, key, defaults, controls, names){
       `<span class="w-sz">${SIZES.map(([v, x, d]) => `<button type="button" data-s="${v}" title="${t(d)}" class="${p.w === v ? 'on' : ''}">${t(x)}</button>`).join('')}</span>` +
       (p.h ? `<button type="button" data-a="hauto" title="${t('Höhe wieder automatisch')}">↕ ${t('Auto')}</button>` : '') +
       `<button type="button" data-a="hide" class="w-hide">${off ? t('Einblenden') : t('Ausblenden')}</button>`;
-    b.querySelector('.w-name').textContent = (names && names[id]) || '';
+    if(/^c_/.test(id)) b.querySelector('.w-hide').insertAdjacentHTML('beforebegin',
+      `<button type="button" data-a="cedit" title="${t('Widget bearbeiten')}">✎ ${t('Bearbeiten')}</button>` +
+      `<button type="button" data-a="cdup" title="${t('Duplizieren')}" aria-label="${t('Duplizieren')}">⧉</button>` +
+      `<button type="button" data-a="cdel" title="${t('Löschen')}" aria-label="${t('Löschen')}">🗑</button>`);
+    b.querySelector('.w-name').textContent = nameOf(id);
     el.prepend(b);
     ['x', 'y', 'xy'].forEach(r => {
       const g = document.createElement('div'); g.className = 'w-rs w-rs-' + r; g.dataset.r = r;
@@ -135,8 +142,33 @@ function init(box, key, defaults, controls, names){
     const p = L.pos[el.dataset.w];
     d.textContent = (free() ? p.w + '/12 · ' : '') + (p.h ? p.h + ' px' : t('Höhe auto'));
   }
+  /* Eigene Widgets (customw.js): Karten anlegen, neu berechnen, gelöschte entfernen */
+  function syncCustom(){
+    if(!window.CustomW) return;
+    const ids = new Set(L.custom.map(c => c.id));
+    box.querySelectorAll(':scope > [data-cw]').forEach(el => { if(!ids.has(el.dataset.w)) el.remove(); });
+    L.custom.forEach(c => {
+      let el = [...box.children].find(e => e.dataset && e.dataset.w === c.id);
+      if(!el){ el = document.createElement('div'); el.className = 'card'; el.dataset.w = c.id; el.dataset.cw = ''; box.appendChild(el); }
+      try{ CustomW.render(el, c); }catch(err){ console.error(err); el.textContent = String(err); }
+    });
+  }
+  /* Übersicht „Alle Widgets“: Häkchen = sichtbar */
+  function gallery(){
+    const g = controls && controls.querySelector('.w-gal'); if(!g) return;
+    const ids = items().map(e => e.dataset.w);
+    g.innerHTML = `<b>${t('Alle Widgets')}</b>` + ids.map(id => `<label><input type="checkbox" data-gal="${id}"${L.hidden.includes(id) ? '' : ' checked'}> <span></span></label>`).join('');
+    g.querySelectorAll('label span').forEach((sp, k) => { sp.textContent = nameOf(ids[k]); });
+  }
+  const newId = () => 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  function addCustom(def, from){
+    const c = Object.assign({}, def, {id:newId()});
+    L.custom.push(c);
+    L.pos[c.id] = {x:from ? from.x : 0, y:from ? from.y + 0.5 : 1e6, w:from ? from.w : (c.view === 'number' ? 4 : 6), h:from ? from.h : null, fresh:!from};
+    save(); apply();
+  }
   function apply(){
-    L = load(); unwatchGone();
+    L = load(); unwatchGone(); syncCustom();
     items().forEach(e => {
       e.querySelectorAll(':scope > .w-bar, :scope > .w-rs').forEach(x => x.remove());
       e.classList.toggle('w-off', L.hidden.includes(e.dataset.w));
@@ -146,10 +178,13 @@ function init(box, key, defaults, controls, names){
     box.classList.toggle('editing', edit);
     if(controls){
       controls.innerHTML = edit
-        ? `<button type="button" class="w-btn primary" data-wc="done">${t('Fertig')}</button><button type="button" class="w-btn" data-wc="reset">${t('Zurücksetzen')}</button>`
+        ? `<button type="button" class="w-btn primary" data-wc="done">${t('Fertig')}</button>` +
+          (window.CustomW ? `<button type="button" class="w-btn" data-wc="add">+ ${t('Eigenes Widget')}</button>` : '') +
+          `<button type="button" class="w-btn" data-wc="gal" aria-expanded="false">☰ ${t('Alle Widgets')}</button>` +
+          `<button type="button" class="w-btn" data-wc="reset">${t('Zurücksetzen')}</button><div class="w-gal card" hidden></div>`
         : `<button type="button" class="w-btn" data-wc="edit" title="${t('Karten verschieben, vergrößern, ausblenden')}">⚙ ${t('Anpassen')}</button>`;
     }
-    render(); save();
+    gallery(); render(); save();
     requestAnimationFrame(() => { items().forEach(redrawCharts); render(); });
   }
   /* Inhalt ändert seine Höhe (Diagramme, Listen): neu anordnen */
@@ -162,10 +197,14 @@ function init(box, key, defaults, controls, names){
 
   /* ---------- Bedienung ---------- */
   controls && controls.addEventListener('click', e => {
+    const g = e.target.closest('[data-gal]');
+    if(g){ const id = g.dataset.gal; L.hidden = g.checked ? L.hidden.filter(x => x !== id) : [...L.hidden, id]; save(); apply(); const gl = controls.querySelector('.w-gal'); if(gl) gl.hidden = false; return; }
     const b = e.target.closest('[data-wc]'); if(!b) return;
+    if(b.dataset.wc === 'gal'){ const gl = controls.querySelector('.w-gal'); gl.hidden = !gl.hidden; b.setAttribute('aria-expanded', String(!gl.hidden)); return; }
+    if(b.dataset.wc === 'add'){ CustomW.open(null, {onSave:d => addCustom(d)}); return; }
     if(b.dataset.wc === 'edit') edit = true;
     else if(b.dataset.wc === 'done') edit = false;
-    else if(b.dataset.wc === 'reset'){ if(!confirm(t('Anordnung, Größen und ausgeblendete Karten auf den Standard zurücksetzen?'))) return; const all = read(); delete all[key]; write(all); }
+    else if(b.dataset.wc === 'reset'){ if(!confirm(t('Anordnung, Größen und ausgeblendete Karten auf den Standard zurücksetzen? Eigene Widgets bleiben erhalten.'))) return; const all = read(); all[key] = {custom:(all[key] && all[key].custom) || []}; write(all); }
     apply();
   });
   box.addEventListener('click', e => {
@@ -173,6 +212,15 @@ function init(box, key, defaults, controls, names){
     const el = b.closest('[data-w]'), id = el.dataset.w, p = L.pos[id];
     if(b.dataset.s){ p.w = +b.dataset.s; p.x = Math.min(p.x, COLS - p.w); }
     else if(b.dataset.a === 'hauto') p.h = null;
+    else if(b.dataset.a === 'cedit'){
+      const k = L.custom.findIndex(c => c.id === id);
+      CustomW.open(L.custom[k], {
+        onSave:d => { L.custom[k] = Object.assign(d, {id}); save(); apply(); },
+        onDelete:() => { L.custom.splice(k, 1); delete L.pos[id]; L.hidden = L.hidden.filter(x => x !== id); save(); apply(); }});
+      return;
+    }
+    else if(b.dataset.a === 'cdup'){ const c = L.custom.find(x => x.id === id); addCustom(Object.assign({}, c, {title:c.title ? c.title + ' 2' : ''}), p); return; }
+    else if(b.dataset.a === 'cdel'){ if(!confirm(t('Dieses Widget löschen?'))) return; L.custom = L.custom.filter(c => c.id !== id); delete L.pos[id]; L.hidden = L.hidden.filter(x => x !== id); }
     else if(b.dataset.a === 'hide') L.hidden = L.hidden.includes(id) ? L.hidden.filter(x => x !== id) : [...L.hidden, id];
     else if(b.dataset.a === 'prev' || b.dataset.a === 'next'){
       // mit der Nachbarkarte (Reihenfolge oben-links nach unten-rechts) den Platz tauschen
@@ -234,7 +282,7 @@ function init(box, key, defaults, controls, names){
   box.addEventListener('lostpointercapture', end);
 
   apply();
-  return {apply, isEditing: () => edit};
+  return {apply, refresh:() => { if(!act) apply(); }, isEditing: () => edit};
 }
 window.Widgets = {init};
 })();

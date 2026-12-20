@@ -78,7 +78,12 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
   in der Reihenfolge der Positionen. Neue Karten (`fresh`) werden erst platziert, wenn alle Karten aus `defaults` im DOM sind.
   Feste Höhe = Klasse `.w-fixh`; Diagramm-Hosts mit `data-fill` füllen dann die Karte (`fillH` in charts.js, `host._chDraw`).
   Gespeichert in `bld-layout-v1` (wird synchronisiert); die alte Form `{order, size, h}` wird beim Lesen umgerechnet.
-  Nach jedem Neuaufbau der Widgets `apply()` aufrufen. Benutzt in Profil (`#pfGrid`, alle Karten inkl. Konto) und Timer
+  Nach jedem Neuaufbau der Widgets `apply()` aufrufen (`refresh()` = dasselbe, außer während gezogen wird; der Timer ruft es in `renderAll`).
+  **Eigene Widgets** (`js/customw.js` → `CustomW`): unter „Anpassen“ „+ Eigenes Widget“ öffnet einen Baukasten mit Vorlagen und Vorschau
+  (Daten: Timer je Disziplin, Setups, Tracing, Buchstaben, Aktivität; Kennzahl; Ansicht Zahl/Verlauf/Balken; Zeitraum; Gruppierung; Farbe; Titel).
+  Beschreibungen liegen in `bld-layout-v1[seite].custom` (IDs `c_…`), die Karten werden bei jedem `apply()` neu berechnet (`syncCustom`).
+  Leiste eigener Karten: Bearbeiten, Duplizieren, Löschen. „☰ Alle Widgets“ = Übersicht mit Häkchen zum Ein-/Ausblenden.
+  „Zurücksetzen“ behält die eigenen Widgets. Benutzt in Profil (`#pfGrid`, alle Karten inkl. Konto) und Timer
   (`#tiCharts`: Kennzahlen, Verlauf, Verteilung, Pro Tag). Neue Karte = neues Element mit `data-w` + Eintrag in `defaults`.
 - Profil (`profile.js`): baut bei jedem Öffnen alle Widgets neu (`#pfAccount` bleibt, `sync.js` füllt es), dann Diagramme:
   Aktivität (Kalender, am PC 30 Wochen, dazu Solves/Tracing/Buchstaben pro Woche), 3x3-Fortschritt je Woche, Tracing-Fortschritt
@@ -192,7 +197,7 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   - `bld-algs-v1`: zuletzt gewähltes Set
   - `bld-cycquiz-v1`: Tracing (Steinart, Buffer, Hilfe, Quelle, Spicken, Easy, Serie, `st` = Statistik je Steinart;
     alte Gesamtzähler `rounds`/`perfect` werden beim ersten Laden als Kanten übernommen)
-  - `bld-layout-v1`: eigenes Layout je Seite `{profile|timer: {pos:{id:{x, y, w, h}}, hidden}}` (widgets.js; alt: `{order, size, h}`)
+  - `bld-layout-v1`: eigenes Layout je Seite `{profile|timer: {pos:{id:{x, y, w, h}}, hidden, custom:[{id, title, src, ev, sub, metric, view, range, group, color}]}}` (widgets.js; alt: `{order, size, h}`)
   - `bld-setup-v1`: Setup-Training `{type, method:'op'|'m2', showSetup, times:{e:{idx:[ms]}, c:{…}, m:{…}}, hist:[{t, i, ms, d}], seen:{'t:i':ms}}`;
     `t` = `e` (Kante OP), `m` (Kante M2), `c` (Ecke)
   - `bld-smartcube-mac-v1`: MAC-Adressen der Smartcubes je Bluetooth-Geräte-ID (nur dieses Gerät)

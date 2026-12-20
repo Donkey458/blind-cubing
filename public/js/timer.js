@@ -326,12 +326,12 @@ function renderCharts(){
     tip:i => [[Number.isFinite(dMean[i]) ? fmt(dMean[i]) : 'DNF', T('Mittel'), col('--series-1')], [Number.isFinite(dBest[i]) ? fmt(dBest[i]) : '–', T('Beste'), col('--series-2')], [String(days.get(keys[i]).length), 'Solves']]});
 }
 // Persönliches Layout: Kacheln und Diagramme verschieben, vergrößern, ausblenden (widgets.js)
-Widgets.init($('tiCharts'), 'timer', {stats:'xl', line:'xl', dist:'m', day:'m'}, $('tiCtrl'),
+const tiW = Widgets.init($('tiCharts'), 'timer', {stats:'xl', line:'xl', dist:'m', day:'m'}, $('tiCtrl'),
   {stats:T('Kennzahlen'), line:T('Verlauf'), dist:T('Verteilung'), day:T('Pro Tag')});
 // Hell/Dunkel gewechselt: Diagramme mit den passenden Farben neu zeichnen
 try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderCharts()); }catch(_){}
 $('tiRange').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; D.opts.range = +b.dataset.v; save(); renderCharts(); });
-function renderAll(){ renderSessions(); renderStats(); renderList(); renderLast(); renderBld(); renderCharts(); if(state === 'idle') setState('idle'); }
+function renderAll(){ renderSessions(); renderStats(); renderList(); renderLast(); renderBld(); renderCharts(); tiW.refresh(); if(state === 'idle') setState('idle'); }
 
 $('tiSession').addEventListener('change', e => { const ev = sess().event; D.cur = e.target.value; openIdx = -1; lastBld = null; save(); if(sess().event !== ev) newScr(); renderAll(); });
 $('tiEvent').innerHTML = Puzzles.EVENTS.map(e => `<option value="${e.id}">${T(e.name)}</option>`).join('');

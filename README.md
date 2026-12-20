@@ -15,6 +15,7 @@ des Browsers, oben rechts schaltest du mit **DE/EN** um. Sie hat diese Bereiche:
   Einzelne Zeiten löschst du direkt mit dem **×** in der Liste (mit „Rückgängig“). Im **3BLD-Modus** zeigt der Timer
   zum Scramble direkt die Buchstabenfolge nach Old Pochmann, mit Parität. Dazu kommen mo3 und die Erfolgsquote.
 - **Setups**: auch mit **M2** für Kanten (Buffer DF), mit Tabelle aller Setups. Lange nicht geübte Buchstaben kommen öfter dran (auch im Buchstaben-Trainer).
+- **Eigene Widgets**: Im Profil und im Timer unter „⚙ Anpassen“ baust du dir eigene Karten zusammen (z. B. „3x3 ao12 Verlauf“, „Solves pro Woche“, „Setup Ø pro Tag“): Datenquelle, Kennzahl, Zahl/Verlauf/Balken, Zeitraum und Farbe wählen, mit Vorschau. „☰ Alle Widgets“ blendet Karten ein und aus.
 - **Zähler**: Buchstaben, Tracing, Setups und Timer zeigen, wie oft du heute, in 7 Tagen und insgesamt geübt bzw. gelöst hast.
 - **Tracing** (früher „Zyklus-Quiz“): Zufalls-Scrambles wahlweise nur mit oder ohne Parität. Ein gemischter Würfel in 3D zum Drehen. Du verfolgst die Buchstaben Schritt für Schritt,
   meldest „Buffer erreicht“, wählst Zyklus-Brüche und sagst „Fertig“. Die App prüft jeden Schritt und erklärt Fehler,

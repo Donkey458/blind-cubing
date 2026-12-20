@@ -99,8 +99,11 @@ function storeWarn(failed){
   el.hidden = false;
 }
 try{
-  const set = localStorage.setItem.bind(localStorage);
-  localStorage.setItem = (k, v) => { try{ set(k, v); }catch(e){ if(/quota/i.test(e.name + e.message)) storeWarn(true); throw e; } };
+  // Über den Prototyp umhüllen (wie sync.js): eine Zuweisung an localStorage.setItem würde nur einen Eintrag „setItem“ anlegen
+  const set = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v){ try{ return set.call(this, k, v); }catch(e){ if(/quota/i.test(e.name + e.message)) storeWarn(true); throw e; } };
+  // Aufräumen: Version bc-v34 bis bc-v37 hat versehentlich einen Eintrag „setItem“ gespeichert
+  if(/=>/.test(localStorage.getItem('setItem') || '')) localStorage.removeItem('setItem');
 }catch(_){}
 document.addEventListener('tabchange', () => storeWarn(false));
 App.storeWarn = storeWarn;
@@ -110,6 +113,11 @@ if(G.Solver){
   const go = () => { try{ G.Solver.init(); document.dispatchEvent(new CustomEvent('solverready')); }catch(_){} };
   G.addEventListener('load', () => setTimeout(() => (G.requestIdleCallback ? G.requestIdleCallback(go, {timeout:4000}) : go()), 800));
 }
+
+// Tastatur-Sperre für Dialoge sicher lösen: wird ein <dialog> geschlossen und ist keiner mehr offen, Sperre aufheben
+// (das close-Ereignis kommt nicht in jedem Browser zuverlässig an)
+new MutationObserver(ms => { if(modal && ms.some(m => m.target.tagName === 'DIALOG' && !m.target.open) && !document.querySelector('dialog[open]')) modal = null; })
+  .observe(document.documentElement, {subtree:true, attributes:true, attributeFilter:['open']});
 
 // Kleines Würfel-Logo
 const c = {W:'#f7f7f4',G:'#12a150',R:'#d9262c',Y:'#ffd500',B:'#1e5bd6',O:'#ff7a00'};
