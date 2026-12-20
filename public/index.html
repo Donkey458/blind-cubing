@@ -37,13 +37,14 @@
       <div class="ti-main">
         <div class="ti-bar ti-hide">
           <select id="tiSession" aria-label="Session"></select>
-          <div class="seg" id="tiEvent"><button type="button" data-v="333">3x3</button><button type="button" data-v="333bf">3BLD</button></div>
+          <select id="tiEvent" aria-label="Disziplin"></select>
           <button type="button" class="icon-btn" id="tiOptsBtn" aria-label="Timer-Einstellungen" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
         </div>
         <div class="ti-opts ti-hide" id="tiOpts" hidden>
           <label><input type="checkbox" id="optInsp"> 15 s Inspection (WCA)</label>
           <label><input type="checkbox" id="optHide"> Zeit beim Lösen ausblenden</label>
           <label><input type="checkbox" id="optFocus" checked> Beim Lösen alles andere ausblenden</label>
+          <label id="optParRow">Parität <select id="optPar"><option value="any">egal</option><option value="yes">nur mit Parität</option><option value="no">nur ohne Parität</option></select></label>
           <div class="ti-sessbtns">
             <button type="button" id="sessNew">Neue Session</button>
             <button type="button" id="sessRename">Umbenennen</button>
@@ -64,6 +65,7 @@
           <div class="ti-hint" id="tiHint">Leertaste halten und loslassen · oder hier antippen</div>
         </div>
         <div class="ti-last ti-hide" id="tiLast"></div>
+        <p class="small ti-total ti-hide" id="tiTotal"></p>
         <div class="bld ti-hide" id="tiBld" hidden>
           <div class="bld-head"><b>Memo (Old Pochmann)</b><button type="button" id="tiBldShow">Memo anzeigen</button></div>
           <div class="bld-body" id="tiBldBody" hidden></div>
@@ -127,12 +129,14 @@
       <div class="stat"><div class="v" id="cqStAvg">–</div><div class="k">Ø letzte 5</div></div>
     </div>
     <div class="cq-score" id="cqScore"></div>
+    <p class="small count-line" id="cqCount"></p>
     <details>
       <summary>Einstellungen</summary>
       <div class="form">
         <label class="frow"><span>Buffer</span><select id="cqBuffer"></select></label>
         <label class="frow"><span>Markierung zeigen, wo du hinschauen musst</span><input type="checkbox" id="cqHelp"></label>
         <label class="frow"><span>Nur Scrambles mit Zyklus-Bruch</span><input type="checkbox" id="cqNeedBreak"></label>
+        <label class="frow"><span>Parität (Zufalls-Scrambles)</span><select id="cqPar"><option value="any">egal</option><option value="yes">nur mit Parität</option><option value="no">nur ohne Parität</option></select></label>
         <label class="frow"><span>Begründung nach jedem Schritt zeigen</span><input type="checkbox" id="cqExplain"></label>
       </div>
     </details>
@@ -180,6 +184,7 @@
       <div class="stat"><div class="v" id="sStreak">0</div><div class="k">Serie (Best <span id="sBest">0</span>)</div></div>
       <div class="stat"><div class="v" id="sTime">–</div><div class="k">Ø Zeit</div></div>
     </div>
+    <p class="small count-line" id="tCount"></p>
     <div class="weak" id="weak"></div>
 
     <details id="settings">
@@ -192,7 +197,8 @@
       <div class="row colrow"><span>Farben</span>
         <div class="colors" id="colors"></div></div>
       <div class="row"><span>Modus</span>
-        <div class="seg" data-k="mode"><button data-v="name">Buchstabe nennen</button><button data-v="find">Stelle tippen</button></div></div>
+        <div class="seg" data-k="mode"><button data-v="name">Buchstabe nennen</button><button data-v="piece">Einzelstein</button><button data-v="find">Stelle tippen</button></div></div>
+      <p class="small">Einzelstein: Nur der gefragte Stein ist farbig (dazu die Mittelsteine zur Orientierung), alles andere grau.</p>
       <div class="row"><span>Ansicht</span>
         <div class="seg" data-k="view"><button data-v="3d">3D</button><button data-v="net">Netz</button></div></div>
       <div class="row"><span>Buffer auslassen</span>
@@ -260,6 +266,7 @@
       <div class="stat"><div class="v" id="suStAo">–</div><div class="k">Ø letzte 12</div></div>
       <div class="stat"><div class="v" id="suStBest">–</div><div class="k">Bestzeit</div></div>
     </div>
+    <p class="small count-line" id="suCount"></p>
     <div class="card ti-chart" id="suCard_e"><div class="ti-ch-head"><h2>Ø je Buchstabe · Kanten</h2><span class="small">Maus drüber für Details</span></div><div id="suCh_e"></div></div>
     <div class="card ti-chart" id="suCard_c"><div class="ti-ch-head"><h2>Ø je Buchstabe · Ecken</h2><span class="small">Maus drüber für Details</span></div><div id="suCh_c"></div></div>
     <div class="card ti-chart"><div class="ti-ch-head"><h2>Verlauf</h2><span class="small">letzte 100 Zeiten und Ø der letzten 12</span></div><div id="suChLine"></div></div>
@@ -493,6 +500,7 @@
 <script src="js/lang-en.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/cube.js"></script>
+<script src="js/puzzles.js"></script>
 <script src="js/app.js"></script>
 <script src="js/sync.js"></script>
 <script src="vendor/three.min.js"></script>

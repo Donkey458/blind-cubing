@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const newSession = (name, event) => ({id:uid(), name, event:event||'333', solves:[]});
 
-let D = {v:1, cur:null, opts:{insp:false, hide:false, focus:true}, sessions:[]};
+let D = {v:1, cur:null, opts:{insp:false, hide:false, focus:true, par:'any'}, sessions:[]};
 try{
   const j = JSON.parse(localStorage.getItem(STORE) || 'null');
   if(j && Array.isArray(j.sessions)) D = Object.assign(D, j, {opts:Object.assign(D.opts, j.opts||{})});
@@ -19,6 +19,7 @@ if(!D.sessions.some(s => s.id === D.cur)) D.cur = D.sessions[0].id;
 const save = () => { try{ localStorage.setItem(STORE, JSON.stringify(D)); }catch(_){} };
 const sess = () => D.sessions.find(s => s.id === D.cur);
 const isBld = () => sess().event === '333bf';
+const is333 = () => Puzzles.is333(sess().event);
 
 /* ---------- Zeiten ---------- */
 const val = s => s.p === -1 ? Infinity : s.t + s.p;
@@ -47,10 +48,14 @@ const minOf = a => { let m = null; a.forEach(v => { if(v !== undefined && (m ===
 /* ---------- Scramble ---------- */
 let scr = '';
 function newScr(){
-  scr = Cube.randomScramble();
+  scr = Puzzles.scramble(sess().event, D.opts.par);
   $('tiScr').textContent = scr;
-  const st = Cube.normalize(Cube.apply(Cube.solved(), scr));
-  $('tiPreview').innerHTML = Cube.netSVG(st);
+  $('tiScr').classList.toggle('long', scr.length > 160);
+  // Vorschau, Animation und Speichern gibt es nur für 3x3
+  const c3 = is333();
+  $('tiPreview').innerHTML = c3 ? Cube.netSVG(Cube.normalize(Cube.apply(Cube.solved(), scr))) : '';
+  $('tiPreview').closest('.card').hidden = !c3;
+  $('tiAnimScr').hidden = $('tiSaveScr').hidden = !c3;
   renderBld();
 }
 
@@ -202,6 +207,7 @@ function renderStats(){
   html += stat(T('Mittel'), mean);
   $('tiStats').innerHTML = html;
   $('tiCount').textContent = T('{0}/{1} gelöst', valid.length, n);
+  renderTotal();
 }
 let openIdx = -1;
 function renderList(){
@@ -221,7 +227,7 @@ function renderList(){
       html += `<div class="ti-det"><div>${d.toLocaleDateString(I18N.loc)} ${d.toLocaleTimeString(I18N.loc,{hour:'2-digit',minute:'2-digit'})} · ${T('Zeit')} ${fmt(s.t)}</div>` +
         `<div class="scr">${s.s}</div><div class="btns">` +
         `<button type="button" data-p="0" class="${s.p===0?'on':''}">OK</button><button type="button" data-p="2000" class="${s.p===2000?'on':''}">+2</button><button type="button" data-p="-1" class="${s.p===-1?'on':''}">DNF</button>` +
-        `<button type="button" data-anim="1">${T('Animation')}</button>${sess().event==='333bf'?'<button type="button" data-memo="1">Memo</button>':''}<button type="button" class="del" data-del="1">${T('Löschen')}</button></div><div class="memo-in"></div></div>`;
+        `${is333()?`<button type="button" data-anim="1">${T('Animation')}</button>`:''}${sess().event==='333bf'?'<button type="button" data-memo="1">Memo</button>':''}<button type="button" class="del" data-del="1">${T('Löschen')}</button></div><div class="memo-in"></div></div>`;
     }
     html += '</li>';
   }
@@ -254,11 +260,19 @@ $('tiList').addEventListener('click', e => {
   s.p = +b.dataset.p; save(); renderAll();
 });
 
+/* Zähler über alle Sessions dieser Disziplin: heute, 7 Tage, insgesamt */
+function renderTotal(){
+  const ev = sess().event, today = App.day(), wk = Date.now() - 7 * 864e5;
+  let all = 0, td = 0, w = 0;
+  D.sessions.forEach(se => { if(se.event !== ev) return; (se.solves || []).forEach(x => { all++; if(x.d && App.day(x.d) === today) td++; if(x.d && x.d >= wk) w++; }); });
+  $('tiTotal').textContent = T('{0} gelöst: heute {1} · 7 Tage {2} · insgesamt {3}', Puzzles.name(ev), td, w, all);
+}
 function renderSessions(){
   const sel = $('tiSession');
   sel.innerHTML = D.sessions.map(s => `<option value="${s.id}">${s.name.replace(/</g,'&lt;')} (${s.solves.length})</option>`).join('');
   sel.value = D.cur;
-  $('tiEvent').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === sess().event));
+  $('tiEvent').value = sess().event;
+  $('optParRow').hidden = !is333();
 }
 /* ---------- Diagramme (Verlauf, Verteilung, pro Tag) – ein Zeitraum-Filter für alle ---------- */
 const secF = (ms, exact) => exact ? fmt(ms) : (ms / 1000 >= 60 ? fmt(ms).replace(/[.,]\d+$/, '') : Math.round(ms / 1000) + ' s');
@@ -317,11 +331,21 @@ try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () =>
 $('tiRange').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; D.opts.range = +b.dataset.v; save(); renderCharts(); });
 function renderAll(){ renderSessions(); renderStats(); renderList(); renderLast(); renderBld(); renderCharts(); if(state === 'idle') setState('idle'); }
 
-$('tiSession').addEventListener('change', e => { D.cur = e.target.value; openIdx = -1; lastBld = null; save(); renderAll(); });
-$('tiEvent').addEventListener('click', e => {
-  const b = e.target.closest('button'); if(!b) return;
-  sess().event = b.dataset.v; lastBld = null; bldOpen = false; save(); renderAll();
+$('tiSession').addEventListener('change', e => { const ev = sess().event; D.cur = e.target.value; openIdx = -1; lastBld = null; save(); if(sess().event !== ev) newScr(); renderAll(); });
+$('tiEvent').innerHTML = Puzzles.EVENTS.map(e => `<option value="${e.id}">${T(e.name)}</option>`).join('');
+$('tiEvent').addEventListener('change', e => {
+  // Zur (letzten) Session dieser Disziplin wechseln. Gibt es keine, bekommt eine leere Session die Disziplin, sonst eine neue –
+  // so mischen sich z. B. 3x3- und 4x4-Zeiten nie in einer Session.
+  const ev = e.target.value, cur = sess(), have = D.sessions.filter(x => x.event === ev).pop();
+  if(have) D.cur = have.id;
+  else if(!cur.solves.length){
+    if(cur.name === Puzzles.name(cur.event) + ' 1') cur.name = Puzzles.name(ev) + ' 1';
+    cur.event = ev;
+  } else { const s = newSession(Puzzles.name(ev) + ' 1', ev); D.sessions.push(s); D.cur = s.id; }
+  lastBld = null; bldOpen = false; openIdx = -1; save(); newScr(); renderAll();
 });
+$('optPar').value = D.opts.par || 'any';
+$('optPar').addEventListener('change', () => { D.opts.par = $('optPar').value; save(); if(state === 'idle'){ lastBld = null; newScr(); } });
 $('tiOptsBtn').addEventListener('click', () => {
   const o = $('tiOpts'); o.hidden = !o.hidden; $('tiOptsBtn').setAttribute('aria-expanded', String(!o.hidden));
 });

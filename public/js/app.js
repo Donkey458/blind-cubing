@@ -43,6 +43,14 @@ const App = {
       localStorage.setItem(ACT_STORE, JSON.stringify(A));
     }catch(_){}
   },
+  /* Zähler-Zeile für einen Tab: heute, letzte 7 Tage, insgesamt (aus der Aktivität; total = eigener Zähler des Tabs, falls größer) */
+  countLine(kind, unit, total){
+    const A = App.activity(), today = App.day(), wk = App.day(Date.now() - 6 * 864e5);
+    let all = 0, w = 0;
+    Object.entries(A).forEach(([d, v]) => { const n = (v && v[kind]) || 0; all += n; if(d >= wk) w += n; });
+    const td = (A[today] && A[today][kind]) || 0;
+    return T('{0}: heute {1} · 7 Tage {2} · insgesamt {3}', unit, td, w, Math.max(all, total || 0));
+  },
   activity(){ try{ return (JSON.parse(localStorage.getItem(ACT_STORE) || 'null') || {days:{}}).days; }catch(_){ return {}; } },
 };
 G.App = App;

@@ -4,7 +4,7 @@
   --accent:#2b59c3; --ok:#1f9d55; --bad:#d64545; --chip:#efeee9; --warn:#c98a00;
   --S:46px;
   --n:min(32px, calc((100vw - 70px) / 12));
-  --cW:#f7f7f4; --cY:#ffd500; --cG:#12a150; --cB:#1e5bd6; --cO:#ff7a00; --cR:#d9262c;
+  --cX:#8a8d93; --cW:#f7f7f4; --cY:#ffd500; --cG:#12a150; --cB:#1e5bd6; --cO:#ff7a00; --cR:#d9262c;
   --navh:58px;
   --series-1:#257de0; --series-2:#f47230; --series-3:#00b894;   /* Diagramme (dataviz-Palette, validiert) */
 }
@@ -118,7 +118,7 @@ textarea{width:100%;font:16px ui-monospace,SFMono-Regular,Menlo,monospace;backgr
 .net .face{gap:2px;padding:2px;border-radius:5px}
 .st{position:relative;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:750}
 .net .st{border-radius:3px}
-.W{background:var(--cW)} .Y{background:var(--cY)} .G{background:var(--cG)} .B{background:var(--cB)} .O{background:var(--cO)} .R{background:var(--cR)}
+.W{background:var(--cW)} .Y{background:var(--cY)} .G{background:var(--cG)} .B{background:var(--cB)} .O{background:var(--cO)} .R{background:var(--cR)} .X{background:var(--cX)}
 .lbl{display:none;color:rgba(0,0,0,.78)}
 .G .lbl,.B .lbl,.R .lbl{color:rgba(255,255,255,.92)}
 .sa-c .st[data-t="c"] .lbl,.sa-e .st[data-t="e"] .lbl{display:block}
@@ -145,6 +145,7 @@ textarea{width:100%;font:16px ui-monospace,SFMono-Regular,Menlo,monospace;backgr
 .weak .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 #pT .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 #pT .row > span{font-size:14px}
+#pT .row > .seg{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end}
 #pT input[type=text]{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .colors{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .colors button{width:40px;height:40px;border-radius:9px;border:2px solid var(--line);cursor:pointer;position:relative;opacity:.35;transition:opacity .15s}
@@ -195,6 +196,11 @@ textarea{width:100%;font:16px ui-monospace,SFMono-Regular,Menlo,monospace;backgr
 @media (min-width:900px){ .ti-grid{grid-template-columns:minmax(0,1fr) 340px;align-items:start} .ti-side{position:sticky;top:70px} }
 .ti-bar{display:flex;gap:8px;align-items:center}
 .ti-bar select{flex:1;max-width:none}
+.ti-bar #tiEvent{flex:0 0 auto;width:auto}
+#tiScr{white-space:pre-line}
+#tiScr.long{font-size:14px;word-spacing:.05em}
+.ti-total{text-align:center;margin:6px 0 0}
+.count-line{margin:6px 0 0}
 .ti-opts{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14px;display:grid;gap:8px}
 .ti-opts label{display:flex;gap:8px;align-items:center}
 .ti-sessbtns{display:flex;gap:6px;flex-wrap:wrap}

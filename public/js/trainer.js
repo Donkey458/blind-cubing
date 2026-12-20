@@ -48,10 +48,12 @@ const COLCLS = {U:'W', L:'O', F:'G', R:'R', B:'B', D:'Y'};
 /* Gemischter Würfel: mix[platz] = Sticker-ID dort (Cube-Modell, Weiß oben/Grün vorne), null = gelöst */
 let mix = null, mixScr = '';   // mixScr: Scramble der aktuellen Frage (zum Ansehen)
 const content = (t,i) => mix ? Cube.L2S[mix[Cube.SPL[t][i]]].i : i;   // welcher Sticker liegt auf Platz i
+/* Modus „Einzelstein“ (S.mode 'piece'): nur der gefragte Stein (alle seine Sticker) und die Mittelsteine sind farbig, der Rest grau */
+let solo = null;
 function paint(){
   for(let loc=0;loc<54;loc++){
-    const col = COLCLS[Cube.LOC[mix ? mix[loc] : loc].face];
-    allSt[loc].forEach(el => { el.classList.remove('W','O','G','R','B','Y'); el.classList.add(col); });
+    const col = solo && !solo.has(loc) && loc % 9 !== 4 ? 'X' : COLCLS[Cube.LOC[mix ? mix[loc] : loc].face];
+    allSt[loc].forEach(el => { el.classList.remove('W','O','G','R','B','Y','X'); el.classList.add(col); });
   }
 }
 
@@ -185,8 +187,12 @@ function next(){
   const q = pick();
   cur = {t:q.t, loc:q.loc, tgt:q.tgt, start:performance.now()};
   lastKey = keyOf(q.t, q.tgt);
+  const pos = S.mode === 'piece' ? Cube.LOC[Cube.SPL[q.t][q.loc]].p.join() : null;
+  const was = solo;
+  solo = pos ? new Set(Cube.LOC.filter(L => L.p.join() === pos).map(L => L.i)) : null;
+  if(solo || was) paint();
   const L = letter(q.t, q.tgt);
-  if(S.mode === 'name'){
+  if(S.mode !== 'find'){
     setMark(q.t, q.loc, 'q', '?');
     $('prompt').innerHTML = mix ? T('Welcher Buchstabe ist dieser Sticker? <b>{0}</b>', TN[q.t]) : T('Welcher Buchstabe? <b>{0}</b>', TN[q.t]);
     if(S.view === '3d') viewFace(Math.floor(q.loc/4), true);
@@ -207,11 +213,11 @@ function record(ok){
     stats.err[k] = (stats.err[k] || 0) + 1;
     stats.need[k] = (stats.need[k] || 0) + 3;
   }
-  save(); renderStats(); App.track('letters');
+  save(); App.track('letters'); renderStats();
 }
 
 function answerLetter(ch){
-  if(busy || !cur || S.mode !== 'name') return;
+  if(busy || !cur || S.mode === 'find') return;
   ch = ch.toUpperCase();
   const right = letter(cur.t, cur.tgt);
   const ok = ch === right;
@@ -261,7 +267,7 @@ function currentLetters(){
 }
 function renderKeys(){
   const k = $('keys'); k.innerHTML = '';
-  k.style.display = S.mode === 'name' ? '' : 'none';
+  k.style.display = S.mode !== 'find' ? '' : 'none';
   currentLetters().forEach(l=>{
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = l; b.dataset.l = l;
@@ -279,6 +285,7 @@ function renderStats(){
   $('sBad').textContent = stats.bad;
   $('sStreak').textContent = stats.streak;
   $('sBest').textContent = stats.best;
+  $('tCount').textContent = App.countLine('letters', T('Antworten'), stats.ok + stats.bad);
   const t = stats.times;
   $('sTime').textContent = t.length ? I18N.dec((t.reduce((a,b)=>a+b,0)/t.length/1000).toFixed(1)) + ' s' : '–';
   const weak = Object.entries(stats.err).sort((a,b)=>b[1]-a[1]).slice(0,8);

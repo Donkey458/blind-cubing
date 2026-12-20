@@ -111,6 +111,7 @@ function renderStats(){
   const hist = D.hist.filter(h => types.includes(h.t));
   const all = hist.map(h => h.ms);
   $('suStN').textContent = all.length;
+  $('suCount').textContent = App.countLine('setups', T('Setup-Buchstaben'), D.hist.length);
   $('suStAvg').textContent = all.length ? sec(avg(all)) + ' s' : '–';
   const last12 = all.slice(-12);
   $('suStAo').textContent = last12.length >= 12 ? sec(avg(last12)) + ' s' : '–';

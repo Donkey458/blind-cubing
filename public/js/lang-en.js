@@ -702,3 +702,23 @@ Object.assign(window.I18N_EN, {
 /* ===== i18n.js ===== */
 [`Auf Deutsch umschalten`]: `Auf Deutsch umschalten`,
 });
+Object.assign(window.I18N_EN, {
+/* ===== Puzzles, Parität, Einzelstein, Zähler ===== */
+[`Disziplin`]: `Event`,
+[`Parität`]: `Parity`,
+[`Parität (Zufalls-Scrambles)`]: `Parity (random scrambles)`,
+[`egal`]: `any`,
+[`nur mit Parität`]: `only with parity`,
+[`nur ohne Parität`]: `only without parity`,
+[`Einzelstein`]: `Single piece`,
+[`Einzelstein: Nur der gefragte Stein ist farbig (dazu die Mittelsteine zur Orientierung), alles andere grau.`]: `Single piece: only the asked piece is colored (plus the centers for orientation), everything else is gray.`,
+[`3x3 OH`]: `3x3 OH`,
+[`{0} gelöst: heute {1} · 7 Tage {2} · insgesamt {3}`]: `{0} solved: today {1} · 7 days {2} · total {3}`,
+[`{0}: heute {1} · 7 Tage {2} · insgesamt {3}`]: `{0}: today {1} · 7 days {2} · total {3}`,
+[`Tracing-Runden`]: `Tracing rounds`,
+[`Setup-Buchstaben`]: `Setup letters`,
+[`Weitere Puzzles`]: `Other puzzles`,
+[`{0} Solves · Beste {1}`]: `{0} solves · best {1}`,
+[` · {0} × andere`]: ` · {0} × other`,
+[`Noch keine Zeiten mit anderen Puzzles. Im Timer oben die Disziplin wählen (2x2, 4x4, OH, …).`]: `No times with other puzzles yet. Pick the event at the top of the timer (2x2, 4x4, OH, …).`,
+});

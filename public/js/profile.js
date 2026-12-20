@@ -15,18 +15,24 @@ const minFin = arr => { const f = arr.filter(v => v !== undefined && v !== Infin
 const tfmt = ms => ms === null ? '–' : TM().fmt(ms);
 
 function timerStats(){
-  const D = read('bld-timer-v1'), out = {'333':{n:0, dnf:0, best:null, ao5:null, ao12:null, mean:null}, '333bf':{n:0, ok:0, best:null}};
+  const D = read('bld-timer-v1'), out = {'333':{n:0, dnf:0, best:null, ao5:null, ao12:null, mean:null}, '333bf':{n:0, ok:0, best:null}, other:{}};
   const days = {}, list333 = [];
   if(!D || !Array.isArray(D.sessions)) return {out, days, list333};
   const all333 = [];
   D.sessions.forEach(s => {
-    const ev = s.event === '333bf' ? '333bf' : '333', vals = (s.solves || []).map(val);
+    const ev = !s.event || s.event === '333' ? '333' : s.event, vals = (s.solves || []).map(val);
     (s.solves || []).forEach(x => { if(x.d){ const k = App.day(x.d); days[k] = (days[k] || 0) + 1; } });
     if(ev === '333'){
       all333.push(...vals);
       (s.solves || []).forEach(x => { if(x.d) list333.push({d:x.d, v:val(x)}); });
       if(vals.length >= 5){ const b = minFin(TM().rolling(vals, 5, TM().avgOf)); if(b !== null && (out['333'].ao5 === null || b < out['333'].ao5)) out['333'].ao5 = b; }
       if(vals.length >= 12){ const b = minFin(TM().rolling(vals, 12, TM().avgOf)); if(b !== null && (out['333'].ao12 === null || b < out['333'].ao12)) out['333'].ao12 = b; }
+    } else if(ev !== '333bf'){
+      // weitere Disziplinen (2x2, 4x4, OH, …): Anzahl, Bestzeit, bester ao5
+      const o = out.other[ev] = out.other[ev] || {n:0, best:null, ao5:null};
+      o.n += vals.length;
+      const b = minFin(vals); if(b !== null && (o.best === null || b < o.best)) o.best = b;
+      if(vals.length >= 5){ const a = minFin(TM().rolling(vals, 5, TM().avgOf)); if(a !== null && (o.ao5 === null || a < o.ao5)) o.ao5 = a; }
     } else {
       out['333bf'].n += vals.length;
       out['333bf'].ok += vals.filter(v => v !== Infinity).length;
@@ -97,6 +103,7 @@ function render(){
   if(!TM()) return;
   const {out, days: tDays, list333} = timerStats(), t3 = out['333'], tb = out['333bf'];
   const {days, total} = activityDays(tDays);
+  const oEv = Puzzles.EVENTS.filter(e => out.other[e.id]), oN = oEv.reduce((a, e) => a + out.other[e.id].n, 0);
   const Qz = read('bld-cycquiz-v1') || {}, st = Qz.st || {e:{n:Qz.rounds || 0, clean:Qz.perfect || 0, best:null}, c:{n:0, clean:0, best:null}};
   const sb = st.b || {n:0, clean:0, best:null, times:[]};
   const LtAll = read('bld-letter-trainer-v1') || {}, Lt = LtAll.stats || {ok:0, bad:0, best:0, times:[]};
@@ -116,7 +123,7 @@ function render(){
   const err = Object.entries(Lt.err || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const parts = [
     ['tiles', `<div class="pf-tiles">` +
-      tile(num(t3.n + tb.n), 'Solves gestoppt', T('{0} × 3x3 · {1} × blind', num(t3.n), num(tb.n))) +
+      tile(num(t3.n + tb.n + oN), 'Solves gestoppt', T('{0} × 3x3 · {1} × blind', num(t3.n), num(tb.n)) + (oN ? T(' · {0} × andere', num(oN)) : '')) +
       tile(num(active.length), 'aktive Tage') +
       tile(num(streak(total)), 'Tage in Folge', streak(total) ? T('weiter so!') : '') +
       tile(num(trainings), 'Trainings-Runden', T('Tracing und Buchstaben')) + `</div>`],
@@ -130,6 +137,8 @@ function render(){
     ['blind', card('Blind (3BLD)', 'timer', [
       ['Versuche', num(tb.n)], ['Erfolge', `${num(tb.ok)} (${pct(tb.ok, tb.n)})`], ['Bestzeit', tfmt(tb.best)]],
       tb.n ? '' : 'Noch keine Blind-Solves. Im Timer oben auf „3BLD“ umstellen.')],
+    ['puzzles', card('Weitere Puzzles', 'timer', oEv.map(e => { const o = out.other[e.id]; return [e.name, T('{0} Solves · Beste {1}', num(o.n), tfmt(o.best)) + (o.ao5 !== null ? ' · ao5 ' + tfmt(o.ao5) : '')]; }),
+      oN ? '' : 'Noch keine Zeiten mit anderen Puzzles. Im Timer oben die Disziplin wählen (2x2, 4x4, OH, …).')],
     ['tracing', card('Tracing', 'cycle', [
       ['Kanten', T('{0} Runden · {1} perfekt', num(st.e.n || 0), num(st.e.clean || 0))], ['Bestzeit Kanten', sec(st.e.best)],
       ['Ecken', T('{0} Runden · {1} perfekt', num(st.c.n || 0), num(st.c.clean || 0))], ['Bestzeit Ecken', sec(st.c.best)],
@@ -188,9 +197,9 @@ function render(){
 }
 
 const W_ = Widgets.init($('pfGrid'), 'profile',
-  {tiles:'l', account:'s', activity:'l', c333:'s', progress:'l', blind:'s', traceProg:'l', tracing:'s', letters:'s', setups:'s', errors:'s', collection:'s'},
+  {tiles:'l', account:'s', activity:'l', c333:'s', progress:'l', blind:'s', puzzles:'s', traceProg:'l', tracing:'s', letters:'s', setups:'s', errors:'s', collection:'s'},
   $('pfCtrl'), {tiles:T('Überblick'), account:T('Konto & Sync'), activity:T('Aktivität'), progress:T('3x3-Fortschritt'), traceProg:T('Tracing-Fortschritt'),
-  c333:'3x3', blind:'Blind', tracing:'Tracing', letters:T('Buchstaben'), setups:T('Setup-Training'), errors:T('Fehler-Buchstaben'), collection:T('Sammlung')});
+  c333:'3x3', blind:'Blind', puzzles:T('Weitere Puzzles'), tracing:'Tracing', letters:T('Buchstaben'), setups:T('Setup-Training'), errors:T('Fehler-Buchstaben'), collection:T('Sammlung')});
 $('pP').addEventListener('click', e => {
   const a = e.target.closest('[data-go]'); if(!a) return;
   e.preventDefault(); App.show(a.dataset.go, true); scrollTo(0, 0);

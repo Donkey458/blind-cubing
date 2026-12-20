@@ -15,7 +15,7 @@ const VIEWS = [[-55,-35],[-22,62],[-22,-28],[-22,-62],[-22,155],[52,-30]];
 const HOME = [-24,-34];
 const TN = {e:T('Kante'), c:T('Ecke')};
 
-let O = {type:'e', buffer:'op', help:true, needBreak:true, src:'rnd', peek:false, easy:false, explain:true, rounds:0, perfect:0, streak:0};
+let O = {type:'e', buffer:'op', help:true, needBreak:true, par:'any', src:'rnd', peek:false, easy:false, explain:true, rounds:0, perfect:0, streak:0};
 try{ const j = JSON.parse(localStorage.getItem(STORE) || 'null'); if(j) O = Object.assign(O, j); }catch(_){}
 /* Statistik je Steinart: n = Runden, clean = perfekt (ohne Fehler, Tipp, Easy), best = schnellste perfekte Runde (ms),
    times = letzte perfekte Zeiten, last = Zeitpunkt der letzten Runde. Alte Gesamtzähler (rounds/perfect) zählen als Kanten. */
@@ -101,7 +101,7 @@ function newScramble(){
   }
   if(!scr){
     for(let k=0;k<200;k++){
-      scr = Cube.randomScramble();
+      scr = Cube.parityScramble(O.par);
       const m = Cube.memo(scr, null, O.buffer);
       const brk = O.type === 'both' ? m.edges.breaks.length + m.corners.breaks.length : (O.type === 'e' ? m.edges : m.corners).breaks.length;
       if(!O.needBreak || brk) break;
@@ -471,6 +471,7 @@ function render(){
   const st = O.st[Q.both ? 'b' : Q.t], last5 = st.times.slice(-5);
   $('cqStType').textContent = T('Runden {0}', Q.both ? T('Kanten + Ecken') : Q.t === 'e' ? T('Kanten') : T('Ecken'));
   $('cqStN').textContent = st.n;
+  $('cqCount').textContent = App.countLine('tracing', T('Tracing-Runden'), ['e', 'c', 'b'].reduce((a, k) => a + ((O.st[k] && O.st[k].n) || 0), 0));
   $('cqStClean').textContent = st.clean;
   $('cqStBest').textContent = st.best === null ? '–' : App.fmtSec(st.best) + ' s';
   $('cqStAvg').textContent = last5.length < 5 ? '–' : App.fmtSec(last5.reduce((a,b) => a+b, 0) / 5) + ' s';
@@ -567,6 +568,8 @@ bsel.value = O.buffer;
 bsel.addEventListener('change', () => { O.buffer = bsel.value; save(); setup(Q.scr); });
 $('cqHelp').checked = O.help;
 $('cqHelp').addEventListener('change', () => { O.help = $('cqHelp').checked; save(); render(); });
+$('cqPar').value = O.par || 'any';
+$('cqPar').addEventListener('change', () => { O.par = $('cqPar').value; save(); if(O.src === 'rnd') newScramble(); });
 $('cqNeedBreak').checked = O.needBreak;
 $('cqNeedBreak').addEventListener('change', () => { O.needBreak = $('cqNeedBreak').checked; save(); });
 function fillSrc(){

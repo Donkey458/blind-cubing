@@ -8,13 +8,14 @@ Sie läuft auf dem Handy und am PC: Auf großen Bildschirmen steht der Würfel l
 daneben, sodass du nicht scrollen musst. Die App gibt es auf **Deutsch und Englisch**: Sie richtet sich nach der Sprache
 des Browsers, oben rechts schaltest du mit **DE/EN** um. Sie hat diese Bereiche:
 
-- **Timer**: Leertaste halten und loslassen (oder antippen). Dazu gibt es eine optionale 15-s-Inspection
+- **Timer**: Disziplinen 2x2 bis 7x7, 3x3 One-Handed, 3BLD, Pyraminx, Skewb und Megaminx, jede mit eigenen Sessions. Für 3x3-Scrambles wählst du, ob sie Parität haben sollen. Leertaste halten und loslassen (oder antippen). Dazu gibt es eine optionale 15-s-Inspection
   nach WCA, Strafen mit +2 und DNF sowie die Werte Single, ao5, ao12, ao50, ao100 und das Mittel.
   Du kannst mehrere Sessions anlegen und alle Zeiten exportieren. Darunter siehst du Diagramme: deinen **Verlauf** (jede Zeit plus ao5/ao12),
   die **Verteilung** deiner Zeiten und dein Mittel **pro Tag** – für die letzten 25, 100 oder alle Solves.
   Einzelne Zeiten löschst du direkt mit dem **×** in der Liste (mit „Rückgängig“). Im **3BLD-Modus** zeigt der Timer
   zum Scramble direkt die Buchstabenfolge nach Old Pochmann, mit Parität. Dazu kommen mo3 und die Erfolgsquote.
-- **Tracing** (früher „Zyklus-Quiz“): ein gemischter Würfel in 3D zum Drehen. Du verfolgst die Buchstaben Schritt für Schritt,
+- **Zähler**: Buchstaben, Tracing, Setups und Timer zeigen, wie oft du heute, in 7 Tagen und insgesamt geübt bzw. gelöst hast.
+- **Tracing** (früher „Zyklus-Quiz“): Zufalls-Scrambles wahlweise nur mit oder ohne Parität. Ein gemischter Würfel in 3D zum Drehen. Du verfolgst die Buchstaben Schritt für Schritt,
   meldest „Buffer erreicht“, wählst Zyklus-Brüche und sagst „Fertig“. Die App prüft jeden Schritt und erklärt Fehler,
   z. B. „Beim Zyklus-Bruch schreibst du den letzten Buchstaben immer“. Der **Tipp**-Knopf hilft in drei Stufen
   (wohin schauen → Farben und Ziel → nächster Buchstabe), und unter **„Warum?“** steht nach jedem Schritt die Begründung.
@@ -28,7 +29,7 @@ des Browsers, oben rechts schaltest du mit **DE/EN** um. Sie hat diese Bereiche:
 - **Setups**: ein Spiel gegen die Uhr. Ein Buchstabe (Kante oder Ecke) erscheint, du bringst den Sticker am echten Würfel
   mit Setup-Zügen auf den Tauschplatz und zurück und drückst die Leertaste. Die App misst die Zeit pro Buchstabe und zeigt
   den Schnitt je Buchstabe und deinen Verlauf als Diagramm. Langsame Buchstaben kommen öfter dran.
-- **Buchstaben**: Eine Stelle wird markiert und du nennst den Buchstaben, oder umgekehrt. Oben wählst du **Kanten, Ecken oder Beide**.
+- **Buchstaben**: Eine Stelle wird markiert und du nennst den Buchstaben, oder umgekehrt. Oben wählst du **Kanten, Ecken oder Beide**. Im Modus **Einzelstein** ist nur der gefragte Stein farbig.
   Hier legst du auch dein Schema fest (Standard: Speffz). Es gilt für die ganze App.
   Mit **Würfel: Gemischt** wird der Würfel vor jeder Frage verdreht. Dann nennst du den Buchstaben
   des markierten Stickers (wohin er gehört), oder du tippst an, wo ein Sticker gerade liegt.

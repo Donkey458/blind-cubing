@@ -230,6 +230,14 @@ function trace(s, t, buf){
   return {memo, breaks, inPlace, parity: memo.length % 2 === 1};
 }
 /* Memo für ein Scramble. scheme: {c:'ABC…', e:'ABC…'}, buffer: Schlüssel aus MEMO_BUFFERS */
+/* Zufalls-Scramble mit gewünschter Parität: par = 'yes' (ungerade Zahl Kanten-Buchstaben), 'no' oder sonst egal.
+   Etwa jedes zweite Scramble hat Parität, darum reichen wenige Versuche. */
+function parityScramble(par){
+  let s = randomScramble();
+  if(par !== 'yes' && par !== 'no') return s;
+  for(let k = 0; k < 60 && memo(s, null, 'op').parity !== (par === 'yes'); k++) s = randomScramble();
+  return s;
+}
 function memo(scr, scheme, buffer){
   const b = MEMO_BUFFERS[buffer] || MEMO_BUFFERS.op;
   const s = normalize(apply(solved(), scr));
@@ -365,7 +373,7 @@ G.Cube = {
   FACES, FD, COLOR, COLOR3, FACE_NAME, LOC, MOVES, NAME,
   parse, explain, toText, invert, join, simplify, seqOf,
   solved, apply, normalize, isSolved, movePerm, ROTS,
-  randomScramble, SPL, L2S, PIECES, PID, MEMO_BUFFERS, trace, memo, pairs, execMemo,
+  randomScramble, parityScramble, SPL, L2S, PIECES, PID, MEMO_BUFFERS, trace, memo, pairs, execMemo,
   netSVG, llSVG, isoSVG, SOLVED_Z2, HOME_Z2,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

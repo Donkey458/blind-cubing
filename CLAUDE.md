@@ -89,6 +89,10 @@ Dateipfade unten sind relativ zu `public/`. Neue Web-Dateien nur in `public/` an
 - Buchstaben-Tab: Alle `.seg[data-k]` in `#pT` sind automatisch an `S[k]` gebunden; der Steine-Schalter steht darum doppelt
   (oben über dem Würfel und in den Einstellungen) und bleibt synchron.
 - `js/trainer.js`, `js/timer.js`, `js/algs.js`, `js/scramble.js`: je ein Tab, jeweils als IIFE.
+  Buchstaben-Modus `S.mode`: `name`, `piece` (Einzelstein: nur der gefragte Stein + Mittelsteine farbig, Rest Klasse `X` = grau) oder `find`.
+- `js/puzzles.js` → `Puzzles` (`EVENTS`, `is333`, `name`, `scramble(id, par)`): Disziplinen des Timers. Beim Wechsel der Disziplin geht der Timer
+  zur letzten Session dieser Disziplin (oder legt eine an), damit sich Zeiten nie mischen. Vorschau, Animation, Speichern und Memo nur bei 3x3.
+- Zähler-Zeilen (`App.countLine(kind, unit, total)`, Aktivität heute / 7 Tage / insgesamt) in Buchstaben, Tracing und Setups; der Timer zählt je Disziplin selbst (`#tiTotal`).
   Der Trainer setzt `App.scheme()` (Buchstabenschema für Memo und Timer) und feuert `schemechange`.
 - `js/alg-data.js`: **erzeugt** von `tools/gen-algs.js`, nicht von Hand bearbeiten.
 - `js/guide.js` + `js/op-data.js`: Anleitung Old Pochmann. `op-data.js` wird **erzeugt** von `tools/gen-op.js`
@@ -167,7 +171,8 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   - `bld-tools-tab-v1`: zuletzt geöffneter Tab
   - `bld-memo-v1`: alter Memo-Trainer (nur noch gelesen: frühere Versuche zählen im Profil mit)
   - `bld-timer-v1`: Timer-Sessions `{sessions:[{id,name,event,solves:[{t,p,s,d}]}], cur, opts}`;
-    `p` ist 0, 2000 (+2) oder -1 (DNF), `event` ist `333` oder `333bf`
+    `p` ist 0, 2000 (+2) oder -1 (DNF), `event` = Disziplin-ID aus `Puzzles.EVENTS` (`333`, `222`, `444`…`777`, `333oh`, `333bf`, `pyram`, `skewb`, `minx`);
+    `opts.par` = Parität der 3x3-Scrambles (`any`/`yes`/`no`). Profil: nur `333` zählt als 3x3, andere unter „Weitere Puzzles“
   - `bld-algs-v1`: zuletzt gewähltes Set
   - `bld-cycquiz-v1`: Tracing (Steinart, Buffer, Hilfe, Quelle, Spicken, Easy, Serie, `st` = Statistik je Steinart;
     alte Gesamtzähler `rounds`/`perfect` werden beim ersten Laden als Kanten übernommen)
@@ -210,6 +215,7 @@ Hosten: `public/` auf einen statischen Webspace. Netlify liest `netlify.toml`, V
   anschließend Position und Rotation runden (`snap`), damit sich keine Rundungsfehler aufsummieren.
 - Die Ansicht wird über die Rotation von `root` gesteuert. Das ändert nichts an den Zügen.
 - Zufalls-Scrambles sind zufällige Zugfolgen (21 Züge), keine Random-State-Scrambles wie bei der WCA.
+  `Cube.parityScramble(par)` zieht so lange neu, bis die Parität passt (`yes`/`no`, sonst egal); Option im Tracing (`O.par`) und im Timer (`D.opts.par`).
 
 ## Algorithmen
 
